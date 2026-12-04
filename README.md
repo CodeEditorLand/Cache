@@ -63,27 +63,6 @@ Process-Wide Caching Primitives for Land 🏞️
 
 **[Rust API Documentation](https://rust.documentation.cache.editor.land/)** 📖
 
-> [!NOTE]
->
-> The header badges are served from the shields.io `/static/v1` endpoint. The
-> retired `/badge/` spellings - `License-CC0_1.0-lightgrey.svg`,
-> `Rust-1.95+-orange.svg`, `Moka-Cache-blue.svg` and `memmap2-MMap-blue.svg` -
-> break as soon as a badge message contains a slash, so they are preserved below
-> only as a provenance record of what the header used to render.
-
-**`README.md` - retired badge markup, superseded by `/static/v1`**
-
-```md
-[![License: CC0-1.0](https://img.shields.io/badge/License-CC0_1.0-lightgrey.svg)](https://github.com/CodeEditorLand/Cache/tree/Current/LICENSE)
-[![Rust Version](https://img.shields.io/badge/Rust-1.95+-orange.svg)](https://www.rust-lang.org/)
-[![Moka](https://img.shields.io/badge/Moka-Cache-blue.svg)](https://github.com/moka-rs/moka)
-[![memmap2](https://img.shields.io/badge/memmap2-MMap-blue.svg)](https://github.com/RazrFalcon/memmap2-rs)
-```
-
-> [!NOTE]
->
-> These four lines are the previous header markup, kept for provenance only.
-
 ---
 
 ## Overview 📋
