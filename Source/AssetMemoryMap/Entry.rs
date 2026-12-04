@@ -44,11 +44,15 @@ impl Struct {
 	pub fn AsSlice(&self) -> &[u8] { &self.Mapping[..] }
 
 	/// Borrows the brotli-precompressed sibling mapping, if present.
-	pub fn AsBrotliSlice(&self) -> Option<&[u8]> { self.Brotli.as_ref().map(|M| &M[..]) }
+	pub fn AsBrotliSlice(&self) -> Option<&[u8]> {
+		self.Brotli.as_ref().map(|M| &M[..])
+	}
 
 	/// Returns the byte length of the brotli-precompressed sibling, if any.
 	///
 	/// Useful for setting the `Content-Length` header when serving the
 	/// precompressed payload.
-	pub fn BrotliLength(&self) -> Option<usize> { self.Brotli.as_ref().map(|M| M.len()) }
+	pub fn BrotliLength(&self) -> Option<usize> {
+		self.Brotli.as_ref().map(|M| M.len())
+	}
 }

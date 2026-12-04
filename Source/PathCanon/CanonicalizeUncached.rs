@@ -25,6 +25,7 @@ use std::path::{Path, PathBuf};
 ///
 /// use land_cache::PathCanon::CanonicalizeUncached;
 ///
-/// let resolved = CanonicalizeUncached::Fn(Path::new("/tmp/some-file")).unwrap();
+/// let resolved =
+/// 	CanonicalizeUncached::Fn(Path::new("/tmp/some-file")).unwrap();
 /// ```
 pub fn Fn(Path:&Path) -> std::io::Result<PathBuf> { dunce::canonicalize(Path) }

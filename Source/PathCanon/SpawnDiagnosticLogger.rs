@@ -29,7 +29,8 @@ pub fn Fn() {
 			// `JoinHandle` is discarded here; returning one would change the
 			// public `Fn()` signature (tracked as a follow-up).
 			let _ = Runtime.spawn(async {
-				let mut Interval = tokio::time::interval(Duration::from_secs(30));
+				let mut Interval =
+					tokio::time::interval(Duration::from_secs(30));
 
 				Interval.tick().await;
 
@@ -50,6 +51,7 @@ pub fn Fn() {
 				}
 			});
 		},
+
 		Err(Error) => {
 			// No reactor to drive the logger: warn and take the no-op path
 			// rather than panicking. Diagnostics are optional by design.
@@ -57,6 +59,7 @@ pub fn Fn() {
 				target:"path-canon",
 
 				"no Tokio runtime available for path-canon diagnostic logger ({}); skipping periodic telemetry",
+
 				Error
 			);
 		},

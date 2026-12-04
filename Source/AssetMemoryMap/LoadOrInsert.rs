@@ -86,7 +86,8 @@ pub fn Fn(Path:&Path) -> std::io::Result<Arc<Entry::Struct>> {
 
 	let Mime = MimeFromExtension::Fn(Path);
 
-	let MarkerEntry = Arc::new(Entry::Struct { Mapping, Mime, Length, Brotli, ETag });
+	let MarkerEntry =
+		Arc::new(Entry::Struct { Mapping, Mime, Length, Brotli, ETag });
 
 	log::debug!(
 		target:"asset-cache",

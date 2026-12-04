@@ -106,10 +106,10 @@ The second cache handles **file paths**. The editor frequently needs to resolve
 a relative or symlinked path to its absolute, canonical form - especially when
 deciding whether a file operation is allowed. A single path might be resolved
 dozens of times during startup as extensions load, imports resolve, and security
-checks run. `Cache` remembers each resolution in a fast in-memory store (`moka`),
-so subsequent lookups for the same path return instantly from a hash table
-rather than hitting the filesystem again. Entries that haven't been accessed in
-60 seconds are automatically removed, so stale results don't linger.
+checks run. `Cache` remembers each resolution in a fast in-memory store
+(`moka`), so subsequent lookups for the same path return instantly from a hash
+table rather than hitting the filesystem again. Entries that haven't been
+accessed in 60 seconds are automatically removed, so stale results don't linger.
 
 Both caches are purely additive. If you disable either one - or both - every
 operation still produces the correct result. Things just take a little longer.
@@ -148,9 +148,9 @@ validator (`ETag`). Scheme handlers for `vscode-file://`, `tauri://`, and
 the disk again.
 
 **Automatic Brotli Handling** - When a file is first loaded, `Cache` checks
-whether a `.br` sibling exists next to it (these are pre-baked by the
-`Maintain` build system). If one is found, it's loaded alongside the original.
-When the webview sends `Accept-Encoding: br`, the scheme handler serves the
+whether a `.br` sibling exists next to it (these are pre-baked by the `Maintain`
+build system). If one is found, it's loaded alongside the original. When the
+webview sends `Accept-Encoding: br`, the scheme handler serves the
 pre-compressed bytes directly - no runtime compression needed.
 
 **Canonical Path Cache** - The path cache stores up to 8 192 path resolutions.
@@ -326,8 +326,8 @@ recomputed. It never changes what happens - only how fast.
   avoiding repeated filesystem lookups for extension manifests (~113 paths),
   JavaScript imports (~80 paths), and git scope checks (~60 paths).
 
-| Consumer               | Cache Used       | Hot-Path Pattern                                                      |
-| ---------------------- | ---------------- | --------------------------------------------------------------------- |
+| Consumer        | Cache Used       | Hot-Path Pattern                                                      |
+| --------------- | ---------------- | --------------------------------------------------------------------- |
 | **Mountain** ⛰️ | `AssetMemoryMap` | Scheme handler asset serving to `Sky`/`Wind` WebView                  |
 | **Mountain** ⛰️ | `PathCanon`      | FS-scope security gates - extension paths, git scopes, file imports   |
 | **Wind** 🍃     | `AssetMemoryMap` | Per-body zero-copy response in `Content-Type: application/javascript` |
@@ -410,33 +410,35 @@ let Fresh = Cache::PathCanon::CanonicalizeUncached::Fn(PathBuf::from("relative/p
 
 Cache is designed to integrate with:
 
-| Target                 | Integration                                                                                               |
-| ---------------------- | --------------------------------------------------------------------------------------------------------- |
-| **Mountain** ⛰️ | Primary consumer - scheme handler asset serving and fs-scope security gates                               |
-| **Wind** 🍃     | Zero-copy response body serving via WebView scheme handlers                                               |
-| **Maintain** 💪🏻 | Brotli sibling pre-bake pipeline - `.br` files auto-loaded by `LoadOrInsert`                              |
-| **Any Land embedder**  | `AssetMemoryMap` and `PathCanon` are embedder-agnostic - consume from any Rust crate via cargo dependency |
+| Target                | Integration                                                                                               |
+| --------------------- | --------------------------------------------------------------------------------------------------------- |
+| **Mountain** ⛰️       | Primary consumer - scheme handler asset serving and fs-scope security gates                               |
+| **Wind** 🍃           | Zero-copy response body serving via WebView scheme handlers                                               |
+| **Maintain** 💪🏻       | Brotli sibling pre-bake pipeline - `.br` files auto-loaded by `LoadOrInsert`                              |
+| **Any Land embedder** | `AssetMemoryMap` and `PathCanon` are embedder-agnostic - consume from any Rust crate via cargo dependency |
 
 ---
 
 ## API Reference 📖
 
-- [Architecture](https://github.com/CodeEditorLand/Cache/tree/Current/Documentation/GitHub/Architecture.md) - internal module structure and data flow
+- [Architecture](https://github.com/CodeEditorLand/Cache/tree/Current/Documentation/GitHub/Architecture.md) -
+  internal module structure and data flow
 - **[Rust API Documentation](https://rust.documentation.cache.editor.land/)** 📖
 
 ---
 
 ## Related Documentation 📖
 
-- [Architecture](https://github.com/CodeEditorLand/Cache/tree/Current/Documentation/GitHub/Architecture.md) - module map, data flow and configuration
-- [Architecture Overview](https://Editor.Land/Doc/architecture) - Land 🏞️
-  system architecture
-- [Mountain](https://github.com/CodeEditorLand/Mountain) ⛰️ - Primary
-  consumer, Tauri native desktop shell
-- [Wind](https://github.com/CodeEditorLand/Wind) 🍃 - Service layer
-  consuming zero-copy asset slices
-- [Maintain](https://github.com/CodeEditorLand/Maintain) 💪🏻 - Build
-  system generating Brotli siblings
+- [Architecture](https://github.com/CodeEditorLand/Cache/tree/Current/Documentation/GitHub/Architecture.md) -
+  module map, data flow and configuration
+- [Architecture Overview](https://Editor.Land/Doc/architecture) - Land 🏞️ system
+  architecture
+- [Mountain](https://github.com/CodeEditorLand/Mountain) ⛰️ - Primary consumer,
+  Tauri native desktop shell
+- [Wind](https://github.com/CodeEditorLand/Wind) 🍃 - Service layer consuming
+  zero-copy asset slices
+- [Maintain](https://github.com/CodeEditorLand/Maintain) 💪🏻 - Build system
+  generating Brotli siblings
 - [Land Documentation Index](https://Editor.Land/Doc) - Full documentation index
 
 ---
@@ -461,9 +463,9 @@ for a history of changes.
 
 ## Funding & Acknowledgements 🙏🏻
 
-**Land** 🏞️ is proud to be an open-source endeavor. Our journey is
-significantly supported by the organizations and projects that believe in the
-future of open-source software.
+**Land** 🏞️ is proud to be an open-source endeavor. Our journey is significantly
+supported by the organizations and projects that believe in the future of
+open-source software.
 
 This project is funded through
 [NGI0 Commons Fund](https://NLnet.NL/commonsfund), a fund established by
