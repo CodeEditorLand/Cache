@@ -9,7 +9,7 @@
 //! - A fabricated count: the snapshot is read from the cache itself, so it
 //!   reports what is held rather than what was inserted.
 
-use crate::PathCanon::{Cache::CACHE, CacheStats};
+use crate::PathCanon::{Cache::Static, CacheStats};
 
 /// Captures a diagnostic snapshot of the canonical-path cache.
 ///
@@ -23,8 +23,8 @@ use crate::PathCanon::{Cache::CACHE, CacheStats};
 /// - `WeightedSize` — total weighted size (byte-estimate) of cached entries.
 pub fn Fn() -> CacheStats::Struct {
 	CacheStats::Struct {
-		Entries:CACHE.entry_count() as usize,
+		Entries:Static.entry_count() as usize,
 
-		WeightedSize:CACHE.weighted_size() as usize,
+		WeightedSize:Static.weighted_size() as usize,
 	}
 }

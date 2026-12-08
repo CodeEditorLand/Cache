@@ -22,7 +22,7 @@ use once_cell::sync::Lazy;
 /// time-to-idle that resets on each access.
 ///
 /// Lazily initialised on first access via [`Lazy`].
-pub static CACHE:Lazy<Cache<PathBuf, PathBuf>> = Lazy::new(|| {
+pub static Static:Lazy<Cache<PathBuf, PathBuf>> = Lazy::new(|| {
 	Cache::builder()
 		.max_capacity(8192)
 		.time_to_idle(Duration::from_secs(60))

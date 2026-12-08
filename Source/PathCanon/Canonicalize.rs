@@ -12,7 +12,7 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::PathCanon::Cache::CACHE;
+use crate::PathCanon::Cache::Static;
 
 /// Canonicalises `Path` via the process-wide cache.
 ///
@@ -46,7 +46,7 @@ use crate::PathCanon::Cache::CACHE;
 /// let canonical = Canonicalize::Fn(Path::new("/tmp/some-file")).unwrap();
 /// ```
 pub fn Fn(Path:&Path) -> std::io::Result<PathBuf> {
-	match CACHE.get(Path) {
+	match Static.get(Path) {
 		Some(Hit) => {
 			return Ok(Hit);
 		},
@@ -56,7 +56,7 @@ pub fn Fn(Path:&Path) -> std::io::Result<PathBuf> {
 
 	let Resolved = dunce::canonicalize(Path)?;
 
-	CACHE.insert(Path.to_path_buf(), Resolved.clone());
+	Static.insert(Path.to_path_buf(), Resolved.clone());
 
 	Ok(Resolved)
 }

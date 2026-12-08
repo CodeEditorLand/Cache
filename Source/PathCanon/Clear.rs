@@ -9,7 +9,7 @@
 //! - A partial clear: every entry goes, so the cache cannot keep an entry the
 //!   caller believed was cleared.
 
-use crate::PathCanon::Cache::CACHE;
+use crate::PathCanon::Cache::Static;
 
 /// Clears every entry from the path-canon cache.
 ///
@@ -24,4 +24,4 @@ use crate::PathCanon::Cache::CACHE;
 ///
 /// Clear::Fn();
 /// ```
-pub fn Fn() { CACHE.invalidate_all(); }
+pub fn Fn() { Static.invalidate_all(); }

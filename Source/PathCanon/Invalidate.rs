@@ -11,7 +11,7 @@
 
 use std::path::Path;
 
-use crate::PathCanon::Cache::CACHE;
+use crate::PathCanon::Cache::Static;
 
 /// Force-evicts a single path from the canonical-path cache.
 ///
@@ -31,4 +31,4 @@ use crate::PathCanon::Cache::CACHE;
 ///
 /// Invalidate::Fn(Path::new("/tmp/old-path"));
 /// ```
-pub fn Fn(Path:&Path) { CACHE.invalidate(Path); }
+pub fn Fn(Path:&Path) { Static.invalidate(Path); }
