@@ -1,3 +1,15 @@
+//! # AssetMemoryMap::LoadOrInsert: fetch an asset, mapping it on a miss
+//!
+//! ## What this is
+//!
+//! Returns the shared entry for a path, mapping the file and inserting it when
+//! the path is not already cached.
+//!
+//! ## What it refuses
+//!
+//! - A duplicate mapping: the map is keyed by path, so concurrent loads of one
+//!   file converge on one entry rather than racing to map it twice.
+
 use std::{
 	path::{Path, PathBuf},
 	sync::Arc,

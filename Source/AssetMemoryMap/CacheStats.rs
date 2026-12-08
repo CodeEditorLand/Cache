@@ -1,3 +1,15 @@
+//! # AssetMemoryMap::CacheStats: asset cache occupancy
+//!
+//! ## What this is
+//!
+//! The entry count, brotli-sibling availability and total bytes across all
+//! cached assets at the moment the snapshot was taken.
+//!
+//! ## What it refuses
+//!
+//! - A size without a count: entries and bytes are both reported, so a byte
+//!   total cannot be mistaken for a number of assets.
+
 /// Occupancy snapshot returned by [`super::Stats::Fn`].
 ///
 /// Records the entry count, brotli-sibling availability, and total

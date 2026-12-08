@@ -1,3 +1,15 @@
+//! # PathCanon::CanonicalizeUncached: canonicalise without the cache
+//!
+//! ## What this is
+//!
+//! Calls `dunce::canonicalize` directly, bypassing the cache.
+//!
+//! ## What it refuses
+//!
+//! - A verbatim prefix: `dunce` strips the `\\?\` form Windows produces, so the
+//!   returned path is one other tools will accept rather than a path only this
+//!   process understands.
+
 use std::path::{Path, PathBuf};
 
 /// Canonicalises `Path` without caching the result.

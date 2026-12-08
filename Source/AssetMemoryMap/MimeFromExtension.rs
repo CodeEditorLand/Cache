@@ -1,3 +1,15 @@
+//! # AssetMemoryMap::MimeFromExtension: the MIME type for a path
+//!
+//! ## What this is
+//!
+//! Maps a file extension to its MIME type, with the charset included for
+//! textual formats.
+//!
+//! ## What it refuses
+//!
+//! - An empty type: an unknown extension gets `application/octet-stream` rather
+//!   than an empty string, so a caller never has to decide what "" means.
+
 use std::path::Path;
 
 /// Maps a file extension to its IANA media type string.

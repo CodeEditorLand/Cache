@@ -1,3 +1,15 @@
+//! # AssetMemoryMap::Entry: one mapped asset
+//!
+//! ## What this is
+//!
+//! A mapped asset together with its optional brotli sibling, handing out slices
+//! of the mapping.
+//!
+//! ## What it refuses
+//!
+//! - A copy of the file: the entry holds the mapping and returns slices into
+//!   it, so reading an asset does not allocate its bytes.
+
 use memmap2::Mmap;
 
 /// Single memory-mapped asset cache entry.

@@ -1,3 +1,14 @@
+//! # AssetMemoryMap::Clear: drop every asset
+//!
+//! ## What this is
+//!
+//! Empties the process-wide asset map.
+//!
+//! ## What it refuses
+//!
+//! - A partial clear: the whole map is cleared, so "clear" means empty rather
+//!   than "clear what I know about".
+
 use crate::AssetMemoryMap::Map;
 
 /// Clears every entry from the asset cache.

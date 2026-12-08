@@ -1,3 +1,14 @@
+//! # AssetMemoryMap::Stats: the asset cache snapshot
+//!
+//! ## What this is
+//!
+//! Returns the current occupancy of the asset map as a `CacheStats`.
+//!
+//! ## What it refuses
+//!
+//! - A fabricated count: the snapshot is read from the map itself, so the
+//!   numbers describe what is cached rather than what was intended to be.
+
 use crate::AssetMemoryMap::{CacheStats, Map};
 
 /// Captures a diagnostic snapshot of the asset cache.

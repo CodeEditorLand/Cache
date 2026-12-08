@@ -1,3 +1,16 @@
+//! # PathCanon::SpawnDiagnosticLogger: periodic cache stats logging
+//!
+//! ## What this is
+//!
+//! Spawns a background task that logs the canonicalisation cache stats every
+//! thirty seconds under the `path-canon` target.
+//!
+//! ## What it refuses
+//!
+//! - A task that ends: it runs until the tokio runtime shuts down, and it is
+//!   only spawned when the embedder asks for diagnostics, so a quiet build
+//!   never starts a logger nobody wanted.
+
 use std::time::Duration;
 
 use crate::PathCanon::Stats;

@@ -1,3 +1,14 @@
+//! # PathCanon::Clear: drop every cached path
+//!
+//! ## What this is
+//!
+//! Invalidates the whole canonicalisation cache.
+//!
+//! ## What it refuses
+//!
+//! - A partial clear: every entry goes, so the cache cannot keep an entry the
+//!   caller believed was cleared.
+
 use crate::PathCanon::Cache::CACHE;
 
 /// Clears every entry from the path-canon cache.

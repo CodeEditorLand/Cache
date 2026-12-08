@@ -1,3 +1,15 @@
+//! # PathCanon::CacheStats: canonicalisation cache occupancy
+//!
+//! ## What this is
+//!
+//! The entry count and the weighted-size estimate from the moka cache at the
+//! moment the snapshot was taken.
+//!
+//! ## What it refuses
+//!
+//! - A count without a size: both are reported, so an entry count is never
+//!   presented as a memory cost.
+
 /// Occupancy snapshot returned by [`super::Stats::Fn`].
 ///
 /// Records the entry count and weighted-size estimate from the moka

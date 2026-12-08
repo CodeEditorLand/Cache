@@ -1,3 +1,14 @@
+//! # PathCanon::Invalidate: drop one cached path
+//!
+//! ## What this is
+//!
+//! Invalidates the entry for a single input path.
+//!
+//! ## What it refuses
+//!
+//! - A stale path: invalidation is per input path, so a path whose target moved
+//!   can be dropped without clearing the rest of the cache.
+
 use std::path::Path;
 
 use crate::PathCanon::Cache::CACHE;

@@ -1,3 +1,15 @@
+//! # AssetMemoryMap::Map: the process-wide asset map
+//!
+//! ## What this is
+//!
+//! The single `DashMap` from path to mapped asset entry, created once behind a
+//! `Lazy` static.
+//!
+//! ## What it refuses
+//!
+//! - A second map: there is one process-wide instance, so two callers cannot
+//!   hold different views of the same asset.
+
 use std::{path::PathBuf, sync::Arc};
 
 use dashmap::DashMap;

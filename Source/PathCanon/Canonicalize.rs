@@ -1,3 +1,15 @@
+//! # PathCanon::Canonicalize: canonicalise through the cache
+//!
+//! ## What this is
+//!
+//! Returns the canonical form of a path, consulting the cache first and filling
+//! it on a miss.
+//!
+//! ## What it refuses
+//!
+//! - A repeated syscall: a hit returns without touching the filesystem, so
+//!   canonicalising the same path repeatedly does not cost a syscall each time.
+
 use std::path::{Path, PathBuf};
 
 use crate::PathCanon::Cache::CACHE;

@@ -1,3 +1,14 @@
+//! # AssetMemoryMap::Invalidate: drop one asset
+//!
+//! ## What this is
+//!
+//! Removes the entry for a path and returns it when there was one.
+//!
+//! ## What it refuses
+//!
+//! - A silent eviction: the removed entry is returned, so a caller can tell
+//!   whether the path was cached rather than guessing.
+
 use std::{path::Path, sync::Arc};
 
 use crate::AssetMemoryMap::{Entry, Map};
