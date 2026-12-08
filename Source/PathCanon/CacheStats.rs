@@ -6,7 +6,7 @@
 /// # Examples
 ///
 /// ```rust,no_run
-/// use land_cache::PathCanon::CacheStats;
+/// use Cache::PathCanon::CacheStats;
 ///
 /// let stats = CacheStats::Struct { Entries:42, WeightedSize:65536 };
 /// ```

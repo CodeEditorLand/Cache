@@ -6,7 +6,7 @@
 /// # Examples
 ///
 /// ```rust,no_run
-/// use land_cache::AssetMemoryMap::CacheStats;
+/// use Cache::AssetMemoryMap::CacheStats;
 ///
 /// let stats = CacheStats::Struct {
 /// 	Entries:128,

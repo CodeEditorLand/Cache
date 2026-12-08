@@ -9,7 +9,7 @@ use crate::PathCanon::Cache::CACHE;
 /// # Examples
 ///
 /// ```rust,no_run
-/// use land_cache::PathCanon::Clear;
+/// use Cache::PathCanon::Clear;
 ///
 /// Clear::Fn();
 /// ```

@@ -9,7 +9,7 @@ use crate::AssetMemoryMap::Map;
 /// # Examples
 ///
 /// ```rust,no_run
-/// use land_cache::AssetMemoryMap::Clear;
+/// use Cache::AssetMemoryMap::Clear;
 ///
 /// Clear::Fn();
 /// ```

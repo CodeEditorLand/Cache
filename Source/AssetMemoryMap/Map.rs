@@ -20,10 +20,11 @@ use crate::AssetMemoryMap::Entry;
 /// ```rust,no_run
 /// use std::path::PathBuf;
 ///
-/// use land_cache::AssetMemoryMap::Map;
+/// use Cache::AssetMemoryMap::Map;
 ///
 /// let map = Map::Fn();
-/// map.insert(PathBuf::from("key") /* Arc<Entry::Struct> */);
+/// let entry = map.get(&PathBuf::from("key"));
+/// assert!(entry.is_none());
 /// ```
 pub fn Fn() -> &'static DashMap<PathBuf, Arc<Entry::Struct>> {
 	use std::sync::OnceLock;

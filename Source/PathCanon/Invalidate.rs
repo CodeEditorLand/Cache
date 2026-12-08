@@ -16,7 +16,7 @@ use crate::PathCanon::Cache::CACHE;
 /// ```rust,no_run
 /// use std::path::Path;
 ///
-/// use land_cache::PathCanon::Invalidate;
+/// use Cache::PathCanon::Invalidate;
 ///
 /// Invalidate::Fn(Path::new("/tmp/old-path"));
 /// ```

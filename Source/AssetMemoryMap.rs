@@ -38,6 +38,6 @@ pub mod LoadOrInsert;
 
 pub mod Stats;
 
-pub(crate) mod Map;
+pub mod Map;
 
-pub(crate) mod MimeFromExtension;
+pub mod MimeFromExtension;

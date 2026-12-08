@@ -20,7 +20,7 @@ use std::path::Path;
 /// ```rust,no_run
 /// use std::path::Path;
 ///
-/// use land_cache::AssetMemoryMap::MimeFromExtension;
+/// use Cache::AssetMemoryMap::MimeFromExtension;
 ///
 /// let mime = MimeFromExtension::Fn(Path::new("index.html"));
 /// assert_eq!(mime, "text/html; charset=utf-8");

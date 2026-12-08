@@ -16,7 +16,7 @@ use crate::PathCanon::Stats;
 /// # Examples
 ///
 /// ```rust,no_run
-/// use land_cache::PathCanon::SpawnDiagnosticLogger;
+/// use Cache::PathCanon::SpawnDiagnosticLogger;
 ///
 /// SpawnDiagnosticLogger::Fn();
 /// ```
