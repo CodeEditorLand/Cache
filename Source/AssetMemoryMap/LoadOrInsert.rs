@@ -48,12 +48,12 @@ use crate::AssetMemoryMap::{Entry, Map, MimeFromExtension};
 /// ```
 pub fn Fn(Path:&Path) -> std::io::Result<Arc<Entry::Struct>> {
 	match Map::Fn().get(Path) {
-	Some(Existing) => {
+		Some(Existing) => {
 			return Ok(Existing.clone());
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	let File = std::fs::File::open(Path)?;
 

@@ -27,14 +27,14 @@ pub fn Fn() -> CacheStats::Struct {
 		Bytes += Reference.value().Length;
 
 		match Reference.value().BrotliLength() {
-	Some(BLength) => {
+			Some(BLength) => {
 				BrotliEntries += 1;
 
 				BrotliBytes += BLength;
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 	}
 
 	CacheStats::Struct { Entries, BrotliEntries, Bytes, BrotliBytes }

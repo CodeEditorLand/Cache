@@ -35,12 +35,12 @@ use crate::PathCanon::Cache::CACHE;
 /// ```
 pub fn Fn(Path:&Path) -> std::io::Result<PathBuf> {
 	match CACHE.get(Path) {
-	Some(Hit) => {
+		Some(Hit) => {
 			return Ok(Hit);
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	let Resolved = dunce::canonicalize(Path)?;
 
