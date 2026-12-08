@@ -26,11 +26,15 @@ pub fn Fn() -> CacheStats::Struct {
 
 		Bytes += Reference.value().Length;
 
-		if let Some(BLength) = Reference.value().BrotliLength() {
-			BrotliEntries += 1;
+		match Reference.value().BrotliLength() {
+	Some(BLength) => {
+				BrotliEntries += 1;
 
-			BrotliBytes += BLength;
-		}
+				BrotliBytes += BLength;
+		
+	},
+
+	None => {}}
 	}
 
 	CacheStats::Struct { Entries, BrotliEntries, Bytes, BrotliBytes }

@@ -47,9 +47,13 @@ use crate::AssetMemoryMap::{Entry, Map, MimeFromExtension};
 /// let entry = LoadOrInsert::Fn(Path::new("/path/to/asset.js")).unwrap();
 /// ```
 pub fn Fn(Path:&Path) -> std::io::Result<Arc<Entry::Struct>> {
-	if let Some(Existing) = Map::Fn().get(Path) {
-		return Ok(Existing.clone());
-	}
+	match Map::Fn().get(Path) {
+	Some(Existing) => {
+			return Ok(Existing.clone());
+	
+	},
+
+	None => {}}
 
 	let File = std::fs::File::open(Path)?;
 

@@ -34,9 +34,13 @@ use crate::PathCanon::Cache::CACHE;
 /// let canonical = Canonicalize::Fn(Path::new("/tmp/some-file")).unwrap();
 /// ```
 pub fn Fn(Path:&Path) -> std::io::Result<PathBuf> {
-	if let Some(Hit) = CACHE.get(Path) {
-		return Ok(Hit);
-	}
+	match CACHE.get(Path) {
+	Some(Hit) => {
+			return Ok(Hit);
+	
+	},
+
+	None => {}}
 
 	let Resolved = dunce::canonicalize(Path)?;
 
