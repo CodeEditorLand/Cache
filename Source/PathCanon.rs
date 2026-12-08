@@ -13,6 +13,8 @@
 //! `time_to_idle = 60s`: resets on each access, so hot paths stay
 //! cached indefinitely while one-shot paths evict naturally. Bounds
 //! staleness against external `mv` / rename.
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 pub mod CacheStats;
 

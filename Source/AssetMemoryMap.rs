@@ -25,6 +25,8 @@
 //!
 //! `DashMap` shards are wait-free for read; first-load races on one
 //! shard lock. No eviction today — the bundle is bounded by ~80 MB.
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 pub mod CacheStats;
 
