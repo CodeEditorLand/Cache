@@ -1,4 +1,4 @@
-//! # AssetMemoryMap::MimeFromExtension: the MIME type for a path
+//! # AssetMemoryMap::MIMEFromExtension: the MIME type for a path
 //!
 //! ## What this is
 //!
@@ -32,9 +32,9 @@ use std::path::Path;
 /// ```rust,no_run
 /// use std::path::Path;
 ///
-/// use Cache::AssetMemoryMap::MimeFromExtension;
+/// use Cache::AssetMemoryMap::MIMEFromExtension;
 ///
-/// let mime = MimeFromExtension::Fn(Path::new("index.html"));
+/// let mime = MIMEFromExtension::Fn(Path::new("index.html"));
 /// assert_eq!(mime, "text/html; charset=utf-8");
 /// ```
 pub fn Fn(Path:&Path) -> &'static str {

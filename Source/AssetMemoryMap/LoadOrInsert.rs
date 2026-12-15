@@ -17,7 +17,7 @@ use std::{
 
 use memmap2::Mmap;
 
-use crate::AssetMemoryMap::{Entry, Map, MimeFromExtension};
+use crate::AssetMemoryMap::{Entry, Map, MIMEFromExtension};
 
 /// Loads the file at `Path` into the asset cache, or returns the
 /// existing cached entry.
@@ -100,7 +100,7 @@ pub fn Fn(Path:&Path) -> std::io::Result<Arc<Entry::Struct>> {
 		.ok()
 		.and_then(|F| unsafe { Mmap::map(&F).ok() });
 
-	let Mime = MimeFromExtension::Fn(Path);
+	let Mime = MIMEFromExtension::Fn(Path);
 
 	let MarkerEntry =
 		Arc::new(Entry::Struct { Mapping, Mime, Length, Brotli, ETag });

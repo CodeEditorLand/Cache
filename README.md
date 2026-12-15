@@ -249,7 +249,7 @@ graph LR
 | Cache Stats (Asset)   | `Source/AssetMemoryMap/CacheStats.rs`        | Hit/miss counters and cache telemetry                                       |
 | Invalidate (Asset)    | `Source/AssetMemoryMap/Invalidate.rs`        | Per-entry eviction from the asset cache                                     |
 | Clear (Asset)         | `Source/AssetMemoryMap/Clear.rs`             | Full asset cache reset                                                      |
-| MIME from Extension   | `Source/AssetMemoryMap/MimeFromExtension.rs` | Extension-to-MIME lookup function                                           |
+| MIME from Extension   | `Source/AssetMemoryMap/MIMEFromExtension.rs` | Extension-to-MIME lookup function                                           |
 | Path Canon            | `Source/PathCanon.rs`                        | Module root: `moka`-based canonical-path cache                              |
 | Cache                 | `Source/PathCanon/Cache.rs`                  | `Lazy<moka::sync::Cache<PathBuf, PathBuf>>` with 8 192 cap, 60s TTI         |
 | Canonicalize          | `Source/PathCanon/Canonicalize.rs`           | Cached `dunce::canonicalize` - checks cache, falls through on miss          |
@@ -274,7 +274,7 @@ Element/Cache/
 │   │   ├── Invalidate.rs                 # Per-entry eviction
 │   │   ├── Clear.rs                      # Full cache reset
 │   │   ├── Stats.rs                      # Aggregated statistics
-│   │   └── MimeFromExtension.rs          # Extension-to-MIME resolver
+│   │   └── MIMEFromExtension.rs          # Extension-to-MIME resolver
 │   └── PathCanon.rs                      # Path canonicalisation cache module root
 │       ├── Cache.rs                      # moka::sync::Cache static (8 192 cap, 60s TTI)
 │       ├── Canonicalize.rs               # Cached dunce::canonicalize

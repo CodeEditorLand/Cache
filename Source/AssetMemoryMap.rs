@@ -43,4 +43,4 @@ pub mod Stats;
 
 pub mod Map;
 
-pub mod MimeFromExtension;
+pub mod MIMEFromExtension;
