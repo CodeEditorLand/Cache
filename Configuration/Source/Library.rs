@@ -25,7 +25,7 @@
 #![allow(non_snake_case, non_upper_case_globals)]
 
 #[macro_use]
-extern crate FactoryMacro;
+pub mod Template;
 
 pub mod AssetMemoryMap;
 

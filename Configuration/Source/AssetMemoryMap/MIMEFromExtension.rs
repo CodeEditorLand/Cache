@@ -38,7 +38,7 @@ use std::path::Path;
 /// assert_eq!(mime, "text/html; charset=utf-8");
 /// ```
 pub fn Fn(Path:&Path) -> &'static str {
-	match T!(Path |> Extension |> Or("")) {
+	match C!(Path |> Extension |> Or("")) {
 		"js" | "mjs" | "cjs" => "application/javascript; charset=utf-8",
 
 		"css" => "text/css; charset=utf-8",
