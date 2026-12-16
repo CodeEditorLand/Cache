@@ -12,7 +12,6 @@
 
 use std::path::Path;
 
-use FactoryMacro::T;
 
 /// Maps a file extension to its IANA media type string.
 ///
