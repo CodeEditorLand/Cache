@@ -22,7 +22,7 @@ targets = [
 
 [lib]
 name = "Cache"
-path = "Source/Library.rs"
+path = "Configuration/Source/Library.rs"
 
 [dependencies]
 dashmap = { workspace = true }
