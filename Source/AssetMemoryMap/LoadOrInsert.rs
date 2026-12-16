@@ -17,7 +17,7 @@ use std::{
 
 use memmap2::Mmap;
 
-use crate::AssetMemoryMap::{Entry, Map, MIMEFromExtension};
+use crate::AssetMemoryMap::{Entry, MIMEFromExtension, Map};
 
 /// Loads the file at `Path` into the asset cache, or returns the
 /// existing cached entry.

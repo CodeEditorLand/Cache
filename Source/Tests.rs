@@ -6,7 +6,10 @@
 
 use std::{
 	path::{Path, PathBuf},
-	sync::{Mutex, atomic::{AtomicUsize, Ordering}},
+	sync::{
+		Mutex,
+		atomic::{AtomicUsize, Ordering},
+	},
 };
 
 use crate::{
@@ -53,9 +56,7 @@ impl Temp {
 }
 
 impl Drop for Temp {
-	fn drop(&mut self) {
-		let _ = std::fs::remove_file(&self.Path);
-	}
+	fn drop(&mut self) { let _ = std::fs::remove_file(&self.Path); }
 }
 
 #[test]
@@ -75,10 +76,7 @@ fn mime_types_are_mapped_and_unknown_falls_back() {
 		"text/css; charset=utf-8"
 	);
 
-	assert_eq!(
-		MIMEFromExtension::Fn(Path::new("font.woff2")),
-		"font/woff2"
-	);
+	assert_eq!(MIMEFromExtension::Fn(Path::new("font.woff2")), "font/woff2");
 
 	assert_eq!(
 		MIMEFromExtension::Fn(Path::new("module.wasm")),
