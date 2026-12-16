@@ -12,7 +12,6 @@
 
 use std::path::Path;
 
-
 /// Maps a file extension to its IANA media type string.
 ///
 /// Mirrors the inline helper Mountain uses in
