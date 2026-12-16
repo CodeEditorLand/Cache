@@ -27,3 +27,6 @@
 pub mod AssetMemoryMap;
 
 pub mod PathCanon;
+
+#[cfg(test)]
+mod Tests;
