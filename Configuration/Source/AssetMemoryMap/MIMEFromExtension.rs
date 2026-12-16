@@ -12,6 +12,8 @@
 
 use std::path::Path;
 
+use FactoryMacro::T;
+
 /// Maps a file extension to its IANA media type string.
 ///
 /// Mirrors the inline helper Mountain uses in
@@ -38,7 +40,7 @@ use std::path::Path;
 /// assert_eq!(mime, "text/html; charset=utf-8");
 /// ```
 pub fn Fn(Path:&Path) -> &'static str {
-	match Path.extension().and_then(|S| S.to_str()).unwrap_or("") {
+	match T!(Path |> Extension |> Or("")) {
 		"js" | "mjs" | "cjs" => "application/javascript; charset=utf-8",
 
 		"css" => "text/css; charset=utf-8",
