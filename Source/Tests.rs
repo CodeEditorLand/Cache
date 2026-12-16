@@ -156,6 +156,8 @@ fn path_canon_caches_the_canonical_form() {
 		CanonicalizeUncached::Fn(&File.Path).expect("uncached resolves too")
 	);
 
+	crate::PathCanon::Cache::Static.run_pending_tasks();
+
 	assert!(PathStats::Fn().Entries >= 1);
 
 	PathInvalidate::Fn(&File.Path);
