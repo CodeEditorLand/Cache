@@ -9,6 +9,8 @@
 //! - A partial clear: the whole map is cleared, so "clear" means empty rather
 //!   than "clear what I know about".
 
+use std::ops::ControlFlow;
+
 use crate::AssetMemoryMap::Map;
 
 /// Clears every entry from the asset cache.
@@ -24,4 +26,18 @@ use crate::AssetMemoryMap::Map;
 ///
 /// Clear::Fn();
 /// ```
-pub fn Fn() { Map::Fn().clear(); }
+pub fn Fn() {
+	let Map = Map::Fn();
+
+	let mut Keys:Vec<std::path::PathBuf> = Vec::new();
+
+	let _ = Map.scan::<std::path::PathBuf, ()>(.., |Key, _| {
+		Keys.push(Key.clone());
+
+		ControlFlow::Continue(())
+	});
+
+	for Key in Keys {
+		Map.remove(&Key);
+	}
+}

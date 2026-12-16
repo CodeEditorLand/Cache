@@ -59,9 +59,9 @@ use crate::AssetMemoryMap::{Entry, MIMEFromExtension, Map};
 /// let entry = LoadOrInsert::Fn(Path::new("/path/to/asset.js")).unwrap();
 /// ```
 pub fn Fn(Path:&Path) -> std::io::Result<Arc<Entry::Struct>> {
-	match Map::Fn().get(Path) {
+	match Map::Fn().read(Path, |_, Existing| Existing.clone()) {
 		Some(Existing) => {
-			return Ok(Existing.clone());
+			return Ok(Existing);
 		},
 
 		None => {},
@@ -117,7 +117,7 @@ pub fn Fn(Path:&Path) -> std::io::Result<Arc<Entry::Struct>> {
 		MarkerEntry.Brotli.is_some()
 	);
 
-	Map::Fn().insert(Path.to_path_buf(), MarkerEntry.clone());
+	let _ = Map::Fn().insert(Path.to_path_buf(), MarkerEntry.clone());
 
 	Ok(MarkerEntry)
 }

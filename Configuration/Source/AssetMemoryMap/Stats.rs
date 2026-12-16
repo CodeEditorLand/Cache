@@ -9,6 +9,8 @@
 //! - A fabricated count: the snapshot is read from the map itself, so the
 //!   numbers describe what is cached rather than what was intended to be.
 
+use std::ops::ControlFlow;
+
 use crate::AssetMemoryMap::{CacheStats, Map};
 
 /// Captures a diagnostic snapshot of the asset cache.
@@ -32,12 +34,12 @@ pub fn Fn() -> CacheStats::Struct {
 
 	let mut BrotliBytes = 0usize;
 
-	for Reference in Map::Fn().iter() {
+	let _ = Map::Fn().scan::<std::path::PathBuf, ()>(.., |_, Reference| {
 		Entries += 1;
 
-		Bytes += Reference.value().Length;
+		Bytes += Reference.Length;
 
-		match Reference.value().BrotliLength() {
+		match Reference.BrotliLength() {
 			Some(BLength) => {
 				BrotliEntries += 1;
 
@@ -46,7 +48,9 @@ pub fn Fn() -> CacheStats::Struct {
 
 			None => {},
 		}
-	}
+
+		ControlFlow::Continue(())
+	});
 
 	CacheStats::Struct { Entries, BrotliEntries, Bytes, BrotliBytes }
 }

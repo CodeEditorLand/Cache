@@ -2,8 +2,8 @@
 //!
 //! ## What this is
 //!
-//! The single `DashMap` from path to mapped asset entry, created once behind a
-//! `Lazy` static.
+//! The single concurrent `BBTreeMap` from path to mapped asset entry, created
+//! once behind a `OnceLock`.
 //!
 //! ## What it refuses
 //!
@@ -12,20 +12,20 @@
 
 use std::{path::PathBuf, sync::Arc};
 
-use dashmap::DashMap;
+use bbtree::BBTreeMap;
 
 use crate::AssetMemoryMap::Entry;
 
 /// Returns or lazily initialises the process-global asset cache map.
 ///
-/// The map is a [`DashMap`] keyed by [`PathBuf`] with
+/// The map is a concurrent [`BBTreeMap`] keyed by [`PathBuf`] with
 /// [`Arc`]<[`Entry::Struct`]> values, created once on first access via
 /// [`OnceLock`]. This ensures the map is initialised exactly once,
 /// even under concurrent access.
 ///
 /// # Returns
 ///
-/// A reference to the static [`DashMap`] instance.
+/// A reference to the static [`BBTreeMap`] instance.
 ///
 /// # Examples
 ///
@@ -35,13 +35,14 @@ use crate::AssetMemoryMap::Entry;
 /// use Cache::AssetMemoryMap::Map;
 ///
 /// let map = Map::Fn();
-/// let entry = map.get(&PathBuf::from("key"));
+/// let entry = map.read(&PathBuf::from("key"), |_, Value| Value.clone());
 /// assert!(entry.is_none());
 /// ```
-pub fn Fn() -> &'static DashMap<PathBuf, Arc<Entry::Struct>> {
+pub fn Fn() -> &'static BBTreeMap<PathBuf, Arc<Entry::Struct>> {
 	use std::sync::OnceLock;
 
-	static MAP:OnceLock<DashMap<PathBuf, Arc<Entry::Struct>>> = OnceLock::new();
+	static MAP:OnceLock<BBTreeMap<PathBuf, Arc<Entry::Struct>>> =
+		OnceLock::new();
 
-	MAP.get_or_init(DashMap::new)
+	MAP.get_or_init(BBTreeMap::new)
 }
