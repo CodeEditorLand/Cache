@@ -28,8 +28,9 @@ name = "Cache"
 path = "Configuration/Source/Library.rs"
 
 [dependencies]
-FactoryMacro = { path = "../../Shared/Factory/Macro" }
+FactoryMacro = { workspace = true }
 
+bbtree = { workspace = true }
 dashmap = { workspace = true }
 dunce = { workspace = true }
 log = { workspace = true }

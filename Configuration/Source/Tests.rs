@@ -132,7 +132,7 @@ fn asset_cache_clear_drops_every_entry() {
 	AssetClear::Fn();
 
 	assert!(
-		crate::AssetMemoryMap::Map::Fn().get(&File.Path).is_none(),
+		!crate::AssetMemoryMap::Map::Fn().contains_key(&File.Path),
 		"clear removes the entry"
 	);
 }
