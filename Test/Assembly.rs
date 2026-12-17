@@ -1,4 +1,5 @@
-//! Tests for `Cache::Assembly` (the Cache Element's `Materia::Assembly` declaration).
+//! Tests for `Cache::Assembly` (the Cache Element's `Materia::Assembly`
+//! declaration).
 //!
 //! `Assembly::Graph` must fold and validate, and the declaration must pass
 //! `Check` with every material carrying an address.
