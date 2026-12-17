@@ -17,10 +17,14 @@
 
 Backplane::Element_Assembly! {
 	Name: "Cache",
+
 	Materials: [
 		("AssetMemoryMap", Archive, "Store", "path", "bytes"),
+
 		("PathCanon", Archive, "Index", "path", "path")
 	],
+
 	Requires: ["clock"],
+
 	Provides: ["asset-map", "path-canon"],
 }
