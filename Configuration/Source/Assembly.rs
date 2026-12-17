@@ -66,5 +66,10 @@ pub fn Graph() -> Result<Graph_Type, String> {
 		));
 	}
 
-	Graph_Type::Fold(Nodes, Connections).map_err(|Why| format!("{Why:?}"))
+	let Out = Graph_Type::Fold(Nodes, Connections)
+		.map_err(|Why| format!("{Why:?}"))?;
+
+	Out.Validate()?;
+
+	Ok(Out)
 }

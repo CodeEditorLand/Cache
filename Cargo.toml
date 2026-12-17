@@ -42,3 +42,7 @@ memmap2 = { workspace = true }
 moka = { workspace = true }
 once_cell = { workspace = true }
 tokio = { workspace = true, features = ["macros", "rt", "time"] }
+
+[[test]]
+name = "Assembly"
+path = "Test/Assembly.rs"
