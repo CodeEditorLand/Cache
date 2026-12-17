@@ -75,14 +75,14 @@ graph TB
             MAP["Map - DashMap singleton"]
             ENTRY["Entry - Mmap, MIME, Brotli, ETag"]
             LOAD["LoadOrInsert - lazy load"]
-            STATS["CacheStats / Stats"]
+            STATS["CacheStat / Stat"]
             EVICT["Invalidate / Clear"]
         end
         subgraph Path["PathCanon/"]
             PCACHE["Cache - moka, 8192 cap"]
             CANON["Canonicalize - cached"]
             UNCACHED["CanonicalizeUncached - bypass"]
-            PSTATS["CacheStats / Stats"]
+            PSTATS["CacheStat / Stat"]
             LOGGER["SpawnDiagnosticLogger"]
         end
         MAP --> ENTRY
@@ -144,8 +144,8 @@ location on the `Current` branch.
 | `Source/AssetMemoryMap/Map.rs`               | Process-global `DashMap` behind `OnceLock`                              |
 | `Source/AssetMemoryMap/Entry.rs`             | Per-asset `Mmap`, MIME, length, optional Brotli `Mmap`, weak `ETag`     |
 | `Source/AssetMemoryMap/LoadOrInsert.rs`      | Lazy `Mmap` creation with `.br` sibling detection                       |
-| `Source/AssetMemoryMap/CacheStats.rs`        | Occupancy snapshot: entries, Brotli entries, bytes, Brotli bytes        |
-| `Source/AssetMemoryMap/Stats.rs`             | Aggregated statistics                                                   |
+| `Source/AssetMemoryMap/CacheStat.rs`         | Occupancy snapshot: entries, Brotli entries, bytes, Brotli bytes        |
+| `Source/AssetMemoryMap/Stat.rs`              | Aggregated statistics                                                   |
 | `Source/AssetMemoryMap/Invalidate.rs`        | Per-entry eviction from the asset cache                                 |
 | `Source/AssetMemoryMap/Clear.rs`             | Full asset cache reset                                                  |
 | `Source/AssetMemoryMap/MimeFromExtension.rs` | Extension-to-MIME lookup                                                |
@@ -153,8 +153,8 @@ location on the `Current` branch.
 | `Source/PathCanon/Cache.rs`                  | `Lazy<moka::sync::Cache>` with `8 192` capacity and `60s` idle eviction |
 | `Source/PathCanon/Canonicalize.rs`           | Cached `dunce::canonicalize`; checks the store first                    |
 | `Source/PathCanon/CanonicalizeUncached.rs`   | Bypass-cache resolution for a fresh answer                              |
-| `Source/PathCanon/CacheStats.rs`             | Path cache statistics                                                   |
-| `Source/PathCanon/Stats.rs`                  | Hit/miss/capacity reporting                                             |
+| `Source/PathCanon/CacheStat.rs`              | Path cache statistics                                                   |
+| `Source/PathCanon/Stat.rs`                   | Hit/miss/capacity reporting                                             |
 | `Source/PathCanon/Invalidate.rs`             | Per-path eviction                                                       |
 | `Source/PathCanon/Clear.rs`                  | Full path cache reset                                                   |
 | `Source/PathCanon/SpawnDiagnosticLogger.rs`  | Periodic telemetry emission for cache statistics                        |

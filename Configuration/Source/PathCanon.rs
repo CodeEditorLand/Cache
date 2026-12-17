@@ -17,7 +17,7 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
-pub mod CacheStats;
+pub mod CacheStat;
 
 pub mod Canonicalize;
 
@@ -29,6 +29,6 @@ pub mod Invalidate;
 
 pub mod SpawnDiagnosticLogger;
 
-pub mod Stats;
+pub mod Stat;
 
 pub(crate) mod Cache;

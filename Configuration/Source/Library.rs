@@ -36,4 +36,4 @@ pub mod Assembly;
 pub mod PathCanon;
 
 #[cfg(test)]
-mod Tests;
+mod Test;

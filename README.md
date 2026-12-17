@@ -186,23 +186,23 @@ graph LR
             Map["Map::Fn - DashMap<PathBuf, Arc<Entry>> 📊"]:::cache
             Entry["Entry::Struct - Mmap + MIME + Brotli + ETag 📄"]:::cache
             LoadOrInsert["LoadOrInsert - Lazy Mmap creation 🔄"]:::cache
-            Stats["Stats - Hit/miss counting 📈"]:::cache
-            Invalidate["Invalidate - Per-entry eviction 🗑️"]:::cache
-            Clear["Clear - Full cache reset ♻️"]:::cache
+            Stat["Stat - Hit/miss counting  📈"]:::cache
+            Invalidate["Invalidate - Per-entry eviction  🗑️"]:::cache
+            Clear["Clear - Full cache reset  ♻️"]:::cache
             Map --> Entry
             Map --> LoadOrInsert
-            Map --> Stats
+            Map --> Stat
             Map --> Invalidate
             Map --> Clear
         end
         subgraph PATH["PathCanon/"]
-            PCache["Cache - moka::sync::Cache<PathBuf, PathBuf> 🗂️"]:::cache
-            Canonicalize["Canonicalize - Cached dunce::canonicalize 🔍"]:::cache
-            Uncached["CanonicalizeUncached - Bypass cache ⚡"]:::cache
-            PStats["Stats - Capacity, hit rate, TTI 📊"]:::cache
-            DiagLog["SpawnDiagnosticLogger - Periodic telemetry 📡"]:::cache
+            PCache["Cache - moka::sync::Cache<PathBuf, PathBuf>  🗂️"]:::cache
+            Canonicalize["Canonicalize - Cached dunce::canonicalize  🔍"]:::cache
+            Uncached["CanonicalizeUncached - Bypass cache  ⚡"]:::cache
+            PStat["Stat - Capacity, hit rate, TTI  📊"]:::cache
+            DiagLog["SpawnDiagnosticLogger - Periodic telemetry  📡"]:::cache
             PCache --> Canonicalize
-            PCache --> PStats
+            PCache --> PStat
             PCache --> DiagLog
         end
     end
@@ -246,7 +246,7 @@ graph LR
 | Map                   | `Source/AssetMemoryMap/Map.rs`               | Process-global `DashMap<PathBuf, Arc<Entry::Struct>>` via `OnceLock`        |
 | Entry                 | `Source/AssetMemoryMap/Entry.rs`             | Per-asset struct: `Mmap`, MIME, length, optional Brotli `Mmap`, weak `ETag` |
 | Load or Insert        | `Source/AssetMemoryMap/LoadOrInsert.rs`      | Lazy `Mmap` creation with Brotli sibling auto-detection                     |
-| Cache Stats (Asset)   | `Source/AssetMemoryMap/CacheStats.rs`        | Hit/miss counters and cache telemetry                                       |
+| Cache Stat (Asset)    | `Source/AssetMemoryMap/CacheStat.rs`         | Hit/miss counters and cache telemetry                                       |
 | Invalidate (Asset)    | `Source/AssetMemoryMap/Invalidate.rs`        | Per-entry eviction from the asset cache                                     |
 | Clear (Asset)         | `Source/AssetMemoryMap/Clear.rs`             | Full asset cache reset                                                      |
 | MIME from Extension   | `Source/AssetMemoryMap/MIMEFromExtension.rs` | Extension-to-MIME lookup function                                           |
@@ -270,19 +270,19 @@ Element/Cache/
 │   │   ├── Map.rs                        # DashMap<PathBuf, Arc<Entry::Struct>> singleton
 │   │   ├── Entry.rs                      # Mmap + MIME + Brotli + ETag struct
 │   │   ├── LoadOrInsert.rs               # Lazy load with Brotli sibling detection
-│   │   ├── CacheStats.rs                 # Hit/miss counters
+│   │   ├── CacheStat.rs                  # Hit/miss counters
 │   │   ├── Invalidate.rs                 # Per-entry eviction
 │   │   ├── Clear.rs                      # Full cache reset
-│   │   ├── Stats.rs                      # Aggregated statistics
+│   │   ├── Stat.rs                       # Aggregated statistics
 │   │   └── MIMEFromExtension.rs          # Extension-to-MIME resolver
 │   └── PathCanon.rs                      # Path canonicalisation cache module root
 │       ├── Cache.rs                      # moka::sync::Cache static (8 192 cap, 60s TTI)
 │       ├── Canonicalize.rs               # Cached dunce::canonicalize
 │       ├── CanonicalizeUncached.rs       # Uncached dunce::canonicalize
-│       ├── CacheStats.rs                 # Cache statistics
+│       ├── CacheStat.rs                  # Cache statistics
 │       ├── Invalidate.rs                 # Per-path eviction
 │       ├── Clear.rs                      # Full cache reset
-│       ├── Stats.rs                      # Hit/miss/capacity reporting
+│       ├── Stat.rs                       # Hit/miss/capacity reporting
 │       └── SpawnDiagnosticLogger.rs      # Periodic telemetry emitter
 ├── Documentation/
 │   └── Rust/

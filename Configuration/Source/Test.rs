@@ -24,7 +24,7 @@ use crate::{
 		CanonicalizeUncached,
 		Clear as PathClear,
 		Invalidate as PathInvalidate,
-		Stats as PathStats,
+		Stat,
 	},
 };
 
@@ -156,7 +156,7 @@ fn path_canon_caches_the_canonical_form() {
 
 	crate::PathCanon::Cache::Static.run_pending_tasks();
 
-	assert!(PathStats::Fn().Entries >= 1);
+	assert!(Stat::Fn().Entries >= 1);
 
 	PathInvalidate::Fn(&File.Path);
 

@@ -1,8 +1,8 @@
-//! # AssetMemoryMap::Stats: the asset cache snapshot
+//! # AssetMemoryMap::Stat: the asset cache snapshot
 //!
 //! ## What this is
 //!
-//! Returns the current occupancy of the asset map as a `CacheStats`.
+//! Returns the current occupancy of the asset map as a `CacheStat`.
 //!
 //! ## What it refuses
 //!
@@ -11,7 +11,7 @@
 
 use std::ops::ControlFlow;
 
-use crate::AssetMemoryMap::{CacheStats, Map};
+use crate::AssetMemoryMap::{CacheStat, Map};
 
 /// Captures a diagnostic snapshot of the asset cache.
 ///
@@ -20,12 +20,12 @@ use crate::AssetMemoryMap::{CacheStats, Map};
 ///
 /// # Returns
 ///
-/// A [`CacheStats::Struct`] containing:
+/// A [`CacheStat::Struct`] containing:
 /// - `Entries` — number of cached entries.
 /// - `BrotliEntries` — entries that have a pre-compressed brotli sibling.
 /// - `Bytes` — total uncompressed bytes across all entries.
 /// - `BrotliBytes` — total pre-compressed brotli bytes.
-pub fn Fn() -> CacheStats::Struct {
+pub fn Fn() -> CacheStat::Struct {
 	let mut Bytes = 0usize;
 
 	let mut Entries = 0usize;
@@ -52,5 +52,5 @@ pub fn Fn() -> CacheStats::Struct {
 		ControlFlow::Continue(())
 	});
 
-	CacheStats::Struct { Entries, BrotliEntries, Bytes, BrotliBytes }
+	CacheStat::Struct { Entries, BrotliEntries, Bytes, BrotliBytes }
 }

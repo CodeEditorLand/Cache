@@ -1,15 +1,15 @@
-//! # PathCanon::Stats: the canonicalisation cache snapshot
+//! # PathCanon::Stat: the canonicalisation cache snapshot
 //!
 //! ## What this is
 //!
-//! Returns the current occupancy of the path cache as a `CacheStats`.
+//! Returns the current occupancy of the path cache as a `CacheStat`.
 //!
 //! ## What it refuses
 //!
 //! - A fabricated count: the snapshot is read from the cache itself, so it
 //!   reports what is held rather than what was inserted.
 
-use crate::PathCanon::{Cache::Static, CacheStats};
+use crate::PathCanon::{Cache::Static, CacheStat};
 
 /// Captures a diagnostic snapshot of the canonical-path cache.
 ///
@@ -18,11 +18,11 @@ use crate::PathCanon::{Cache::Static, CacheStats};
 ///
 /// # Returns
 ///
-/// A [`CacheStats::Struct`] containing:
+/// A [`CacheStat::Struct`] containing:
 /// - `Entries` — number of entries currently held in the cache.
 /// - `WeightedSize` — total weighted size (byte-estimate) of cached entries.
-pub fn Fn() -> CacheStats::Struct {
-	CacheStats::Struct {
+pub fn Fn() -> CacheStat::Struct {
+	CacheStat::Struct {
 		Entries:Static.entry_count() as usize,
 
 		WeightedSize:Static.weighted_size() as usize,

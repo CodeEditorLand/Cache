@@ -1,4 +1,4 @@
-//! # PathCanon::CacheStats: canonicalisation cache occupancy
+//! # PathCanon::CacheStat: canonicalisation cache occupancy
 //!
 //! ## What this is
 //!
@@ -10,7 +10,7 @@
 //! - A count without a size: both are reported, so an entry count is never
 //!   presented as a memory cost.
 
-/// Occupancy snapshot returned by [`super::Stats::Fn`].
+/// Occupancy snapshot returned by [`super::Stat::Fn`].
 ///
 /// Records the entry count and weighted-size estimate from the moka
 /// cache at the moment the snapshot was taken.
@@ -18,9 +18,9 @@
 /// # Examples
 ///
 /// ```rust,no_run
-/// use Cache::PathCanon::CacheStats;
+/// use Cache::PathCanon::CacheStat;
 ///
-/// let stats = CacheStats::Struct { Entries:42, WeightedSize:65536 };
+/// let Snapshot = CacheStat::Struct { Entries:42, WeightedSize:65536 };
 /// ```
 #[derive(Debug, Clone, Copy)]
 pub struct Struct {

@@ -13,7 +13,7 @@
 
 use std::time::Duration;
 
-use crate::PathCanon::Stats;
+use crate::PathCanon::Stat;
 
 /// Spawns a background tokio task that logs path-canon cache stats
 /// every 30 seconds under the `path-canon` log target.
@@ -50,7 +50,7 @@ pub fn Fn() {
 				loop {
 					Interval.tick().await;
 
-					let Snapshot = Stats::Fn();
+					let Snapshot = Stat::Fn();
 
 					log::debug!(
 						target:"path-canon",

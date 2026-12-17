@@ -1,4 +1,4 @@
-//! # AssetMemoryMap::CacheStats: asset cache occupancy
+//! # AssetMemoryMap::CacheStat: asset cache occupancy
 //!
 //! ## What this is
 //!
@@ -10,7 +10,7 @@
 //! - A size without a count: entries and bytes are both reported, so a byte
 //!   total cannot be mistaken for a number of assets.
 
-/// Occupancy snapshot returned by [`super::Stats::Fn`].
+/// Occupancy snapshot returned by [`super::Stat::Fn`].
 ///
 /// Records the entry count, brotli-sibling availability, and total
 /// bytes across all cached assets at the moment the snapshot was taken.
@@ -18,9 +18,9 @@
 /// # Examples
 ///
 /// ```rust,no_run
-/// use Cache::AssetMemoryMap::CacheStats;
+/// use Cache::AssetMemoryMap::CacheStat;
 ///
-/// let stats = CacheStats::Struct {
+/// let Snapshot = CacheStat::Struct {
 /// 	Entries:128,
 /// 	BrotliEntries:96,
 /// 	Bytes:80_000_000,
