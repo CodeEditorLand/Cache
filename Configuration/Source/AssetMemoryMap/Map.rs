@@ -41,8 +41,8 @@ use crate::AssetMemoryMap::Entry;
 pub fn Fn() -> &'static BBTreeMap<PathBuf, Arc<Entry::Struct>> {
 	use std::sync::OnceLock;
 
-	static MAP:OnceLock<BBTreeMap<PathBuf, Arc<Entry::Struct>>> =
+	static Cache:OnceLock<BBTreeMap<PathBuf, Arc<Entry::Struct>>> =
 		OnceLock::new();
 
-	MAP.get_or_init(BBTreeMap::new)
+	Cache.get_or_init(BBTreeMap::new)
 }
