@@ -1,28 +1,19 @@
-//! # Cache 📦
+//! # Cache::Library: Cache Element crate root
 //!
-//! Process-wide caching primitives for Land 🏞️. Two independent caches
-//! that the Tauri host (Mountain) and any other Land embedder share:
+//! ## What this is
 //!
-//! - [`AssetMemoryMap`] — file-backed mmap cache for bundled static assets. The
-//!   bundled workbench under `Element/Sky/Target/Static/Application/` is ~80
-//!   MB; per-request `fs::read` pays a syscall + alloc + memcpy on every fetch,
-//!   whereas `memmap2::Mmap` hands the webview a borrowed slice of file-backed
-//!   pages the OS can evict under pressure. Optional `<file>.br` siblings are
-//!   picked up transparently for `Content-Encoding: br`.
-//! - [`PathCanon`] — process-wide canonical-path cache. Collapses repeated
-//!   `dunce::canonicalize` calls used by fs-scope security gates. `time_to_idle
-//!   = 60s` bounds staleness against external renames while hot paths stay
-//!   cached indefinitely.
+//! Process-wide caching primitives shared by the Tauri host and other Land
+//! embedders: `AssetMemoryMap` (file-backed mmap cache for bundled static
+//! assets, with optional `<file>.br` siblings) and `PathCanon` (canonical-path
+//! cache with 60 s idle TTL); declares `Template`, `Assembly`, `PathCanon` and
+//! the test module, and carries the crate-root lint allows.
 //!
-//! Both caches are additive performance helpers; consumers continue to
-//! function with any one of them disabled.
+//! ## What it refuses
 //!
-//! # Architecture
-//!
-//! See [`Documentation/GitHub/Architecture.md`](https://github.com/editor-land/Land/docs/Architecture.md)
-//! for the broader Land system architecture that these caches serve.
-//!
-//! Schema index: `Library` declares its child modules.
+//! - Nothing at this level: it is a declaration file; consumers keep working
+//!   with either cache disabled.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 #![allow(
 	non_snake_case,

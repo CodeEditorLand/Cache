@@ -1,19 +1,18 @@
-//! # PathCanon
+//! # Cache::PathCanon: process-wide canonical-path cache
 //!
-//! Process-wide canonical-path cache keyed by lexical input path.
-//! Values are the result of `dunce::canonicalize`; hits skip the
-//! syscall, misses run it and cache the result.
+//! ## What this is
 //!
-//! The fs-scope security gates that Mountain layers around every
-//! incoming path canonicalise repeatedly during boot: 113 extension
-//! manifest paths, ~80 chunked workbench JS imports, ~60 git-extension
-//! scope checks, every `vscode-file://` request. Collapsing repeats to
-//! a hash lookup saves ~150 ms cumulative on the boot path.
+//! Process-wide canonical-path cache keyed by lexical input path: values are
+//! `dunce::canonicalize` results, hits skip the syscall, misses run and cache
+//! it, with `time_to_idle = 60s` reset on access; collapses repeats from
+//! fs-scope gates (extension manifests, workbench JS imports, git-extension
+//! scope checks, `vscode-file://` requests), saving ~150 ms on boot.
 //!
-//! `time_to_idle = 60s`: resets on each access, so hot paths stay
-//! cached indefinitely while one-shot paths evict naturally. Bounds
-//! staleness against external `mv` / rename.
+//! ## What it refuses
 //!
+//! - Nothing at this level: it is a declaration file; the children (`CacheStat`,
+//!   `Canonicalize`, `CanonicalizeUncached`, `Clear`, `Invalidate`,
+//!   `SpawnDiagnosticLogger`, `Stat`, `Cache`) own the cache.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
