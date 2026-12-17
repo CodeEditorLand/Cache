@@ -1,8 +1,14 @@
-//! Tests for the two process-wide caches.
+//! # Cache::Test: tests for the two process-wide caches
 //!
-//! The caches are process-global, so the tests that touch them take one lock
-//! and run one at a time; each test uses its own temporary file and removes
-//! it afterwards.
+//! ## What this is
+//!
+//! Tests for `AssetMemoryMap` and `PathCanon`; the caches are process-global,
+//! so the tests that touch them take one lock and run one at a time, each with
+//! its own temporary file removed afterwards.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: an assertion failure fails the test.
 
 use std::{
 	path::{Path, PathBuf},
