@@ -10,9 +10,9 @@
 //!
 //! ## What it refuses
 //!
-//! - Nothing at this level: it is a declaration file; the children (`CacheStat`,
-//!   `Clear`, `Entry`, `Invalidate`, `LoadOrInsert`, `Stat`, `Map`,
-//!   `MIMEFromExtension`) own the cache.
+//! - Nothing at this level: it is a declaration file; the children
+//!   (`CacheStat`, `Clear`, `Entry`, `Invalidate`, `LoadOrInsert`, `Stat`,
+//!   `Map`, `MIMEFromExtension`) own the cache.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

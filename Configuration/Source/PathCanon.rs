@@ -10,9 +10,9 @@
 //!
 //! ## What it refuses
 //!
-//! - Nothing at this level: it is a declaration file; the children (`CacheStat`,
-//!   `Canonicalize`, `CanonicalizeUncached`, `Clear`, `Invalidate`,
-//!   `SpawnDiagnosticLogger`, `Stat`, `Cache`) own the cache.
+//! - Nothing at this level: it is a declaration file; the children
+//!   (`CacheStat`, `Canonicalize`, `CanonicalizeUncached`, `Clear`,
+//!   `Invalidate`, `SpawnDiagnosticLogger`, `Stat`, `Cache`) own the cache.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
