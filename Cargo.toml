@@ -30,6 +30,10 @@ path = "Configuration/Source/Library.rs"
 [dependencies]
 FactoryMacro = { workspace = true }
 
+Backplane = { workspace = true }
+
+Materia = { workspace = true }
+
 bbtree = { workspace = true }
 dashmap = { workspace = true }
 dunce = { workspace = true }

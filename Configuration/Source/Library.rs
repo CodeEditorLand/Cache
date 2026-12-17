@@ -29,6 +29,8 @@ pub mod Template;
 
 pub mod AssetMemoryMap;
 
+pub mod Assembly;
+
 pub mod PathCanon;
 
 #[cfg(test)]
