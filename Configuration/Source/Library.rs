@@ -21,6 +21,8 @@
 //!
 //! See [`Documentation/GitHub/Architecture.md`](https://github.com/editor-land/Land/docs/Architecture.md)
 //! for the broader Land system architecture that these caches serve.
+//!
+//! Schema index: `Library` declares its child modules.
 
 #![allow(non_snake_case, non_upper_case_globals)]
 
