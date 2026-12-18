@@ -1,8 +1,8 @@
-//! # Cache::Assembly: the Cache Element's Materia assembly
+//! # Cache::Assembly: the Cache Element's Composite assembly
 //!
 //! ## What this is
 //!
-//! The `Materia::Assembly` for Cache: the materials it implements, the
+//! The `Composite::Assembly` for Cache: the materials it implements, the
 //! provider keys it requires and the keys it provides.
 //!
 //! ## Why it exists
@@ -15,7 +15,7 @@
 //! - A material whose Operation is outside its Division.
 //! - An assembly with an unnamed material or a duplicate key.
 
-Backplane::Element_Assembly! {
+Connective::Element_Assembly! {
 	Name: "Cache",
 
 	Materials: [

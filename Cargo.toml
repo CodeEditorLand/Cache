@@ -28,11 +28,11 @@ name = "Cache"
 path = "Configuration/Source/Library.rs"
 
 [dependencies]
-FactoryMacro = { workspace = true }
+Lexeme = { workspace = true }
 
-Backplane = { workspace = true }
+Connective = { workspace = true }
 
-Materia = { workspace = true }
+Composite = { workspace = true }
 
 bbtree = { workspace = true }
 dashmap = { workspace = true }

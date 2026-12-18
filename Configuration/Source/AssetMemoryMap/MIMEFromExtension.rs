@@ -38,7 +38,7 @@ use std::path::Path;
 /// assert_eq!(mime, "text/html; charset=utf-8");
 /// ```
 pub fn Fn(Path:&Path) -> &'static str {
-	Backplane::Lookup! {
+	Connective::Lookup! {
 		Match: C!(Path |> Extension |> Or("")),
 
 		Rows: {
