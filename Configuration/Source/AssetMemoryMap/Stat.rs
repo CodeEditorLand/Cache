@@ -52,5 +52,5 @@ pub fn Fn() -> CacheStat::Struct {
 		ControlFlow::Continue(())
 	});
 
-	CacheStat::Struct { Entries, BrotliEntries, Bytes, BrotliBytes }
+	CacheStat::Struct { BrotliBytes, BrotliEntries, Bytes, Entries }
 }
