@@ -1,19 +1,22 @@
 //! # AssetMemoryMap::CacheStat: asset cache occupancy
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The entry count, brotli-sibling availability and total bytes across all
-//! cached assets at the moment the snapshot was taken.
+//! - `Struct { Entries, BrotliEntries, Bytes, BrotliBytes }`: the occupancy
+//!   snapshot returned by `AssetMemoryMap::Stat::Fn`.
+//! - `MUST` report both an entry count and byte totals, so a byte total cannot
+//!   be mistaken for a number of assets.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A size without a count: entries and bytes are both reported, so a byte
-//!   total cannot be mistaken for a number of assets.
+//! - Snapshot only: values describe the map at one instant and are not updated
+//!   afterwards.
 
 /// Occupancy snapshot returned by [`super::Stat::Fn`].
 ///
-/// Records the entry count, brotli-sibling availability, and total
-/// bytes across all cached assets at the moment the snapshot was taken.
+/// Records the entry and byte totals, including how many entries have a
+/// brotli sibling and how many brotli bytes those siblings hold, at the
+/// moment the snapshot was taken.
 ///
 /// # Examples
 ///

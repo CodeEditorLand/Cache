@@ -1,21 +1,22 @@
 //! # PathCanon::Clear: drop every cached path
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Invalidates the whole canonicalisation cache.
+//! - `Fn() -> ()`: invalidates every entry in `PathCanon::Cache::Static`.
+//! - `MUST` leave the cache empty, so the next lookup misses and resolves
+//!   again.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A partial clear: every entry goes, so the cache cannot keep an entry the
-//!   caller believed was cleared.
+//! - Moka invalidation is not a synchronous memory reclaim: entries become
+//!   invalid at once and are dropped as the cache processes them.
 
 use crate::PathCanon::Cache::Static;
 
-/// Clears every entry from the path-canon cache.
+/// Invalidates every entry in the path-canon cache.
 ///
-/// Typically called on shutdown or in response to a diagnostic signal.
-/// After this call the cache is empty; subsequent lookups will miss and
-/// re-populate entries.
+/// Subsequent lookups miss and resolve again; moka drops the invalidated
+/// entries as it processes them.
 ///
 /// # Examples
 ///

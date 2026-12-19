@@ -1,14 +1,20 @@
 //! # AssetMemoryMap::LoadOrInsert: fetch an asset, mapping it on a miss
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Returns the shared entry for a path, mapping the file and inserting it when
-//! the path is not already cached.
+//! - `Fn(Path: &Path) -> std::io::Result<Arc<Entry::Struct>>`: returns the
+//!   cached entry for `<Path>`, or opens, maps and inserts it on a miss.
+//! - `MUST` return the same `Arc` for repeated calls on one cached path.
+//! - Refuses `<Path>` when the file cannot be opened, its metadata read or it
+//!   cannot be mapped (mechanism: `std::io::Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A duplicate mapping: the map is keyed by path, so concurrent loads of one
-//!   file converge on one entry rather than racing to map it twice.
+//! - A missing `<Path>.br` sibling is ignored (`None`), never an error.
+//! - Concurrent misses may map the file twice; the last insert wins and both
+//!   callers receive a valid entry.
+//! - `MUST NOT` guard against the file being truncated under the mapping: the
+//!   caller agrees the file is read-only for the mapping lifetime.
 
 use std::{
 	path::{Path, PathBuf},
@@ -39,15 +45,17 @@ use crate::AssetMemoryMap::{Entry, MIMEFromExtension, Map};
 ///
 /// # Errors
 ///
-/// Returns `Err` only if the file cannot be opened or memory-mapped;
-/// missing brotli siblings are silently ignored (best-effort
-/// optimisation).
+/// Returns `Err` if the file cannot be opened, its metadata cannot be read
+/// or it cannot be memory-mapped; missing brotli siblings are silently
+/// ignored (best-effort optimisation).
 ///
 /// # Safety
 ///
-/// The caller agrees the file is not truncated underneath the mapping
-/// for its lifetime. The bundle directory is read-only at runtime;
-/// mutations happen at build time and require a binary restart.
+/// Although this function is safe to call, it maps the file with
+/// `memmap2::Mmap::map` and relies on the file not being truncated
+/// underneath the mapping for its lifetime. The bundle directory is
+/// read-only at runtime; mutations happen at build time and require a
+/// binary restart.
 ///
 /// # Examples
 ///

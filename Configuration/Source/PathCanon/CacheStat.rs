@@ -1,14 +1,15 @@
 //! # PathCanon::CacheStat: canonicalisation cache occupancy
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The entry count and the weighted-size estimate from the moka cache at the
-//! moment the snapshot was taken.
-//!
-//! ## What it refuses
-//!
-//! - A count without a size: both are reported, so an entry count is never
+//! - `Struct { Entries, WeightedSize }`: the occupancy snapshot returned by
+//!   `PathCanon::Stat::Fn`.
+//! - `MUST` report both a count and a size, so an entry count is never
 //!   presented as a memory cost.
+//!
+//! ## Limits
+//!
+//! - `WeightedSize` is moka's byte estimate, not a measured allocation size.
 
 /// Occupancy snapshot returned by [`super::Stat::Fn`].
 ///

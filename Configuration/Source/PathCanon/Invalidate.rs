@@ -1,13 +1,15 @@
 //! # PathCanon::Invalidate: drop one cached path
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Invalidates the entry for a single input path.
+//! - `Fn(Path: &Path) -> ()`: invalidates the cache entry keyed by the lexical
+//!   `<Path>`.
+//! - `MUST NOT` touch entries for other input paths.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A stale path: invalidation is per input path, so a path whose target moved
-//!   can be dropped without clearing the rest of the cache.
+//! - Only the exact lexical key is dropped; a different spelling of the same
+//!   file stays cached.
 
 use std::path::Path;
 
@@ -15,8 +17,8 @@ use crate::PathCanon::Cache::Static;
 
 /// Force-evicts a single path from the canonical-path cache.
 ///
-/// Called from `notify` watchers when a path rename is observed inside
-/// the workspace, or by the dev-mode hot-reload signal.
+/// Only the exact lexical key `Path` is dropped; another spelling of the
+/// same file stays cached until the idle TTL or `Clear`.
 ///
 /// # Parameters
 ///

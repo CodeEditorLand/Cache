@@ -1,18 +1,18 @@
 //! # Cache::AssetMemoryMap: memory-mapped asset cache
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `DashMap`-backed `memmap2::Mmap` cache for bundled static assets served via
-//! `vscode-file://`, `tauri://` and `land://` (borrowed file-backed pages, no
-//! `Vec<u8>` copy); each entry picks up an optional `<file>.br` sibling served
-//! with `Content-Encoding: br`; reads are wait-free, first-load races lock one
-//! shard, no eviction (~80 MB bound).
+//! - Declares the children `CacheStat`, `Clear`, `Entry`, `Invalidate`,
+//!   `LoadOrInsert`, `Stat`, `Map` and `MIMEFromExtension`.
+//! - `MUST` serve assets as borrowed file-backed `memmap2::Mmap` pages, each
+//!   with an optional `<File>.br` sibling.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children
-//!   (`CacheStat`, `Clear`, `Entry`, `Invalidate`, `LoadOrInsert`, `Stat`,
-//!   `Map`, `MIMEFromExtension`) own the cache.
+//! - Nothing at this level: declaration file; the children own the cache.
+//! - No eviction policy: entries stay for the process lifetime until
+//!   `Invalidate` or `Clear` removes them.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

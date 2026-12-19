@@ -1,19 +1,21 @@
 //! # Cache::Assembly: the Cache Element's Composite assembly
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `Composite::Assembly` for Cache: the materials it implements, the
-//! provider keys it requires and the keys it provides.
+//! - Declares the `Composite::Assembly` for Cache through
+//!   `Connective::Element_Assembly!`: materials `AssetMemoryMap` and
+//!   `PathCanon`, required provider `clock`, provided keys `asset-map` and
+//!   `path-canon`.
+//! - `MUST` name every material with a `Division`, an `Operation` and its input
+//!   and output fields.
+//! - Refuses a material whose `Operation` is outside its `Division`, an unnamed
+//!   material or a duplicate key when the assembly graph folds (mechanism:
+//!   `Connective::Element_Assembly!` validation).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Every Element is an assembly over Materials. Naming them here lets the
-//! backplane fold Cache into the same graph as every other Element.
-//!
-//! ## What it refuses
-//!
-//! - A material whose Operation is outside its Division.
-//! - An assembly with an unnamed material or a duplicate key.
+//! - Holds no definition of its own: this file only names the declaration the
+//!   backplane folds and validates.
 
 Connective::Element_Assembly! {
 	Name: "Cache",

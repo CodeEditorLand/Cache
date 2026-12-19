@@ -1,13 +1,16 @@
 //! # AssetMemoryMap::Invalidate: drop one asset
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Removes the entry for a path and returns it when there was one.
+//! - `Fn(Path: &Path) -> Option<Arc<Entry::Struct>>`: removes the entry for
+//!   `<Path>` and returns it when present.
+//! - `MUST` report whether `<Path>` was cached: `Some` when an entry was
+//!   removed, `None` otherwise (mechanism: `Option`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A silent eviction: the removed entry is returned, so a caller can tell
-//!   whether the path was cached rather than guessing.
+//! - Only the exact key `<Path>` is removed; other spellings of the same file
+//!   stay cached.
 
 use std::{path::Path, sync::Arc};
 
@@ -15,8 +18,8 @@ use crate::AssetMemoryMap::{Entry, Map};
 
 /// Drops a single cached entry, returning it if it existed.
 ///
-/// Useful for hot-reload during development when the bundler rewrites
-/// a chunk; the caller can inspect or discard the old entry.
+/// Only the exact key `Path` is removed; another spelling of the same file
+/// stays cached. The caller can inspect or discard the returned entry.
 ///
 /// # Parameters
 ///

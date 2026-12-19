@@ -1,16 +1,15 @@
 //! # Cache::Test::Assembly: Element assembly declaration test
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tests for `Cache::Assembly` (the Cache Element's `Composite::Assembly`
-//! declaration) via `Connective::Element_Assembly_Test!`: `Assembly::Graph`
-//! must fold and validate, and the declaration must pass `Check` with every
-//! material carrying an address.
+//! - `Connective::Element_Assembly_Test!(Cache, "Cache")`: generates the tests
+//!   that fold and validate `Cache::Assembly`.
+//! - `MUST` fail when `Assembly::Graph` does not fold or `Check` finds a
+//!   material without an address (mechanism: macro-generated test assertions).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A graph that fails to fold or a declaration with an unaddressed material:
-//!   the macro-generated test fails.
+//! - Checks the declaration only; it does not exercise either cache at runtime.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(

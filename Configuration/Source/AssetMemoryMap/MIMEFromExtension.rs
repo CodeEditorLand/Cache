@@ -1,22 +1,22 @@
 //! # AssetMemoryMap::MIMEFromExtension: the MIME type for a path
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Maps a file extension to its MIME type, with the charset included for
-//! textual formats.
+//! - `Fn(Path: &Path) -> &'static str`: maps the extension of `<Path>` to an
+//!   IANA media type, with the charset included for textual formats.
+//! - `MUST` return `application/octet-stream` for an unknown or absent
+//!   extension (mechanism: `Connective::Lookup!` `Fallback`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An empty type: an unknown extension gets `application/octet-stream` rather
-//!   than an empty string, so a caller never has to decide what "" means.
+//! - A fixed table: any extension outside it shares the octet-stream fallback.
 
 use std::path::Path;
 
 /// Maps a file extension to its IANA media type string.
 ///
-/// Mirrors the inline helper Mountain uses in
-/// `Binary/Build/Scheme.rs` so the cache layer is self-contained.
-/// Unknown extensions fall back to `application/octet-stream`.
+/// Textual formats include their charset; unknown or absent extensions
+/// fall back to `application/octet-stream`.
 ///
 /// # Parameters
 ///

@@ -1,15 +1,18 @@
 //! # PathCanon::SpawnDiagnosticLogger: periodic cache stats logging
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Spawns a background task that logs the canonicalisation cache stats every
-//! thirty seconds under the `path-canon` target.
+//! - `Fn() -> ()`: when a tokio runtime is active, spawns a task that logs
+//!   `Stat::Fn()` at `debug` under the `path-canon` target every 30 s;
+//!   otherwise logs a warning and returns.
+//! - `MUST NOT` panic when called outside a tokio runtime (mechanism: `match`
+//!   on `Handle::try_current()`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A task that ends: it runs until the tokio runtime shuts down, and it is
-//!   only spawned when the embedder asks for diagnostics, so a quiet build
-//!   never starts a logger nobody wanted.
+//! - The spawned task runs until the runtime shuts down; its `JoinHandle` is
+//!   discarded, so the caller cannot await or cancel it.
+//! - The first log is emitted after the first 30 s interval, not immediately.
 
 use std::time::Duration;
 
@@ -19,8 +22,6 @@ use crate::PathCanon::Stat;
 /// every 30 seconds under the `path-canon` log target.
 ///
 /// The task runs indefinitely until the tokio runtime shuts down.
-/// Call from the embedder's runtime setup when diagnostics are
-/// desired.
 ///
 /// Calling this outside an active Tokio runtime logs a warning on the
 /// `path-canon` target and does nothing - diagnostics are optional, so a
@@ -38,9 +39,8 @@ pub fn Fn() {
 	// non-Tokio caller warns and degrades instead of bringing the process down.
 	match tokio::runtime::Handle::try_current() {
 		Ok(Runtime) => {
-			// Runtime present: preserve the original spawn behaviour. The
-			// `JoinHandle` is discarded here; returning one would change the
-			// public `Fn()` signature (tracked as a follow-up).
+			// Runtime present: spawn the logger task. The `JoinHandle` is
+			// discarded, so callers cannot await or cancel it.
 			let _ = Runtime.spawn(async {
 				let mut Interval =
 					tokio::time::interval(Duration::from_secs(30));

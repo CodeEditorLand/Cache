@@ -1,14 +1,16 @@
 //! # AssetMemoryMap::Map: the process-wide asset map
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The single concurrent `BBTreeMap` from path to mapped asset entry, created
-//! once behind a `OnceLock`.
+//! - `Fn() -> &'static BBTreeMap<PathBuf, Arc<Entry::Struct>>`: returns the
+//!   single concurrent map, created on first access.
+//! - `MUST` initialise exactly once even under concurrent first calls
+//!   (mechanism: `OnceLock::get_or_init`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second map: there is one process-wide instance, so two callers cannot
-//!   hold different views of the same asset.
+//! - Process lifetime: the map never evicts entries itself; `Clear` or
+//!   `Invalidate` removes them.
 
 use std::{path::PathBuf, sync::Arc};
 
@@ -20,8 +22,8 @@ use crate::AssetMemoryMap::Entry;
 ///
 /// The map is a concurrent [`BBTreeMap`] keyed by [`PathBuf`] with
 /// [`Arc`]<[`Entry::Struct`]> values, created once on first access via
-/// [`OnceLock`]. This ensures the map is initialised exactly once,
-/// even under concurrent access.
+/// [`std::sync::OnceLock`]. This ensures the map is initialised exactly
+/// once, even under concurrent access.
 ///
 /// # Returns
 ///

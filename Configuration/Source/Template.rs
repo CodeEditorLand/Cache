@@ -1,14 +1,15 @@
 //! # Cache::Template: Cache's local lexeme
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Cache has no crate-specific shapes; its local `T!` inherits the shared
-//! Factory lexicon through `L! { local C }`.
+//! - `L! { local C }`: binds Cache's local `C` lexeme to the shared Factory
+//!   lexicon.
+//! - `MUST NOT` declare crate-specific shapes.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Crate-specific shapes: none are declared here; unknown lexemes fall back
-//!   to the shared Factory lexicon.
+//! - Unknown lexemes fall through to the shared Factory lexicon; this file adds
+//!   no matching rules.
 
 use Lexeme::L;
 

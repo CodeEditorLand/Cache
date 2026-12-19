@@ -1,20 +1,21 @@
 //! # PathCanon::Stat: the canonicalisation cache snapshot
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Returns the current occupancy of the path cache as a `CacheStat`.
+//! - `Fn() -> CacheStat::Struct`: reads `entry_count()` and `weighted_size()`
+//!   from `PathCanon::Cache::Static`.
+//! - `MUST` report the cache's own counters, not values tracked beside it.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A fabricated count: the snapshot is read from the cache itself, so it
-//!   reports what is held rather than what was inserted.
+//! - Moka counters lag pending maintenance; call `run_pending_tasks()` before
+//!   reading when an exact count is needed.
 
 use crate::PathCanon::{Cache::Static, CacheStat};
 
 /// Captures a diagnostic snapshot of the canonical-path cache.
 ///
-/// Iterates the process-wide cache to collect the current entry count
-/// and weighted-size estimate.
+/// Reads the cache's own entry count and weighted-size estimate.
 ///
 /// # Returns
 ///

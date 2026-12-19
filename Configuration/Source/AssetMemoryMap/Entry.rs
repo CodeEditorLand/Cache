@@ -1,14 +1,20 @@
 //! # AssetMemoryMap::Entry: one mapped asset
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A mapped asset together with its optional brotli sibling, handing out slices
-//! of the mapping.
+//! - `AsSlice(&self) -> &[u8]`: borrows the whole mapping.
+//! - `AsBrotliSlice(&self) -> Option<&[u8]>`: borrows the brotli sibling when
+//!   present.
+//! - `BrotliLength(&self) -> Option<usize>`: byte length of the brotli sibling.
+//! - `MUST` keep the metadata (`Mime`, `Length`, `ETag`) computed once at load
+//!   time.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A copy of the file: the entry holds the mapping and returns slices into
-//!   it, so reading an asset does not allocate its bytes.
+//! - `MUST NOT` copy the file: the slices borrow the `Mmap`, so the caller MUST
+//!   keep the `Arc<Entry::Struct>` alive while any slice is used.
+//! - `ETag` is a weak validator from mtime and size at map time; freshness
+//!   beyond that is not guaranteed.
 
 use memmap2::Mmap;
 
@@ -16,9 +22,8 @@ use memmap2::Mmap;
 ///
 /// Holds the file-backed [`Mmap`](memmap2::Mmap) plus metadata
 /// (MIME type, content length, optional brotli sibling, ETag) computed
-/// once at load time. The caller must keep the [`Arc`]<[`Struct`]>
-/// alive for the lifetime of any response body that borrows the mapping
-/// slice.
+/// once at load time. The caller must keep this [`Struct`] alive (directly
+/// or through its `Arc`) for the lifetime of any borrowed slice.
 ///
 /// # Fields
 ///
@@ -28,31 +33,31 @@ use memmap2::Mmap;
 /// * `Brotli` — optional pre-compressed brotli sibling mapping.
 /// * `ETag` — weak validator from file mtime + size.
 pub struct Struct {
-	/// The MemoryMap mapping itself. Keep alive as long as any webview
-	/// body references it.
+	/// The `Mmap` mapping itself. Keep the entry alive as long as any
+	/// borrowed slice is used.
 	pub Mapping:Mmap,
 
-	/// Cached MIME from the file extension. Avoids the match arm on
-	/// the hot path.
+	/// Cached MIME type from the file extension. Avoids recomputing the
+	/// lookup on the hot path.
 	pub Mime:&'static str,
 
-	/// File size at MemoryMap time. Used for `Content-Length`.
+	/// File size at map time. Used for `Content-Length`.
 	pub Length:usize,
 
 	/// Optional pre-brotli-compressed sibling (path with `.br`
 	/// suffix). `None` if no sibling existed at load time.
 	pub Brotli:Option<Mmap>,
 
-	/// Weak validator derived from file mtime + size at MemoryMap time
+	/// Weak validator derived from file mtime + size at map time
 	/// (`W/"<mtime-ms-hex>-<size-hex>"`). Usable directly as an `ETag`
 	/// response header value for `If-None-Match` revalidation.
 	pub ETag:String,
 }
 
 impl Struct {
-	/// Borrows the entire mapping as a byte slice. The caller must keep the
-	/// [`Arc`]<[`Struct`]> alive for the lifetime of any response body that
-	/// captures the slice.
+	/// Borrows the entire mapping as a byte slice. The caller must keep this
+	/// [`Struct`] alive (directly or through its `Arc`) for the lifetime of
+	/// any borrowed slice.
 	pub fn AsSlice(&self) -> &[u8] { &self.Mapping[..] }
 
 	/// Borrows the brotli-precompressed sibling mapping, if present.

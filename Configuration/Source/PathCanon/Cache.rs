@@ -1,14 +1,17 @@
 //! # PathCanon::Cache: the canonicalisation cache
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The single moka cache from an input path to its canonical form, created once
-//! behind a `Lazy` static.
+//! - `Static: Lazy<Cache<PathBuf, PathBuf>>`: the single moka cache from input
+//!   path to canonical path.
+//! - `MUST` be created once on first access (mechanism: `Lazy`) with a capacity
+//!   of 8 192 entries and a 60 s `time_to_idle` reset on access.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second cache: one process-wide instance, so two callers cannot disagree
-//!   about a path that has one canonical form.
+//! - One process-wide static: there is no second instance to construct.
+//! - Entries leave only by the idle TTL, capacity pressure, `Invalidate` or
+//!   `Clear`.
 
 use std::{path::PathBuf, time::Duration};
 

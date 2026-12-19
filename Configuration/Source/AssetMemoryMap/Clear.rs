@@ -1,23 +1,25 @@
 //! # AssetMemoryMap::Clear: drop every asset
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Empties the process-wide asset map.
+//! - `Fn() -> ()`: removes every key present in `AssetMemoryMap::Map::Fn()`.
+//! - `MUST` leave the map empty for every entry that existed when the scan ran.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A partial clear: the whole map is cleared, so "clear" means empty rather
-//!   than "clear what I know about".
+//! - `MUST NOT` be assumed atomic against concurrent loads: keys are collected
+//!   by a `scan` and removed afterwards, so an entry inserted during the clear
+//!   can survive.
 
 use std::ops::ControlFlow;
 
 use crate::AssetMemoryMap::Map;
 
-/// Clears every entry from the asset cache.
+/// Removes every entry present in the asset cache when the scan runs.
 ///
-/// Called on shutdown or on an explicit flush signal from the
-/// embedder. After this call the cache is empty; subsequent requests
-/// will reload and memory-map files on first access.
+/// Keys are collected from the map and then removed, so an entry inserted
+/// concurrently during the clear can survive. Subsequent requests reload
+/// removed files on first access.
 ///
 /// # Examples
 ///

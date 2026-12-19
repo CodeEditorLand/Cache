@@ -1,18 +1,17 @@
 //! # Cache::PathCanon: process-wide canonical-path cache
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Process-wide canonical-path cache keyed by lexical input path: values are
-//! `dunce::canonicalize` results, hits skip the syscall, misses run and cache
-//! it, with `time_to_idle = 60s` reset on access; collapses repeats from
-//! fs-scope gates (extension manifests, workbench JS imports, git-extension
-//! scope checks, `vscode-file://` requests), saving ~150 ms on boot.
+//! - Declares `CacheStat`, `Canonicalize`, `CanonicalizeUncached`, `Clear`,
+//!   `Invalidate`, `SpawnDiagnosticLogger`, `Stat` and the crate-private
+//!   `Cache`.
+//! - `MUST` key the cache by lexical input path, store `dunce::canonicalize`
+//!   results and expire entries after 60 s idle.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children
-//!   (`CacheStat`, `Canonicalize`, `CanonicalizeUncached`, `Clear`,
-//!   `Invalidate`, `SpawnDiagnosticLogger`, `Stat`, `Cache`) own the cache.
+//! - Nothing at this level: declaration file; the children own the cache.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

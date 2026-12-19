@@ -1,14 +1,19 @@
 //! # Cache::Test: tests for the two process-wide caches
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tests for `AssetMemoryMap` and `PathCanon`; the caches are process-global,
-//! so the tests that touch them take one lock and run one at a time, each with
-//! its own temporary file removed afterwards.
+//! - `MUST` hold the shared `Lock` in every test that touches a global cache,
+//!   because `AssetMemoryMap` and `PathCanon` are process-wide.
+//! - `MUST` remove every temporary file through `Temp`'s `Drop` impl.
+//! - Refuses a regression in MIME fallback, entry reuse, clear, cache hit,
+//!   invalidation or missing-path errors when an assertion fails (mechanism:
+//!   `assert!`/`assert_eq!`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: an assertion failure fails the test.
+//! - The pure `MIMEFromExtension` test takes no lock and creates no file.
+//! - Tests run in one process against the real global caches; the lock orders
+//!   the cache-touching tests, nothing more.
 
 use std::{
 	path::{Path, PathBuf},
@@ -39,10 +44,13 @@ static Lock:Mutex<()> = Mutex::new(());
 
 /// A unique temporary file holding `Body`, removed on drop.
 struct Temp {
+	/// Path of the temporary file.
 	Path:PathBuf,
 }
 
 impl Temp {
+	/// Creates a unique temporary file with `<Suffix>` in its name holding
+	/// `<Body>`, and writes the body to disk.
 	fn New(Suffix:&str, Body:&[u8]) -> Self {
 		static Counter:AtomicUsize = AtomicUsize::new(0);
 
@@ -62,6 +70,7 @@ impl Temp {
 }
 
 impl Drop for Temp {
+	/// Removes the temporary file.
 	fn drop(&mut self) { let _ = std::fs::remove_file(&self.Path); }
 }
 

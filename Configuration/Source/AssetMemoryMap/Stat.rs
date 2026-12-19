@@ -1,13 +1,16 @@
 //! # AssetMemoryMap::Stat: the asset cache snapshot
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Returns the current occupancy of the asset map as a `CacheStat`.
+//! - `Fn() -> CacheStat::Struct`: scans `AssetMemoryMap::Map::Fn()` and sums
+//!   the entry count, uncompressed bytes, brotli entry count and brotli bytes.
+//! - `MUST` derive every field from the map contents, not from counters kept
+//!   beside it.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A fabricated count: the snapshot is read from the map itself, so the
-//!   numbers describe what is cached rather than what was intended to be.
+//! - Not an atomic snapshot: the scan walks the concurrent map and can observe
+//!   entries inserted or removed while it runs.
 
 use std::ops::ControlFlow;
 

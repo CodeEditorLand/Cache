@@ -1,14 +1,20 @@
 //! # PathCanon::Canonicalize: canonicalise through the cache
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Returns the canonical form of a path, consulting the cache first and filling
-//! it on a miss.
+//! - `Fn(Path: &Path) -> std::io::Result<PathBuf>`: returns the cached
+//!   canonical form of `<Path>`, or runs `dunce::canonicalize`, inserts the
+//!   result and returns it.
+//! - `MUST` skip the filesystem call on a cache hit.
+//! - Refuses `<Path>` when it does not exist or cannot be resolved (mechanism:
+//!   `std::io::Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A repeated syscall: a hit returns without touching the filesystem, so
-//!   canonicalising the same path repeatedly does not cost a syscall each time.
+//! - Failures are not cached: each miss on a missing path runs the syscall
+//!   again.
+//! - A cached result can be stale until the 60 s idle TTL or an explicit
+//!   `Invalidate` or `Clear`.
 
 use std::path::{Path, PathBuf};
 
@@ -20,7 +26,7 @@ use crate::PathCanon::Cache::Static;
 /// on miss and caches the result for subsequent lookups.
 ///
 /// `dunce::canonicalize` is preferred over `std::fs::canonicalize`
-/// because it avoids the `\\\\?\\` UNC prefix on Windows; the underlying
+/// because it avoids the `\\?\` UNC prefix on Windows; the underlying
 /// syscall on macOS / Linux is identical (`realpath(3)`).
 ///
 /// # Parameters
