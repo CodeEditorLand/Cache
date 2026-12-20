@@ -4,8 +4,9 @@
 //!
 //! - `Fn(Path: &Path) -> &'static str`: maps the extension of `<Path>` to an
 //!   IANA media type, with the charset included for textual formats.
-//! - `MUST` return `application/octet-stream` for an unknown or absent
-//!   extension (mechanism: `Compositional::Lookup!` `Fallback`).
+//! - `MUST` match extensions case-insensitively (`.PNG` and `.png` share a row)
+//!   and return `application/octet-stream` for an unknown or absent extension
+//!   (mechanism: `Compositional::Lookup!` `Fallback`).
 //!
 //! ## Limits
 //!
@@ -38,8 +39,10 @@ use std::path::Path;
 /// assert_eq!(mime, "text/html; charset=utf-8");
 /// ```
 pub fn Fn(Path:&Path) -> &'static str {
+	let Extension = C!(Path |> Extension |> Or("")).to_ascii_lowercase();
+
 	Compositional::Lookup! {
-		Match: C!(Path |> Extension |> Or("")),
+		Match: Extension.as_str(),
 
 		Rows: {
 			"js" | "mjs" | "cjs" => "application/javascript; charset=utf-8",

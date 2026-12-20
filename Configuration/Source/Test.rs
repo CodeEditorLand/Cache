@@ -5,9 +5,12 @@
 //! - `MUST` hold the shared `Lock` in every test that touches a global cache,
 //!   because `AssetMemoryMap` and `PathCanon` are process-wide.
 //! - `MUST` remove every temporary file through `Temp`'s `Drop` impl.
-//! - Refuses a regression in MIME fallback, entry reuse, clear, cache hit,
-//!   invalidation, negative caching, brotli-inclusive eviction or missing-path
-//!   errors when an assertion fails (mechanism: `assert!`/`assert_eq!`).
+//! - Refuses a regression in MIME fallback or extension case, entry reuse,
+//!   clear, cache hit, invalidation, negative caching, brotli-inclusive
+//!   eviction, LRU ordering, stat totals, weak ETag digest, slice reads,
+//!   empty/missing assets, budget parsing, path clear or diagnostic-logger
+//!   runtime handling when an assertion fails (mechanism:
+//!   `assert!`/`assert_eq!`).
 //!
 //! ## Limits
 //!
@@ -29,12 +32,14 @@ use crate::{
 		Invalidate as AssetInvalidate,
 		LoadOrInsert,
 		MIMEFromExtension,
+		Stat as AssetStat,
 	},
 	PathCanon::{
 		Canonicalize,
 		CanonicalizeUncached,
 		Clear as PathClear,
 		Invalidate as PathInvalidate,
+		SpawnDiagnosticLogger,
 		Stat,
 	},
 };
@@ -303,4 +308,329 @@ fn asset_cache_eviction_counts_brotli_bytes() {
 	drop(Map);
 
 	AssetClear::Fn();
+}
+
+#[test]
+fn mime_types_cover_the_table_and_ignore_extension_case() {
+	assert_eq!(
+		MIMEFromExtension::Fn(Path::new("module.mjs")),
+		"application/javascript; charset=utf-8"
+	);
+
+	assert_eq!(
+		MIMEFromExtension::Fn(Path::new("module.cjs")),
+		"application/javascript; charset=utf-8"
+	);
+
+	assert_eq!(
+		MIMEFromExtension::Fn(Path::new("bundle.map")),
+		"application/json; charset=utf-8"
+	);
+
+	assert_eq!(MIMEFromExtension::Fn(Path::new("photo.jpeg")), "image/jpeg");
+
+	assert_eq!(
+		MIMEFromExtension::Fn(Path::new("index.htm")),
+		"text/html; charset=utf-8"
+	);
+
+	assert_eq!(MIMEFromExtension::Fn(Path::new("IMAGE.PNG")), "image/png");
+
+	assert_eq!(
+		MIMEFromExtension::Fn(Path::new("Page.HTML")),
+		"text/html; charset=utf-8"
+	);
+
+	assert_eq!(MIMEFromExtension::Fn(Path::new("font.WOFF2")), "font/woff2");
+
+	assert_eq!(
+		MIMEFromExtension::Fn(Path::new("README.MD")),
+		"text/markdown; charset=utf-8"
+	);
+}
+
+#[test]
+fn asset_cache_borrows_file_and_brotli_slices() {
+	let _Guard = Lock.lock().expect("cache lock");
+
+	let File = Temp::New("asset-slice.txt", b"hello world");
+
+	let mut Brotli = File.Path.as_os_str().to_owned();
+
+	Brotli.push(".br");
+
+	std::fs::write(PathBuf::from(&Brotli), b"br-bytes")
+		.expect("the brotli sibling is written");
+
+	let Entry = LoadOrInsert::Fn(&File.Path).expect("the file is mapped");
+
+	assert_eq!(Entry.AsSlice(), b"hello world");
+
+	assert_eq!(Entry.Mime, "text/plain; charset=utf-8");
+
+	assert_eq!(Entry.BrotliLength(), Some(8));
+
+	assert_eq!(Entry.AsBrotliSlice(), Some(&b"br-bytes"[..]));
+
+	let FirstTick = Entry.LastUsedTick();
+
+	let Again = LoadOrInsert::Fn(&File.Path).expect("the entry is reused");
+
+	assert!(Again.LastUsedTick() > FirstTick, "a hit advances the use tick");
+
+	AssetInvalidate::Fn(&File.Path);
+
+	AssetClear::Fn();
+}
+
+#[test]
+fn asset_cache_etag_is_a_weak_mtime_size_digest() {
+	let _Guard = Lock.lock().expect("cache lock");
+
+	let File = Temp::New("asset-etag.txt", b"abc");
+
+	let Metadata = std::fs::metadata(&File.Path).expect("metadata");
+
+	let ModifiedMs = Metadata
+		.modified()
+		.expect("mtime")
+		.duration_since(std::time::UNIX_EPOCH)
+		.expect("mtime after epoch")
+		.as_millis() as u64;
+
+	let Expected = format!("W/\"{:x}-{:x}\"", ModifiedMs, 3u64);
+
+	let First = LoadOrInsert::Fn(&File.Path).expect("the file is mapped");
+
+	assert_eq!(First.ETag, Expected);
+
+	AssetInvalidate::Fn(&File.Path);
+
+	std::fs::write(&File.Path, b"abcdef").expect("the file is rewritten");
+
+	let Second =
+		LoadOrInsert::Fn(&File.Path).expect("the rewritten file is mapped");
+
+	assert_ne!(Second.ETag, Expected);
+
+	assert!(Second.ETag.ends_with("-6\""), "{}", Second.ETag);
+
+	AssetInvalidate::Fn(&File.Path);
+}
+
+#[test]
+fn asset_cache_evicts_the_least_recently_used_entry() {
+	let _Guard = Lock.lock().expect("cache lock");
+
+	AssetClear::Fn();
+
+	// SAFETY: every test that reads or writes this variable holds `Lock`.
+	unsafe {
+		std::env::set_var("LAND_ASSET_CACHE_MAX_BYTES", "20");
+	}
+
+	let _Budget = BudgetEnv;
+
+	let First = Temp::New("lru-a.txt", b"0123456789");
+
+	let Second = Temp::New("lru-b.txt", b"abcdefghij");
+
+	let Third = Temp::New("lru-c.txt", b"ABCDEFGHIJ");
+
+	LoadOrInsert::Fn(&First.Path).expect("the first asset is mapped");
+
+	LoadOrInsert::Fn(&Second.Path).expect("the second asset is mapped");
+
+	LoadOrInsert::Fn(&First.Path).expect("the first asset is touched");
+
+	LoadOrInsert::Fn(&Third.Path).expect("the third asset is mapped");
+
+	let Map = crate::AssetMemoryMap::Map::Fn();
+
+	let Map = Map.read().expect("cache lock");
+
+	assert!(Map.contains_key(&First.Path), "the touched entry survives");
+
+	assert!(!Map.contains_key(&Second.Path), "the untouched entry is evicted");
+
+	assert!(Map.contains_key(&Third.Path), "the new entry stays cached");
+
+	drop(Map);
+
+	AssetClear::Fn();
+}
+
+#[test]
+fn asset_cache_keeps_an_entry_that_alone_exceeds_the_budget() {
+	let _Guard = Lock.lock().expect("cache lock");
+
+	AssetClear::Fn();
+
+	// SAFETY: every test that reads or writes this variable holds `Lock`.
+	unsafe {
+		std::env::set_var("LAND_ASSET_CACHE_MAX_BYTES", "5");
+	}
+
+	let _Budget = BudgetEnv;
+
+	let File = Temp::New("oversize.txt", b"0123456789");
+
+	LoadOrInsert::Fn(&File.Path).expect("the file is mapped");
+
+	assert!(
+		crate::AssetMemoryMap::Map::Fn()
+			.read()
+			.expect("cache lock")
+			.contains_key(&File.Path),
+		"the just-inserted entry is never evicted"
+	);
+
+	AssetClear::Fn();
+}
+
+#[test]
+fn asset_cache_stat_counts_entries_and_brotli_bytes() {
+	let _Guard = Lock.lock().expect("cache lock");
+
+	AssetClear::Fn();
+
+	let Plain = Temp::New("stat-plain.txt", b"abcde");
+
+	let Compressed = Temp::New("stat-compressed.txt", b"0123456789");
+
+	let mut Brotli = Compressed.Path.as_os_str().to_owned();
+
+	Brotli.push(".br");
+
+	std::fs::write(PathBuf::from(&Brotli), b"brbr")
+		.expect("the brotli sibling is written");
+
+	LoadOrInsert::Fn(&Plain.Path).expect("the plain asset is mapped");
+
+	LoadOrInsert::Fn(&Compressed.Path).expect("the compressed asset is mapped");
+
+	let Snapshot = AssetStat::Fn();
+
+	assert_eq!(Snapshot.Entries, 2);
+
+	assert_eq!(Snapshot.Bytes, 15);
+
+	assert_eq!(Snapshot.BrotliEntries, 1);
+
+	assert_eq!(Snapshot.BrotliBytes, 4);
+
+	AssetInvalidate::Fn(&Plain.Path);
+
+	AssetInvalidate::Fn(&Compressed.Path);
+
+	AssetClear::Fn();
+}
+
+#[test]
+fn asset_cache_refuses_missing_files_and_maps_empty_ones() {
+	let _Guard = Lock.lock().expect("cache lock");
+
+	let Missing = std::env::temp_dir().join(format!(
+		"Cache-Asset-Missing-{}-{}",
+		std::process::id(),
+		u128::from(std::time::UNIX_EPOCH.elapsed().unwrap().as_nanos())
+	));
+
+	assert!(LoadOrInsert::Fn(&Missing).is_err());
+
+	let Empty = Temp::New("empty", b"");
+
+	let Entry = LoadOrInsert::Fn(&Empty.Path).expect("an empty file maps");
+
+	assert_eq!(Entry.Length, 0);
+
+	assert!(Entry.AsSlice().is_empty());
+
+	assert_eq!(Entry.Mime, "application/octet-stream");
+
+	AssetInvalidate::Fn(&Empty.Path);
+}
+
+#[test]
+fn asset_cache_ignores_invalid_or_zero_budget() {
+	let _Guard = Lock.lock().expect("cache lock");
+
+	AssetClear::Fn();
+
+	let _Budget = BudgetEnv;
+
+	let First = Temp::New("budget-bad-a.txt", b"0123456789");
+
+	let Second = Temp::New("budget-bad-b.txt", b"abcdefghij");
+
+	// SAFETY: every test that reads or writes this variable holds `Lock`.
+	unsafe {
+		std::env::set_var("LAND_ASSET_CACHE_MAX_BYTES", "not-a-number");
+	}
+
+	LoadOrInsert::Fn(&First.Path).expect("the first asset is mapped");
+
+	// SAFETY: every test that reads or writes this variable holds `Lock`.
+	unsafe {
+		std::env::set_var("LAND_ASSET_CACHE_MAX_BYTES", "0");
+	}
+
+	LoadOrInsert::Fn(&Second.Path).expect("the second asset is mapped");
+
+	let Map = crate::AssetMemoryMap::Map::Fn();
+
+	let Map = Map.read().expect("cache lock");
+
+	assert!(
+		Map.contains_key(&First.Path),
+		"an invalid budget keeps the default"
+	);
+
+	assert!(Map.contains_key(&Second.Path), "a zero budget keeps the default");
+
+	drop(Map);
+
+	AssetClear::Fn();
+}
+
+#[test]
+fn path_canon_clear_empties_the_cache() {
+	let _Guard = Lock.lock().expect("cache lock");
+
+	PathClear::Fn();
+
+	crate::PathCanon::Cache::Static.run_pending_tasks();
+
+	assert_eq!(Stat::Fn().Entries, 0, "clear leaves no entries");
+
+	let File = Temp::New("canon-clear.txt", b"x");
+
+	let First = Canonicalize::Fn(&File.Path).expect("the path resolves");
+
+	assert!(Stat::Fn().Entries >= 1);
+
+	PathClear::Fn();
+
+	assert_eq!(Stat::Fn().Entries, 0, "clear drops the cached path");
+
+	let Second =
+		Canonicalize::Fn(&File.Path).expect("the path re-resolves after clear");
+
+	assert_eq!(First, Second);
+
+	PathClear::Fn();
+}
+
+#[test]
+fn spawn_diagnostic_logger_degrades_without_a_runtime() {
+	SpawnDiagnosticLogger::Fn();
+
+	let Runtime = tokio::runtime::Builder::new_current_thread()
+		.enable_time()
+		.build()
+		.expect("a current-thread runtime builds");
+
+	Runtime.block_on(async {
+		SpawnDiagnosticLogger::Fn();
+	});
 }

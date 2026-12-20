@@ -29,7 +29,8 @@
 //!
 //! ## Limits
 //!
-//! - Scans text, not a Rust AST; only `//` comments are stripped.
+//! - Scans text, not a Rust AST; `//` comments outside string and char literals
+//!   are stripped.
 //! - Cache has no generated tree; the gate does not read Water ledgers.
 //! - `Scan_Source` counts exact null-return forms only.
 
@@ -125,9 +126,80 @@ impl Summary {
 	}
 }
 
+/// Returns the code part of `Line`: everything before the first `//` that is
+/// outside a string or char literal.
+fn Code_Of(Line:&str) -> &str {
+	let Bytes = Line.as_bytes();
+
+	let mut Index = 0usize;
+
+	let mut InString = false;
+
+	let mut Escape = false;
+
+	while Index < Bytes.len() {
+		let Byte = Bytes[Index];
+
+		if InString {
+			if Escape {
+				Escape = false;
+			} else if Byte == b'\\' {
+				Escape = true;
+			} else if Byte == b'"' {
+				InString = false;
+			}
+
+			Index += 1;
+
+			continue;
+		}
+
+		if Byte == b'"' {
+			InString = true;
+
+			Index += 1;
+
+			continue;
+		}
+
+		if Byte == b'\'' {
+			let Skip = match Bytes.get(Index + 1) {
+				Some(&b'\\') => {
+					let mut End = Index + 2;
+
+					while End < Bytes.len() && Bytes[End] != b'\'' {
+						End += 1;
+					}
+
+					if End < Bytes.len() { End - Index + 1 } else { 0 }
+				},
+
+				Some(_) if Bytes.get(Index + 2) == Some(&b'\'') => 3,
+
+				_ => 0,
+			};
+
+			if Skip > 0 {
+				Index += Skip;
+
+				continue;
+			}
+		}
+
+		if Byte == b'/' && Bytes.get(Index + 1) == Some(&b'/') {
+			return &Line[..Index];
+		}
+
+		Index += 1;
+	}
+
+	Line
+}
+
 /// Line-numbered hits of a forbidden token in code lines.
 ///
-/// `//` comments are not facts and are skipped.
+/// `//` comments are not facts and are skipped, except inside string and char
+/// literals where `//` is ordinary code.
 pub fn Scan_Text(Text:&str) -> Vec<(usize, &'static str)> {
 	let mut Out = Vec::new();
 
@@ -138,11 +210,7 @@ pub fn Scan_Text(Text:&str) -> Vec<(usize, &'static str)> {
 			continue;
 		}
 
-		let Code = match Line.find("//") {
-			Some(At) => &Line[..At],
-
-			None => Line,
-		};
+		let Code = Code_Of(Line);
 
 		for Token in FORBIDDEN_TOKENS {
 			if Code.contains(Token) {
@@ -154,7 +222,32 @@ pub fn Scan_Text(Text:&str) -> Vec<(usize, &'static str)> {
 	Out
 }
 
+/// Whether `Section` is one of Cargo's dependency table headers, including a
+/// target-specific variant such as `[target.'cfg(unix)'.dependencies]`.
+fn Dependency_Section(Section:&str) -> bool {
+	Section == "[dependencies]"
+		|| Section == "[build-dependencies]"
+		|| Section == "[dev-dependencies]"
+		|| Section.ends_with(".dependencies]")
+		|| Section.ends_with(".build-dependencies]")
+		|| Section.ends_with(".dev-dependencies]")
+}
+
+/// Whether `Parent` is a dependency table header without brackets.
+fn Dependency_Parent(Parent:&str) -> bool {
+	Parent == "dependencies"
+		|| Parent == "build-dependencies"
+		|| Parent == "dev-dependencies"
+		|| Parent.ends_with(".dependencies")
+		|| Parent.ends_with(".build-dependencies")
+		|| Parent.ends_with(".dev-dependencies")
+}
+
 /// Forbidden dependency names declared in a Cargo manifest.
+///
+/// Covers the three dependency tables, target-specific variants, subtable
+/// declarations (`[dependencies.Water]`) and dotted keys
+/// (`Water.workspace = true`).
 pub fn Deps_Of(Manifest:&str) -> Vec<String> {
 	let mut Out:Vec<String> = Vec::new();
 
@@ -164,23 +257,37 @@ pub fn Deps_Of(Manifest:&str) -> Vec<String> {
 		let Trimmed = Line.trim();
 
 		if Trimmed.starts_with('[') && Trimmed.ends_with(']') {
+			if let Some(Header) = Trimmed
+				.strip_prefix('[')
+				.and_then(|Item| Item.strip_suffix(']'))
+			{
+				if let Some((Parent, Name)) = Header.rsplit_once('.') {
+					if FORBIDDEN_DEPS.contains(&Name)
+						&& Dependency_Parent(Parent)
+					{
+						Out.push(format!("{}:{}", Trimmed, Name));
+					}
+				}
+			}
+
 			Section = Trimmed.to_string();
 
 			continue;
 		}
 
-		if Section != "[dependencies]"
-			&& Section != "[build-dependencies]"
-			&& Section != "[dev-dependencies]"
-		{
+		if !Dependency_Section(&Section) {
 			continue;
 		}
 
-		let Some(Name) = Trimmed.split('=').next() else {
-			continue;
-		};
-
-		let Name = Name.trim();
+		let Name = Trimmed
+			.split('=')
+			.next()
+			.unwrap_or("")
+			.trim()
+			.split('.')
+			.next()
+			.unwrap_or("")
+			.trim();
 
 		if FORBIDDEN_DEPS.contains(&Name) {
 			Out.push(format!("{}:{}", Section, Name));
@@ -333,7 +440,15 @@ pub fn Report(CacheRoot:&Path) -> Result<Summary, String> {
 
 	Named_Files(&Configuration, &["Keys.json", "Keys.rs"], &mut Research);
 
+	Named_Files(
+		&CacheRoot.join("Source"),
+		&["Keys.json", "Keys.rs"],
+		&mut Research,
+	);
+
 	Research.sort();
+
+	Research.dedup();
 
 	Summary.Research_Files = Research;
 
