@@ -72,7 +72,7 @@ fn EvictOverBudget(Keep:&Path) {
 		.map(|(Key, Entry)| (Entry.LastUsedTick(), Key.clone(), Entry.Length))
 		.collect();
 
-	Order.sort_by_key(|(Tick, _, _)| *Tick);
+	Order.sort_by_key(|(Tick, ..)| *Tick);
 
 	for (_, Key, _) in Order {
 		if Total <= Budget {
@@ -127,10 +127,8 @@ fn EvictOverBudget(Keep:&Path) {
 /// let entry = LoadOrInsert::Fn(Path::new("/path/to/asset.js")).unwrap();
 /// ```
 pub fn Fn(Path:&Path) -> std::io::Result<Arc<Entry::Struct>> {
-	if let Some(Existing) = Map::Fn()
-		.read()
-		.ok()
-		.and_then(|Map| Map.get(Path).cloned())
+	if let Some(Existing) =
+		Map::Fn().read().ok().and_then(|Map| Map.get(Path).cloned())
 	{
 		Existing.Touch(Tick());
 

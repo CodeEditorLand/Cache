@@ -11,8 +11,8 @@
 //! ## Limits
 //!
 //! - The map never evicts entries itself; `LoadOrInsert` evicts
-//!   least-recently-used entries over `LAND_ASSET_CACHE_MAX_BYTES`, and
-//!   `Clear` or `Invalidate` removes them explicitly.
+//!   least-recently-used entries over `LAND_ASSET_CACHE_MAX_BYTES`, and `Clear`
+//!   or `Invalidate` removes them explicitly.
 
 use std::{
 	path::PathBuf,
