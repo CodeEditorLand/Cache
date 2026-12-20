@@ -9,10 +9,7 @@
 //!
 //! ## Limits
 //!
-//! - Not an atomic snapshot: the scan walks the concurrent map and can observe
-//!   entries inserted or removed while it runs.
-
-use std::ops::ControlFlow;
+//! - Holds the map's read lock while summing, so a concurrent write waits.
 
 use crate::AssetMemoryMap::{CacheStat, Map};
 
@@ -37,23 +34,23 @@ pub fn Fn() -> CacheStat::Struct {
 
 	let mut BrotliBytes = 0usize;
 
-	let _ = Map::Fn().scan::<std::path::PathBuf, ()>(.., |_, Reference| {
-		Entries += 1;
+	if let Ok(Map) = Map::Fn().read() {
+		for Reference in Map.values() {
+			Entries += 1;
 
-		Bytes += Reference.Length;
+			Bytes += Reference.Length;
 
-		match Reference.BrotliLength() {
-			Some(BLength) => {
-				BrotliEntries += 1;
+			match Reference.BrotliLength() {
+				Some(BLength) => {
+					BrotliEntries += 1;
 
-				BrotliBytes += BLength;
-			},
+					BrotliBytes += BLength;
+				},
 
-			None => {},
+				None => {},
+			}
 		}
-
-		ControlFlow::Continue(())
-	});
+	}
 
 	CacheStat::Struct { BrotliBytes, BrotliEntries, Bytes, Entries }
 }

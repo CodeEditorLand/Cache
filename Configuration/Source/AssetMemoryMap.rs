@@ -10,8 +10,9 @@
 //! ## Limits
 //!
 //! - Nothing at this level: declaration file; the children own the cache.
-//! - No eviction policy: entries stay for the process lifetime until
-//!   `Invalidate` or `Clear` removes them.
+//! - Eviction is least-recently-used by use tick when the total mapped bytes
+//!   exceed `LAND_ASSET_CACHE_MAX_BYTES` (default 256 MiB); `Clear` and
+//!   `Invalidate` still drop entries explicitly.
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.

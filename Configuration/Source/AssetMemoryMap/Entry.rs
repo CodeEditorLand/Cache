@@ -6,6 +6,8 @@
 //! - `AsBrotliSlice(&self) -> Option<&[u8]>`: borrows the brotli sibling when
 //!   present.
 //! - `BrotliLength(&self) -> Option<usize>`: byte length of the brotli sibling.
+//! - `Touch(<Tick>)` / `LastUsedTick() -> u64`: record and read the monotonic
+//!   use tick the eviction policy orders by.
 //! - `MUST` keep the metadata (`Mime`, `Length`, `ETag`) computed once at load
 //!   time.
 //!
@@ -52,6 +54,9 @@ pub struct Struct {
 	/// (`W/"<mtime-ms-hex>-<size-hex>"`). Usable directly as an `ETag`
 	/// response header value for `If-None-Match` revalidation.
 	pub ETag:String,
+
+	/// Monotonic use tick for eviction ordering; bumped on every cache hit.
+	pub LastUsed:std::sync::atomic::AtomicU64,
 }
 
 impl Struct {
@@ -71,5 +76,15 @@ impl Struct {
 	/// precompressed payload.
 	pub fn BrotliLength(&self) -> Option<usize> {
 		self.Brotli.as_ref().map(|M| M.len())
+	}
+
+	/// Record a use at `Tick` for eviction ordering.
+	pub fn Touch(&self, Tick:u64) {
+		self.LastUsed.store(Tick, std::sync::atomic::Ordering::Relaxed);
+	}
+
+	/// Return the last use tick recorded by `Touch`.
+	pub fn LastUsedTick(&self) -> u64 {
+		self.LastUsed.load(std::sync::atomic::Ordering::Relaxed)
 	}
 }

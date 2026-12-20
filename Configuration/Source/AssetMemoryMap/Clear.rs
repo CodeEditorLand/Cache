@@ -8,18 +8,13 @@
 //! ## Limits
 //!
 //! - `MUST NOT` be assumed atomic against concurrent loads: keys are collected
-//!   by a `scan` and removed afterwards, so an entry inserted during the clear
-//!   can survive.
-
-use std::ops::ControlFlow;
+//!   under the write lock and removed afterwards.
 
 use crate::AssetMemoryMap::Map;
 
-/// Removes every entry present in the asset cache when the scan runs.
+/// Removes every entry present in the asset cache.
 ///
-/// Keys are collected from the map and then removed, so an entry inserted
-/// concurrently during the clear can survive. Subsequent requests reload
-/// removed files on first access.
+/// Subsequent requests reload removed files on first access.
 ///
 /// # Examples
 ///
@@ -29,17 +24,13 @@ use crate::AssetMemoryMap::Map;
 /// Clear::Fn();
 /// ```
 pub fn Fn() {
-	let Map = Map::Fn();
+	let Ok(mut Map) = Map::Fn().write() else {
+		return;
+	};
 
-	let mut Keys:Vec<std::path::PathBuf> = Vec::new();
-
-	let _ = Map.scan::<std::path::PathBuf, ()>(.., |Key, _| {
-		Keys.push(Key.clone());
-
-		ControlFlow::Continue(())
-	});
+	let Keys:Vec<std::path::PathBuf> = Map.keys().cloned().collect();
 
 	for Key in Keys {
-		Map.remove(&Key);
+		let _ = Map.remove(&Key);
 	}
 }

@@ -3,7 +3,10 @@
 //! ## Contract
 //!
 //! - `Fn(Path: &Path) -> std::io::Result<Arc<Entry::Struct>>`: returns the
-//!   cached entry for `<Path>`, or opens, maps and inserts it on a miss.
+//!   cached entry for `<Path>` (touching its use tick), or opens, maps and
+//!   inserts it on a miss, then evicts least-recently-used entries while the
+//!   cache's total mapped bytes exceed `LAND_ASSET_CACHE_MAX_BYTES` (default
+//!   256 MiB), never evicting the entry just inserted.
 //! - `MUST` return the same `Arc` for repeated calls on one cached path.
 //! - Refuses `<Path>` when the file cannot be opened, its metadata read or it
 //!   cannot be mapped (mechanism: `std::io::Result`).
@@ -13,6 +16,8 @@
 //! - A missing `<Path>.br` sibling is ignored (`None`), never an error.
 //! - Concurrent misses may map the file twice; the last insert wins and both
 //!   callers receive a valid entry.
+//! - Eviction is least-recently-used by tick across the whole map and runs
+//!   under the map's write lock after an insert.
 //! - `MUST NOT` guard against the file being truncated under the mapping: the
 //!   caller agrees the file is read-only for the mapping lifetime.
 
@@ -24,6 +29,61 @@ use std::{
 use memmap2::Mmap;
 
 use crate::AssetMemoryMap::{Entry, MIMEFromExtension, Map};
+
+/// Default mapped-byte budget when `LAND_ASSET_CACHE_MAX_BYTES` is unset.
+const DefaultBudget:usize = 256 * 1024 * 1024;
+
+/// The mapped-byte budget: `LAND_ASSET_CACHE_MAX_BYTES` when it parses to a
+/// positive number, else `DefaultBudget`.
+fn Budget() -> usize {
+	std::env::var("LAND_ASSET_CACHE_MAX_BYTES")
+		.ok()
+		.and_then(|Value| Value.parse::<usize>().ok())
+		.filter(|Value| *Value > 0)
+		.unwrap_or(DefaultBudget)
+}
+
+/// Next monotonic use tick.
+fn Tick() -> u64 {
+	static Counter:std::sync::atomic::AtomicU64 =
+		std::sync::atomic::AtomicU64::new(1);
+
+	Counter.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+}
+
+/// Evict least-recently-used entries until total mapped bytes fit `Budget`,
+/// never evicting `Keep`.
+fn EvictOverBudget(Keep:&Path) {
+	let Ok(mut Map) = Map::Fn().write() else {
+		return;
+	};
+
+	let Budget = Budget();
+
+	let mut Total:usize = Map.values().map(|Entry| Entry.Length).sum();
+
+	if Total <= Budget {
+		return;
+	}
+
+	let mut Order:Vec<(u64, PathBuf, usize)> = Map
+		.iter()
+		.filter(|(Key, _)| Key.as_path() != Keep)
+		.map(|(Key, Entry)| (Entry.LastUsedTick(), Key.clone(), Entry.Length))
+		.collect();
+
+	Order.sort_by_key(|(Tick, _, _)| *Tick);
+
+	for (_, Key, _) in Order {
+		if Total <= Budget {
+			break;
+		}
+
+		if let Some(Entry) = Map.remove(&Key) {
+			Total = Total.saturating_sub(Entry.Length);
+		}
+	}
+}
 
 /// Loads the file at `Path` into the asset cache, or returns the
 /// existing cached entry.
@@ -67,12 +127,14 @@ use crate::AssetMemoryMap::{Entry, MIMEFromExtension, Map};
 /// let entry = LoadOrInsert::Fn(Path::new("/path/to/asset.js")).unwrap();
 /// ```
 pub fn Fn(Path:&Path) -> std::io::Result<Arc<Entry::Struct>> {
-	match Map::Fn().read(Path, |_, Existing| Existing.clone()) {
-		Some(Existing) => {
-			return Ok(Existing);
-		},
+	if let Some(Existing) = Map::Fn()
+		.read()
+		.ok()
+		.and_then(|Map| Map.get(Path).cloned())
+	{
+		Existing.Touch(Tick());
 
-		None => {},
+		return Ok(Existing);
 	}
 
 	let File = std::fs::File::open(Path)?;
@@ -110,8 +172,14 @@ pub fn Fn(Path:&Path) -> std::io::Result<Arc<Entry::Struct>> {
 
 	let Mime = MIMEFromExtension::Fn(Path);
 
-	let MarkerEntry =
-		Arc::new(Entry::Struct { Brotli, ETag, Length, Mapping, Mime });
+	let MarkerEntry = Arc::new(Entry::Struct {
+		Brotli,
+		ETag,
+		LastUsed:std::sync::atomic::AtomicU64::new(Tick()),
+		Length,
+		Mapping,
+		Mime,
+	});
 
 	log::debug!(
 		target:"asset-cache",
@@ -125,7 +193,11 @@ pub fn Fn(Path:&Path) -> std::io::Result<Arc<Entry::Struct>> {
 		MarkerEntry.Brotli.is_some()
 	);
 
-	let _ = Map::Fn().insert(Path.to_path_buf(), MarkerEntry.clone());
+	if let Ok(mut Map) = Map::Fn().write() {
+		let _ = Map.insert(Path.to_path_buf(), MarkerEntry.clone());
+	}
+
+	EvictOverBudget(Path);
 
 	Ok(MarkerEntry)
 }

@@ -147,7 +147,10 @@ fn asset_cache_clear_drops_every_entry() {
 	AssetClear::Fn();
 
 	assert!(
-		!crate::AssetMemoryMap::Map::Fn().contains_key(&File.Path),
+		!crate::AssetMemoryMap::Map::Fn()
+			.read()
+			.expect("cache lock")
+			.contains_key(&File.Path),
 		"clear removes the entry"
 	);
 }
