@@ -24,7 +24,6 @@ use crate::AssetMemoryMap::Map;
 /// Clear::Fn();
 /// ```
 pub fn Fn() {
-
 	let Ok(mut Map) = Map::Fn().write() else {
 		return;
 	};

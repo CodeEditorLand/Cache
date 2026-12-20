@@ -25,7 +25,6 @@
 /// ```
 #[derive(Debug, Clone, Copy)]
 pub struct Struct {
-
 	/// Number of entries currently held in the cache.
 	pub Entries:usize,
 

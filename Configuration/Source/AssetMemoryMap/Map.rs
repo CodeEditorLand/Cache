@@ -38,7 +38,6 @@ const DefaultBudget:usize = 256 * 1024 * 1024;
 /// The mapped-byte budget: `LAND_ASSET_CACHE_MAX_BYTES` when it parses to a
 /// positive number, else `DefaultBudget`.
 fn Budget() -> usize {
-
 	std::env::var("LAND_ASSET_CACHE_MAX_BYTES")
 		.ok()
 		.and_then(|Value| Value.parse::<usize>().ok())
@@ -49,7 +48,6 @@ fn Budget() -> usize {
 /// Bytes one entry holds in the cache: the main mapping plus any brotli
 /// sibling mapping.
 fn EntryBytes(Entry:&Entry::Struct) -> usize {
-
 	Entry.Length + Entry.BrotliLength().unwrap_or(0)
 }
 
@@ -60,7 +58,6 @@ fn EvictOverBudget(
 
 	Keep:&Path,
 ) {
-
 	let Budget = Budget();
 
 	let mut Total:usize = Map.values().map(|Entry| EntryBytes(Entry)).sum();
@@ -112,7 +109,6 @@ fn EvictOverBudget(
 /// assert!(entry.is_none());
 /// ```
 pub fn Fn() -> &'static RwLock<BBTreeMap<PathBuf, Arc<Entry::Struct>>> {
-
 	static Cache:OnceLock<RwLock<BBTreeMap<PathBuf, Arc<Entry::Struct>>>> =
 		OnceLock::new();
 
@@ -139,7 +135,6 @@ pub fn Insert(
 
 	Entry:Arc<Entry::Struct>,
 ) -> Option<Arc<Entry::Struct>> {
-
 	let Ok(mut Map) = Fn().write() else {
 		return None;
 	};

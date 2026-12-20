@@ -39,6 +39,5 @@ use crate::AssetMemoryMap::{Entry, Map};
 /// let old = Invalidate::Fn(Path::new("/path/to/chunk.js"));
 /// ```
 pub fn Fn(Path:&Path) -> Option<Arc<Entry::Struct>> {
-
 	Map::Fn().write().ok().and_then(|mut Map| Map.remove(Path))
 }

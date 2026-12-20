@@ -39,63 +39,39 @@ use std::path::{Path, PathBuf};
 /// Research/driver artifacts the product plane must never reference.
 pub const FORBIDDEN_TOKENS:[&str; 8] = [
 	"Keys.json",
-
 	"Keys.rs",
-
 	"Research/",
-
 	"Policy.json",
-
 	"Schema.json",
-
 	"Dictionary.json",
-
 	"Protocol.json",
-
 	"Shortcuts.json",
 ];
 
 /// Research/driver crates the product build must never depend on.
 pub const FORBIDDEN_DEPS:[&str; 17] = [
 	"Water",
-
 	"Schema",
-
 	"Policy",
-
 	"Extension",
-
 	"Harness",
-
 	"Oracle",
-
 	"Shock",
-
 	"Coverage",
-
 	"Parity",
-
 	"Reverse",
-
 	"Flow",
-
 	"Addon",
-
 	"Script",
-
 	"Compile",
-
 	"Keys",
-
 	"Research",
-
 	"Driver",
 ];
 
 /// Product-plane boundary report.
 #[derive(Clone, Debug, Default)]
 pub struct Summary {
-
 	/// Product source files scanned.
 	pub Files_Scanned:usize,
 
@@ -122,19 +98,13 @@ pub struct Summary {
 }
 
 impl Summary {
-
 	/// Whether every product-plane boundary condition holds.
 	pub fn Passed(&self) -> bool {
 		self.Forbidden_Refs.is_empty()
-
 			&& self.Research_Files.is_empty()
-
 			&& self.Research_Deps.is_empty()
-
 			&& self.Local_Ledgers.is_empty()
-
 			&& self.Facades.is_empty()
-
 			&& self.Silent == 0
 			&& self.Plane_Declared
 	}
@@ -145,19 +115,12 @@ impl Summary {
 			"files {} scanned; forbidden refs {} files {} deps {}; local ledgers \
 			 {} facades {}; silent {}; plane {}",
 			self.Files_Scanned,
-
 			self.Forbidden_Refs.len(),
-
 			self.Research_Files.len(),
-
 			self.Research_Deps.len(),
-
 			self.Local_Ledgers.len(),
-
 			self.Facades.len(),
-
 			self.Silent,
-
 			self.Plane_Declared,
 		)
 	}
@@ -166,7 +129,6 @@ impl Summary {
 /// Returns the code part of `Line`: everything before the first `//` that is
 /// outside a string or char literal.
 fn Code_Of(Line:&str) -> &str {
-
 	let Bytes = Line.as_bytes();
 
 	let mut Index = 0usize;
@@ -239,7 +201,6 @@ fn Code_Of(Line:&str) -> &str {
 /// `//` comments are not facts and are skipped, except inside string and char
 /// literals where `//` is ordinary code.
 pub fn Scan_Text(Text:&str) -> Vec<(usize, &'static str)> {
-
 	let mut Out = Vec::new();
 
 	for (Index, Line) in Text.lines().enumerate() {
@@ -264,27 +225,21 @@ pub fn Scan_Text(Text:&str) -> Vec<(usize, &'static str)> {
 /// Whether `Section` is one of Cargo's dependency table headers, including a
 /// target-specific variant such as `[target.'cfg(unix)'.dependencies]`.
 fn Dependency_Section(Section:&str) -> bool {
-
 	Section == "[dependencies]"
 		|| Section == "[build-dependencies]"
 		|| Section == "[dev-dependencies]"
 		|| Section.ends_with(".dependencies]")
-
 		|| Section.ends_with(".build-dependencies]")
-
 		|| Section.ends_with(".dev-dependencies]")
 }
 
 /// Whether `Parent` is a dependency table header without brackets.
 fn Dependency_Parent(Parent:&str) -> bool {
-
 	Parent == "dependencies"
 		|| Parent == "build-dependencies"
 		|| Parent == "dev-dependencies"
 		|| Parent.ends_with(".dependencies")
-
 		|| Parent.ends_with(".build-dependencies")
-
 		|| Parent.ends_with(".dev-dependencies")
 }
 
@@ -294,7 +249,6 @@ fn Dependency_Parent(Parent:&str) -> bool {
 /// declarations (`[dependencies.Water]`) and dotted keys
 /// (`Water.workspace = true`).
 pub fn Deps_Of(Manifest:&str) -> Vec<String> {
-
 	let mut Out:Vec<String> = Vec::new();
 
 	let mut Section = String::new();
@@ -306,13 +260,10 @@ pub fn Deps_Of(Manifest:&str) -> Vec<String> {
 			if let Some(Header) = Trimmed
 				.strip_prefix('[')
 				.and_then(|Item| Item.strip_suffix(']'))
-
 			{
 				if let Some((Parent, Name)) = Header.rsplit_once('.') {
 					if FORBIDDEN_DEPS.contains(&Name)
-
 						&& Dependency_Parent(Parent)
-
 					{
 						Out.push(format!("{}:{}", Trimmed, Name));
 					}
@@ -348,7 +299,6 @@ pub fn Deps_Of(Manifest:&str) -> Vec<String> {
 
 /// `pub use` facade lines found in product source, line-numbered.
 pub fn Facades_Of(Text:&str) -> Vec<(usize, String)> {
-
 	let mut Out:Vec<(usize, String)> = Vec::new();
 
 	for (Index, Line) in Text.lines().enumerate() {
@@ -364,7 +314,6 @@ pub fn Facades_Of(Text:&str) -> Vec<(usize, String)> {
 
 /// Collects every `*.rs` under `Dir`, sorted.
 fn Rust_Files(Dir:&Path, Out:&mut Vec<PathBuf>) {
-
 	let Ok(Entries) = std::fs::read_dir(Dir) else {
 		return;
 	};
@@ -375,7 +324,6 @@ fn Rust_Files(Dir:&Path, Out:&mut Vec<PathBuf>) {
 		if Path.is_dir() {
 			Rust_Files(&Path, Out);
 		} else if Path.extension().and_then(|Item| Item.to_str()) == Some("rs")
-
 		{
 			Out.push(Path);
 		}
@@ -384,7 +332,6 @@ fn Rust_Files(Dir:&Path, Out:&mut Vec<PathBuf>) {
 
 /// Collects files under `Dir` whose file name is one of `Names`.
 fn Named_Files(Dir:&Path, Names:&[&str], Out:&mut Vec<String>) {
-
 	let Ok(Entries) = std::fs::read_dir(Dir) else {
 		return;
 	};
@@ -417,7 +364,6 @@ fn Named_Files(Dir:&Path, Names:&[&str], Out:&mut Vec<String>) {
 /// Returns an error when `Cargo.toml` or `README.md` is unreadable or a source
 /// file cannot be read or scanned.
 pub fn Report(CacheRoot:&Path) -> Result<Summary, String> {
-
 	let Configuration = CacheRoot.join("Configuration");
 
 	let mut Summary = Summary::default();
@@ -442,7 +388,6 @@ pub fn Report(CacheRoot:&Path) -> Result<Summary, String> {
 		if std::fs::canonicalize(Path)
 			.ok()
 			.is_some_and(|Item| Some(&Item) == Own.as_ref())
-
 		{
 			continue;
 		}
@@ -470,7 +415,6 @@ pub fn Report(CacheRoot:&Path) -> Result<Summary, String> {
 			.ok()
 			.and_then(|Rest| Rest.to_str())
 			.is_some_and(|Rest| Rest.starts_with("Source"))
-
 		{
 			let Relative = Path
 				.strip_prefix(CacheRoot)
@@ -498,9 +442,7 @@ pub fn Report(CacheRoot:&Path) -> Result<Summary, String> {
 
 	Named_Files(
 		&CacheRoot.join("Source"),
-
 		&["Keys.json", "Keys.rs"],
-
 		&mut Research,
 	);
 
@@ -537,7 +479,6 @@ pub fn Report(CacheRoot:&Path) -> Result<Summary, String> {
 ///
 /// Returns the `Report` error or the refusal detail with every count.
 pub fn Check(CacheRoot:&Path) -> Result<String, String> {
-
 	let Summary = Report(CacheRoot)?;
 
 	if Summary.Passed() {
