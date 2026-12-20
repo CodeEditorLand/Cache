@@ -5,8 +5,9 @@
 //! - `Fn(Path: &Path) -> std::io::Result<Arc<Entry::Struct>>`: returns the
 //!   cached entry for `<Path>` (touching its use tick), or opens, maps and
 //!   inserts it on a miss, then evicts least-recently-used entries while the
-//!   cache's total mapped bytes exceed `LAND_ASSET_CACHE_MAX_BYTES` (default
-//!   256 MiB), never evicting the entry just inserted.
+//!   cache's total mapped bytes (main mapping plus brotli sibling) exceed
+//!   `LAND_ASSET_CACHE_MAX_BYTES` (default 256 MiB), never evicting the entry
+//!   just inserted.
 //! - `MUST` return the same `Arc` for repeated calls on one cached path.
 //! - Refuses `<Path>` when the file cannot be opened, its metadata read or it
 //!   cannot be mapped (mechanism: `std::io::Result`).
@@ -17,7 +18,8 @@
 //! - Concurrent misses may map the file twice; the last insert wins and both
 //!   callers receive a valid entry.
 //! - Eviction is least-recently-used by tick across the whole map and runs
-//!   under the map's write lock after an insert.
+//!   under the map's write lock after an insert. The byte budget counts both
+//!   the main mapping and any brotli sibling mapping.
 //! - `MUST NOT` guard against the file being truncated under the mapping: the
 //!   caller agrees the file is read-only for the mapping lifetime.
 
@@ -51,6 +53,12 @@ fn Tick() -> u64 {
 	Counter.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
 }
 
+/// Bytes one entry holds in the cache: the main mapping plus any brotli
+/// sibling mapping.
+fn EntryBytes(Entry:&Entry::Struct) -> usize {
+	Entry.Length + Entry.BrotliLength().unwrap_or(0)
+}
+
 /// Evict least-recently-used entries until total mapped bytes fit `Budget`,
 /// never evicting `Keep`.
 fn EvictOverBudget(Keep:&Path) {
@@ -60,7 +68,7 @@ fn EvictOverBudget(Keep:&Path) {
 
 	let Budget = Budget();
 
-	let mut Total:usize = Map.values().map(|Entry| Entry.Length).sum();
+	let mut Total:usize = Map.values().map(|Entry| EntryBytes(Entry)).sum();
 
 	if Total <= Budget {
 		return;
@@ -69,18 +77,18 @@ fn EvictOverBudget(Keep:&Path) {
 	let mut Order:Vec<(u64, PathBuf, usize)> = Map
 		.iter()
 		.filter(|(Key, _)| Key.as_path() != Keep)
-		.map(|(Key, Entry)| (Entry.LastUsedTick(), Key.clone(), Entry.Length))
+		.map(|(Key, Entry)| (Entry.LastUsedTick(), Key.clone(), EntryBytes(Entry)))
 		.collect();
 
 	Order.sort_by_key(|(Tick, ..)| *Tick);
 
-	for (_, Key, _) in Order {
+	for (_, Key, Bytes) in Order {
 		if Total <= Budget {
 			break;
 		}
 
-		if let Some(Entry) = Map.remove(&Key) {
-			Total = Total.saturating_sub(Entry.Length);
+		if Map.remove(&Key).is_some() {
+			Total = Total.saturating_sub(Bytes);
 		}
 	}
 }

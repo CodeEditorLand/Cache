@@ -6,7 +6,8 @@
 //!   `Invalidate`, `SpawnDiagnosticLogger`, `Stat` and the crate-private
 //!   `Cache`.
 //! - `MUST` key the cache by lexical input path, store `dunce::canonicalize`
-//!   results and expire entries after 60 s idle.
+//!   results (including remembered failures) and expire entries after 60 s
+//!   idle.
 //!
 //! ## Limits
 //!

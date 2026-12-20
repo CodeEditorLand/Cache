@@ -2,14 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> CacheStat::Struct`: reads `entry_count()` and `weighted_size()`
+//! - `Fn() -> CacheStat::Struct`: settles pending maintenance with
+//!   `run_pending_tasks()`, then reads `entry_count()` and `weighted_size()`
 //!   from `PathCanon::Cache::Static`.
 //! - `MUST` report the cache's own counters, not values tracked beside it.
 //!
 //! ## Limits
 //!
-//! - Moka counters lag pending maintenance; call `run_pending_tasks()` before
-//!   reading when an exact count is needed.
+//! - `run_pending_tasks()` runs synchronously before the read, so a snapshot
+//!   may briefly block the cache while pending maintenance settles.
 
 use crate::PathCanon::{Cache::Static, CacheStat};
 
@@ -23,6 +24,8 @@ use crate::PathCanon::{Cache::Static, CacheStat};
 /// - `Entries` — number of entries currently held in the cache.
 /// - `WeightedSize` — total weighted size (byte-estimate) of cached entries.
 pub fn Fn() -> CacheStat::Struct {
+	Static.run_pending_tasks();
+
 	CacheStat::Struct {
 		Entries:Static.entry_count() as usize,
 

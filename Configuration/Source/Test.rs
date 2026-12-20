@@ -6,8 +6,8 @@
 //!   because `AssetMemoryMap` and `PathCanon` are process-wide.
 //! - `MUST` remove every temporary file through `Temp`'s `Drop` impl.
 //! - Refuses a regression in MIME fallback, entry reuse, clear, cache hit,
-//!   invalidation or missing-path errors when an assertion fails (mechanism:
-//!   `assert!`/`assert_eq!`).
+//!   invalidation, negative caching, brotli-inclusive eviction or missing-path
+//!   errors when an assertion fails (mechanism: `assert!`/`assert_eq!`).
 //!
 //! ## Limits
 //!
@@ -70,8 +70,29 @@ impl Temp {
 }
 
 impl Drop for Temp {
-	/// Removes the temporary file.
-	fn drop(&mut self) { let _ = std::fs::remove_file(&self.Path); }
+	/// Removes the temporary file and any brotli sibling.
+	fn drop(&mut self) {
+		let _ = std::fs::remove_file(&self.Path);
+
+		let mut Brotli = self.Path.as_os_str().to_owned();
+
+		Brotli.push(".br");
+
+		let _ = std::fs::remove_file(PathBuf::from(Brotli));
+	}
+}
+
+/// Restores the asset-cache budget environment variable on drop.
+struct BudgetEnv;
+
+impl Drop for BudgetEnv {
+	/// Removes the budget override so later tests see the default.
+	fn drop(&mut self) {
+		// SAFETY: every test that reads or writes this variable holds `Lock`.
+		unsafe {
+			std::env::remove_var("LAND_ASSET_CACHE_MAX_BYTES");
+		}
+	}
 }
 
 #[test]
@@ -198,4 +219,86 @@ fn path_canon_refuses_a_missing_path() {
 	assert!(CanonicalizeUncached::Fn(&Missing).is_err());
 
 	PathClear::Fn();
+}
+
+#[test]
+fn path_canon_caches_a_failure_until_invalidated() {
+	let _Guard = Lock.lock().expect("cache lock");
+
+	PathClear::Fn();
+
+	let Missing = std::env::temp_dir().join(format!(
+		"Cache-Negative-{}-{}",
+		std::process::id(),
+		u128::from(std::time::UNIX_EPOCH.elapsed().unwrap().as_nanos())
+	));
+
+	assert!(Canonicalize::Fn(&Missing).is_err());
+
+	std::fs::write(&Missing, b"x").expect("the path is created after the failure");
+
+	// The remembered failure keeps the path refused even though it now exists.
+	assert!(
+		Canonicalize::Fn(&Missing).is_err(),
+		"a cached failure is reused on the next lookup"
+	);
+
+	// The uncached path sees the new file, proving the refusal came from cache.
+	assert!(CanonicalizeUncached::Fn(&Missing).is_ok());
+
+	PathInvalidate::Fn(&Missing);
+
+	assert!(
+		Canonicalize::Fn(&Missing).is_ok(),
+		"invalidation drops the remembered failure"
+	);
+
+	let _ = std::fs::remove_file(&Missing);
+
+	PathClear::Fn();
+}
+
+#[test]
+fn asset_cache_eviction_counts_brotli_bytes() {
+	let _Guard = Lock.lock().expect("cache lock");
+
+	AssetClear::Fn();
+
+	// SAFETY: every test that reads or writes this variable holds `Lock`.
+	unsafe {
+		std::env::set_var("LAND_ASSET_CACHE_MAX_BYTES", "20");
+	}
+
+	let _Budget = BudgetEnv;
+
+	// First holds 10 main bytes + 10 brotli bytes = 20, exactly the budget.
+	let First = Temp::New("budget-a.txt", b"0123456789");
+
+	let mut Brotli = First.Path.as_os_str().to_owned();
+
+	Brotli.push(".br");
+
+	std::fs::write(PathBuf::from(&Brotli), b"0123456789").expect("the brotli sibling is written");
+
+	// Second adds 10 main bytes; counting brotli pushes the total to 30.
+	let Second = Temp::New("budget-b.txt", b"abcdefghij");
+
+	LoadOrInsert::Fn(&First.Path).expect("the first asset is mapped");
+
+	LoadOrInsert::Fn(&Second.Path).expect("the second asset is mapped");
+
+	let Map = crate::AssetMemoryMap::Map::Fn();
+
+	let Map = Map.read().expect("cache lock");
+
+	assert!(
+		!Map.contains_key(&First.Path),
+		"the least-recently-used entry is evicted once brotli bytes count"
+	);
+
+	assert!(Map.contains_key(&Second.Path), "the new entry stays cached");
+
+	drop(Map);
+
+	AssetClear::Fn();
 }
