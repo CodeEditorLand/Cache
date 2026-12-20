@@ -15,11 +15,7 @@
 //! - A remembered failure keeps only its `ErrorKind` and message; the original
 //!   `std::io::Error`'s raw OS code is not preserved.
 
-use std::{
-	io::ErrorKind,
-	path::PathBuf,
-	time::Duration,
-};
+use std::{io::ErrorKind, path::PathBuf, time::Duration};
 
 use moka::sync::Cache;
 use once_cell::sync::Lazy;
@@ -56,9 +52,10 @@ impl Failure {
 /// and a 60-second time-to-idle that resets on each access.
 ///
 /// Lazily initialised on first access via [`Lazy`].
-pub static Static:Lazy<Cache<PathBuf, Result<PathBuf, Failure>>> = Lazy::new(|| {
-	Cache::builder()
-		.max_capacity(8192)
-		.time_to_idle(Duration::from_secs(60))
-		.build()
-});
+pub static Static:Lazy<Cache<PathBuf, Result<PathBuf, Failure>>> =
+	Lazy::new(|| {
+		Cache::builder()
+			.max_capacity(8192)
+			.time_to_idle(Duration::from_secs(60))
+			.build()
+	});

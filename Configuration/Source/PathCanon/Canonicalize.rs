@@ -11,9 +11,9 @@
 //!
 //! ## Limits
 //!
-//! - Failures are cached too: a failed resolution is remembered for the same
-//!   60 s idle TTL, so a path created after a failed lookup stays refused
-//!   until the entry expires or `Invalidate` / `Clear` drops it.
+//! - Failures are cached too: a failed resolution is remembered for the same 60
+//!   s idle TTL, so a path created after a failed lookup stays refused until
+//!   the entry expires or `Invalidate` / `Clear` drops it.
 //! - A cached result can be stale until the 60 s idle TTL or an explicit
 //!   `Invalidate` or `Clear`.
 

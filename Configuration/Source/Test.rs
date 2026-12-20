@@ -235,7 +235,8 @@ fn path_canon_caches_a_failure_until_invalidated() {
 
 	assert!(Canonicalize::Fn(&Missing).is_err());
 
-	std::fs::write(&Missing, b"x").expect("the path is created after the failure");
+	std::fs::write(&Missing, b"x")
+		.expect("the path is created after the failure");
 
 	// The remembered failure keeps the path refused even though it now exists.
 	assert!(
@@ -278,7 +279,8 @@ fn asset_cache_eviction_counts_brotli_bytes() {
 
 	Brotli.push(".br");
 
-	std::fs::write(PathBuf::from(&Brotli), b"0123456789").expect("the brotli sibling is written");
+	std::fs::write(PathBuf::from(&Brotli), b"0123456789")
+		.expect("the brotli sibling is written");
 
 	// Second adds 10 main bytes; counting brotli pushes the total to 30.
 	let Second = Temp::New("budget-b.txt", b"abcdefghij");

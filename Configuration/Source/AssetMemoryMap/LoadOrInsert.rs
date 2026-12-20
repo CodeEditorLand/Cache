@@ -77,7 +77,9 @@ fn EvictOverBudget(Keep:&Path) {
 	let mut Order:Vec<(u64, PathBuf, usize)> = Map
 		.iter()
 		.filter(|(Key, _)| Key.as_path() != Keep)
-		.map(|(Key, Entry)| (Entry.LastUsedTick(), Key.clone(), EntryBytes(Entry)))
+		.map(|(Key, Entry)| {
+			(Entry.LastUsedTick(), Key.clone(), EntryBytes(Entry))
+		})
 		.collect();
 
 	Order.sort_by_key(|(Tick, ..)| *Tick);
