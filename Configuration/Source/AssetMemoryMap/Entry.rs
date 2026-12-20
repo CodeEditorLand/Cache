@@ -40,6 +40,7 @@ use memmap2::Mmap;
 /// * `Brotli` — optional pre-compressed brotli sibling mapping.
 /// * `ETag` — weak validator from file mtime + size.
 pub struct Struct {
+
 	/// The `Mmap` mapping itself. Keep the entry alive as long as any
 	/// borrowed slice is used.
 	pub Mapping:Mmap,
@@ -65,6 +66,7 @@ pub struct Struct {
 }
 
 impl Struct {
+
 	/// Derives the weak `ETag` for a file of `Length` bytes last modified at
 	/// `ModifiedMs` milliseconds since the Unix epoch.
 	pub fn WeakETag(ModifiedMs:u64, Length:usize) -> String {

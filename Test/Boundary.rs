@@ -76,14 +76,19 @@ fn Deps_Of_Reports_Only_Forbidden_Product_Dependencies() {
 
 #[test]
 fn Deps_Of_Reports_Subtables_Dotted_Keys_And_Target_Sections() {
+
 	let Manifest = "[package]\nname = \"Cache\"\n\n[dependencies]\nStore = { workspace = true }\nWater.workspace = true\n\n[dependencies.Schema]\nversion = \"1\"\n\n[target.'cfg(unix)'.dev-dependencies]\nPolicy = { workspace = true }\n\n[dev-dependencies.Oracle]\npath = \"../Oracle\"\n";
 
 	assert_eq!(
 		Deps_Of(Manifest),
+
 		vec![
 			"[dependencies]:Water".to_string(),
+
 			"[dependencies.Schema]:Schema".to_string(),
+
 			"[target.'cfg(unix)'.dev-dependencies]:Policy".to_string(),
+
 			"[dev-dependencies.Oracle]:Oracle".to_string(),
 		]
 	);
@@ -91,6 +96,7 @@ fn Deps_Of_Reports_Subtables_Dotted_Keys_And_Target_Sections() {
 
 #[test]
 fn Facades_Of_Reports_Pub_Use_Lines() {
+
 	let Text = "pub use crate::X;\n\tpub use Other::Y as Z;\nuse crate::Q;\n// pub use in comment\n";
 
 	let Hits = Facades_Of(Text);
@@ -104,9 +110,12 @@ fn Facades_Of_Reports_Pub_Use_Lines() {
 
 #[test]
 fn Report_Scans_Root_Source_For_Research_Files() {
+
 	let Root = std::env::temp_dir().join(format!(
 		"Cache-Boundary-{}-{}",
+
 		std::process::id(),
+
 		u128::from(std::time::UNIX_EPOCH.elapsed().unwrap().as_nanos())
 	));
 
@@ -117,6 +126,7 @@ fn Report_Scans_Root_Source_For_Research_Files() {
 
 	std::fs::write(
 		Root.join("Cargo.toml"),
+
 		"[package]\nname = \"Cache\"\nversion = \"0.1.0\"\n",
 	)
 	.expect("manifest");
@@ -125,6 +135,7 @@ fn Report_Scans_Root_Source_For_Research_Files() {
 
 	std::fs::write(
 		Root.join("Configuration/Source/Library.rs"),
+
 		"pub fn Fn() {}\n",
 	)
 	.expect("library source");
@@ -141,7 +152,9 @@ fn Report_Scans_Root_Source_For_Research_Files() {
 			.Research_Files
 			.iter()
 			.any(|Item| Item.ends_with("Source/Keys.rs")),
+
 		"{:?}",
+
 		Summary.Research_Files
 	);
 
@@ -154,6 +167,7 @@ fn Report_Scans_Root_Source_For_Research_Files() {
 
 #[test]
 fn Current_Tree_Reports_Boundary_State() {
+
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	let Summary = Boundary::Report(Root).expect("report");
