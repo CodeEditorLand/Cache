@@ -55,6 +55,7 @@ fn EntryBytes(Entry:&Entry::Struct) -> usize {
 /// never evicting `Keep`. Caller holds the map's write lock.
 fn EvictOverBudget(
 	Map:&mut BBTreeMap<PathBuf, Arc<Entry::Struct>>,
+
 	Keep:&Path,
 ) {
 	let Budget = Budget();
