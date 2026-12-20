@@ -20,8 +20,8 @@
 //! - `MUST NOT` copy the file: the slices borrow the `Mmap`, so the caller MUST
 //!   keep the `Arc<Entry::Struct>` alive while any slice is used.
 //! - `ETag` is a weak validator from mtime and size at map time; freshness
-//!   beyond that is not guaranteed and `MatchesWeakETag` never upgrades it to
-//!   a strong comparison.
+//!   beyond that is not guaranteed and `MatchesWeakETag` never upgrades it to a
+//!   strong comparison.
 
 use memmap2::Mmap;
 

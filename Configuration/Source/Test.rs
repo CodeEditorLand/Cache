@@ -7,8 +7,8 @@
 //! - `MUST` remove every temporary file through `Temp`'s `Drop` impl.
 //! - Refuses a regression in MIME fallback or extension case, entry reuse,
 //!   clear, cache hit, invalidation, negative caching, brotli-inclusive
-//!   eviction, LRU ordering, map-owned budget eviction, stat totals, weak
-//!   ETag derivation and comparison, slice reads, empty/missing assets, budget
+//!   eviction, LRU ordering, map-owned budget eviction, stat totals, weak ETag
+//!   derivation and comparison, slice reads, empty/missing assets, budget
 //!   parsing, path clear or diagnostic-logger runtime handling when an
 //!   assertion fails (mechanism: `assert!`/`assert_eq!`).
 //!
@@ -690,10 +690,8 @@ fn asset_cache_weak_etag_compares_ignoring_the_weak_prefix() {
 		"weak comparison ignores the W/ prefix on either side"
 	);
 
-	let Other = crate::AssetMemoryMap::Entry::Struct::WeakETag(
-		0,
-		Mapped.Length,
-	);
+	let Other =
+		crate::AssetMemoryMap::Entry::Struct::WeakETag(0, Mapped.Length);
 
 	assert!(
 		!Mapped.MatchesWeakETag(&Other),

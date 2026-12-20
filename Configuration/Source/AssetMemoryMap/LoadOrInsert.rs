@@ -4,8 +4,8 @@
 //!
 //! - `Fn(Path: &Path) -> std::io::Result<Arc<Entry::Struct>>`: returns the
 //!   cached entry for `<Path>` (touching its use tick), or opens, maps and
-//!   inserts it on a miss through `AssetMemoryMap::Map::Insert`, which owns
-//!   the `LAND_ASSET_CACHE_MAX_BYTES` (default 256 MiB) least-recently-used
+//!   inserts it on a miss through `AssetMemoryMap::Map::Insert`, which owns the
+//!   `LAND_ASSET_CACHE_MAX_BYTES` (default 256 MiB) least-recently-used
 //!   eviction, never evicting the entry just inserted.
 //! - `MUST` return the same `Arc` for repeated calls on one cached path.
 //! - Refuses `<Path>` when the file cannot be opened, its metadata read or it

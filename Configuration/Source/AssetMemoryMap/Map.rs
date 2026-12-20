@@ -7,13 +7,13 @@
 //!   access (an unsync ordered map, so `PathBuf` keys are allowed).
 //! - `MUST` initialise exactly once even under concurrent first calls
 //!   (mechanism: `OnceLock::get_or_init`).
-//! - `Insert(Path: &Path, Entry: Arc<Entry::Struct>) -> Option<Arc<Entry::Struct>>`:
-//!   inserts `Entry` under `Path`, then evicts least-recently-used entries
-//!   while total mapped bytes (main mapping plus brotli sibling) exceed
-//!   `LAND_ASSET_CACHE_MAX_BYTES` (default 256 MiB), never evicting `Path`,
-//!   and returns the entry it replaced.
-//! - `MUST` run insertion and eviction under one write lock so the map owns
-//!   the byte budget rather than trusting every caller to evict afterwards.
+//! - `Insert(Path: &Path, Entry: Arc<Entry::Struct>) ->
+//!   Option<Arc<Entry::Struct>>`: inserts `Entry` under `Path`, then evicts
+//!   least-recently-used entries while total mapped bytes (main mapping plus
+//!   brotli sibling) exceed `LAND_ASSET_CACHE_MAX_BYTES` (default 256 MiB),
+//!   never evicting `Path`, and returns the entry it replaced.
+//! - `MUST` run insertion and eviction under one write lock so the map owns the
+//!   byte budget rather than trusting every caller to evict afterwards.
 //!
 //! ## Limits
 //!
@@ -53,7 +53,10 @@ fn EntryBytes(Entry:&Entry::Struct) -> usize {
 
 /// Evict least-recently-used entries until total mapped bytes fit `Budget`,
 /// never evicting `Keep`. Caller holds the map's write lock.
-fn EvictOverBudget(Map:&mut BBTreeMap<PathBuf, Arc<Entry::Struct>>, Keep:&Path) {
+fn EvictOverBudget(
+	Map:&mut BBTreeMap<PathBuf, Arc<Entry::Struct>>,
+	Keep:&Path,
+) {
 	let Budget = Budget();
 
 	let mut Total:usize = Map.values().map(|Entry| EntryBytes(Entry)).sum();
@@ -128,6 +131,7 @@ pub fn Fn() -> &'static RwLock<BBTreeMap<PathBuf, Arc<Entry::Struct>>> {
 /// otherwise.
 pub fn Insert(
 	Path:&Path,
+
 	Entry:Arc<Entry::Struct>,
 ) -> Option<Arc<Entry::Struct>> {
 	let Ok(mut Map) = Fn().write() else {
