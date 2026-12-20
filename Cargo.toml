@@ -32,6 +32,8 @@ Lexeme = { workspace = true }
 
 Connective = { workspace = true }
 
+Compositional = { workspace = true }
+
 Composite = { workspace = true }
 
 bbtree = { workspace = true }

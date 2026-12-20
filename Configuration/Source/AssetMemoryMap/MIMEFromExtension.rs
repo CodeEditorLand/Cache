@@ -5,7 +5,7 @@
 //! - `Fn(Path: &Path) -> &'static str`: maps the extension of `<Path>` to an
 //!   IANA media type, with the charset included for textual formats.
 //! - `MUST` return `application/octet-stream` for an unknown or absent
-//!   extension (mechanism: `Connective::Lookup!` `Fallback`).
+//!   extension (mechanism: `Compositional::Lookup!` `Fallback`).
 //!
 //! ## Limits
 //!
@@ -38,7 +38,7 @@ use std::path::Path;
 /// assert_eq!(mime, "text/html; charset=utf-8");
 /// ```
 pub fn Fn(Path:&Path) -> &'static str {
-	Connective::Lookup! {
+	Compositional::Lookup! {
 		Match: C!(Path |> Extension |> Or("")),
 
 		Rows: {
