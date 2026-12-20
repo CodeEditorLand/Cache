@@ -219,8 +219,8 @@ graph LR
     end
 
     subgraph CONSUMERS["Hot-Path Consumers"]
-        TauriScheme["Mountain scheme handler\nvscode-file:// · tauri:// · land://"]:::consumer
-        FSSecurity["FS-scope security gates\nextension manifests · git scopes · imports"]:::consumer
+        TauriScheme["Mountain scheme handler\nvscode-file:// \ tauri:// \ land://"]:::consumer
+        FSSecurity["FS-scope security gates\nextension manifests \ git scopes \ imports"]:::consumer
         WebView["WebView static asset serving\nContent-Encoding: br"]:::consumer
     end
 
