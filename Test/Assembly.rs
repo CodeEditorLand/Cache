@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Compositional::Element_Assembly_Test!(Cache, "Cache")`: generates the tests
-//!   that fold and validate `Cache::Assembly`.
+//! - `Compositional::Element_Assembly_Test!(Cache, "Cache")`: generates the
+//!   tests that fold and validate `Cache::Assembly`.
 //! - `MUST` fail when `Assembly::Graph` does not fold or `Check` finds a
 //!   material without an address (mechanism: macro-generated test assertions).
 //!
