@@ -41,6 +41,9 @@ pub mod AssetMemoryMap;
 
 pub mod Assembly;
 
+/// The product-plane boundary gate.
+pub mod Boundary;
+
 pub mod PathCanon;
 
 #[cfg(test)]

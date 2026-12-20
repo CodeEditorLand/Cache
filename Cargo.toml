@@ -28,6 +28,7 @@ name = "Cache"
 path = "Configuration/Source/Library.rs"
 
 [dependencies]
+Store = { workspace = true }
 Lexeme = { workspace = true }
 
 Connective = { workspace = true }
@@ -48,3 +49,7 @@ tokio = { workspace = true, features = ["macros", "rt", "time"] }
 [[test]]
 name = "Assembly"
 path = "Test/Assembly.rs"
+
+[[test]]
+name = "Boundary"
+path = "Test/Boundary.rs"
