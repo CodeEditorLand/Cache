@@ -8,6 +8,10 @@
 //! - `BrotliLength(&self) -> Option<usize>`: byte length of the brotli sibling.
 //! - `Touch(<Tick>)` / `LastUsedTick() -> u64`: record and read the monotonic
 //!   use tick the eviction policy orders by.
+//! - `WeakETag(ModifiedMs: u64, Length: usize) -> String`: derives the weak
+//!   validator `W/"<mtime-ms-hex>-<size-hex>"` from file metadata.
+//! - `MatchesWeakETag(&self, Candidate: &str) -> bool`: RFC 9110 weak
+//!   comparison, ignoring an optional `W/` prefix on either side.
 //! - `MUST` keep the metadata (`Mime`, `Length`, `ETag`) computed once at load
 //!   time.
 //!
@@ -16,7 +20,8 @@
 //! - `MUST NOT` copy the file: the slices borrow the `Mmap`, so the caller MUST
 //!   keep the `Arc<Entry::Struct>` alive while any slice is used.
 //! - `ETag` is a weak validator from mtime and size at map time; freshness
-//!   beyond that is not guaranteed.
+//!   beyond that is not guaranteed and `MatchesWeakETag` never upgrades it to
+//!   a strong comparison.
 
 use memmap2::Mmap;
 
@@ -60,6 +65,21 @@ pub struct Struct {
 }
 
 impl Struct {
+	/// Derives the weak `ETag` for a file of `Length` bytes last modified at
+	/// `ModifiedMs` milliseconds since the Unix epoch.
+	pub fn WeakETag(ModifiedMs:u64, Length:usize) -> String {
+		format!("W/\"{:x}-{:x}\"", ModifiedMs, Length)
+	}
+
+	/// Compares `Candidate` against this entry's weak `ETag` using RFC 9110
+	/// weak comparison: an optional `W/` prefix on either side is ignored and
+	/// the quoted opaque tags must match byte-for-byte.
+	pub fn MatchesWeakETag(&self, Candidate:&str) -> bool {
+		fn Opaque(Tag:&str) -> &str { Tag.strip_prefix("W/").unwrap_or(Tag) }
+
+		Opaque(&self.ETag) == Opaque(Candidate)
+	}
+
 	/// Borrows the entire mapping as a byte slice. The caller must keep this
 	/// [`Struct`] alive (directly or through its `Arc`) for the lifetime of
 	/// any borrowed slice.

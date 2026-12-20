@@ -7,10 +7,10 @@
 //! - `MUST` remove every temporary file through `Temp`'s `Drop` impl.
 //! - Refuses a regression in MIME fallback or extension case, entry reuse,
 //!   clear, cache hit, invalidation, negative caching, brotli-inclusive
-//!   eviction, LRU ordering, stat totals, weak ETag digest, slice reads,
-//!   empty/missing assets, budget parsing, path clear or diagnostic-logger
-//!   runtime handling when an assertion fails (mechanism:
-//!   `assert!`/`assert_eq!`).
+//!   eviction, LRU ordering, map-owned budget eviction, stat totals, weak
+//!   ETag derivation and comparison, slice reads, empty/missing assets, budget
+//!   parsing, path clear or diagnostic-logger runtime handling when an
+//!   assertion fails (mechanism: `assert!`/`assert_eq!`).
 //!
 //! ## Limits
 //!
@@ -619,6 +619,88 @@ fn path_canon_clear_empties_the_cache() {
 	assert_eq!(First, Second);
 
 	PathClear::Fn();
+}
+
+#[test]
+fn asset_cache_map_insert_owns_budget_eviction() {
+	let _Guard = Lock.lock().expect("cache lock");
+
+	AssetClear::Fn();
+
+	let _Budget = BudgetEnv;
+
+	// Both entries fit under the default budget.
+	let First = Temp::New("map-owner-a.txt", b"0123456789");
+
+	let Second = Temp::New("map-owner-b.txt", b"abcdefghij");
+
+	let _FirstEntry =
+		LoadOrInsert::Fn(&First.Path).expect("the first asset is mapped");
+
+	let SecondEntry =
+		LoadOrInsert::Fn(&Second.Path).expect("the second asset is mapped");
+
+	// Tighten the budget and re-insert through Map::Insert. The map itself
+	// must evict the older entry under its own write lock.
+	// SAFETY: every test that reads or writes this variable holds `Lock`.
+	unsafe {
+		std::env::set_var("LAND_ASSET_CACHE_MAX_BYTES", "10");
+	}
+
+	assert!(
+		crate::AssetMemoryMap::Map::Insert(&Second.Path, SecondEntry).is_some(),
+		"re-inserting returns the entry it replaced"
+	);
+
+	let Map = crate::AssetMemoryMap::Map::Fn();
+
+	let Map = Map.read().expect("cache lock");
+
+	assert!(
+		!Map.contains_key(&First.Path),
+		"Map::Insert evicts the least-recently-used entry over budget"
+	);
+
+	assert!(
+		Map.contains_key(&Second.Path),
+		"Map::Insert keeps the key it inserted"
+	);
+
+	drop(Map);
+
+	AssetClear::Fn();
+}
+
+#[test]
+fn asset_cache_weak_etag_compares_ignoring_the_weak_prefix() {
+	let _Guard = Lock.lock().expect("cache lock");
+
+	let File = Temp::New("asset-weak-etag.txt", b"abc");
+
+	let Mapped = LoadOrInsert::Fn(&File.Path).expect("the file is mapped");
+
+	assert!(Mapped.ETag.starts_with("W/\""));
+
+	assert!(Mapped.MatchesWeakETag(&Mapped.ETag));
+
+	let StrongForm = Mapped.ETag.strip_prefix("W/").expect("weak prefix");
+
+	assert!(
+		Mapped.MatchesWeakETag(StrongForm),
+		"weak comparison ignores the W/ prefix on either side"
+	);
+
+	let Other = crate::AssetMemoryMap::Entry::Struct::WeakETag(
+		0,
+		Mapped.Length,
+	);
+
+	assert!(
+		!Mapped.MatchesWeakETag(&Other),
+		"a different digest never matches"
+	);
+
+	AssetInvalidate::Fn(&File.Path);
 }
 
 #[test]
