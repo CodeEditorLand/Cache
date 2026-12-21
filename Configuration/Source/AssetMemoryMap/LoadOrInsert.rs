@@ -94,14 +94,15 @@ pub fn Fn(Path:&Path) -> std::io::Result<Arc<Entry::Struct>> {
 
 	let Length = Metadata.len() as usize;
 
-	let ModifiedMs = Metadata
-		.modified()
-		.ok()
-		.and_then(|Time| Time.duration_since(std::time::UNIX_EPOCH).ok())
-		.map(|Duration| Duration.as_millis() as u64)
-		.unwrap_or(0);
-
-	let ETag = Entry::Struct::WeakETag(ModifiedMs, Length);
+	let ETag = Entry::Struct::WeakETag(
+		Metadata
+			.modified()
+			.ok()
+			.and_then(|Time| Time.duration_since(std::time::UNIX_EPOCH).ok())
+			.map(|Duration| Duration.as_millis() as u64)
+			.unwrap_or(0),
+		Length,
+	);
 
 	// SAFETY: caller agrees the file is not truncated underneath us
 	// for the lifetime of the MemoryMap. The bundle directory is

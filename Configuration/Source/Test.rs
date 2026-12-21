@@ -151,13 +151,12 @@ fn asset_cache_maps_a_file_and_reuses_the_entry() {
 
 	assert!(First.Brotli.is_none());
 
-	let Second = LoadOrInsert::Fn(&File.Path).expect("the entry is reused");
+	assert!(std::sync::Arc::ptr_eq(
+		&First,
+		&LoadOrInsert::Fn(&File.Path).expect("the entry is reused")
+	));
 
-	assert!(std::sync::Arc::ptr_eq(&First, &Second));
-
-	let Removed = AssetInvalidate::Fn(&File.Path);
-
-	assert!(Removed.is_some());
+	assert!(AssetInvalidate::Fn(&File.Path).is_some());
 
 	assert!(AssetInvalidate::Fn(&File.Path).is_none());
 }
@@ -189,9 +188,10 @@ fn path_canon_caches_the_canonical_form() {
 
 	let First = Canonicalize::Fn(&File.Path).expect("the path resolves");
 
-	let Second = Canonicalize::Fn(&File.Path).expect("the path resolves again");
-
-	assert_eq!(First, Second);
+	assert_eq!(
+		First,
+		Canonicalize::Fn(&File.Path).expect("the path resolves again")
+	);
 
 	assert_eq!(
 		First,
@@ -204,9 +204,10 @@ fn path_canon_caches_the_canonical_form() {
 
 	PathInvalidate::Fn(&File.Path);
 
-	let Third = Canonicalize::Fn(&File.Path).expect("the path re-resolves");
-
-	assert_eq!(First, Third);
+	assert_eq!(
+		First,
+		Canonicalize::Fn(&File.Path).expect("the path re-resolves")
+	);
 }
 
 #[test]
@@ -372,11 +373,13 @@ fn asset_cache_borrows_file_and_brotli_slices() {
 
 	assert_eq!(Entry.AsBrotliSlice(), Some(&b"br-bytes"[..]));
 
-	let FirstTick = Entry.LastUsedTick();
-
-	let Again = LoadOrInsert::Fn(&File.Path).expect("the entry is reused");
-
-	assert!(Again.LastUsedTick() > FirstTick, "a hit advances the use tick");
+	assert!(
+		LoadOrInsert::Fn(&File.Path)
+			.expect("the entry is reused")
+			.LastUsedTick()
+			> Entry.LastUsedTick(),
+		"a hit advances the use tick"
+	);
 
 	AssetInvalidate::Fn(&File.Path);
 
@@ -389,20 +392,22 @@ fn asset_cache_etag_is_a_weak_mtime_size_digest() {
 
 	let File = Temp::New("asset-etag.txt", b"abc");
 
-	let Metadata = std::fs::metadata(&File.Path).expect("metadata");
+	let Expected = format!(
+		"W/\"{:x}-{:x}\"",
+		(std::fs::metadata(&File.Path)
+			.expect("metadata")
+			.modified()
+			.expect("mtime")
+			.duration_since(std::time::UNIX_EPOCH)
+			.expect("mtime after epoch")
+			.as_millis() as u64),
+		3u64
+	);
 
-	let ModifiedMs = Metadata
-		.modified()
-		.expect("mtime")
-		.duration_since(std::time::UNIX_EPOCH)
-		.expect("mtime after epoch")
-		.as_millis() as u64;
-
-	let Expected = format!("W/\"{:x}-{:x}\"", ModifiedMs, 3u64);
-
-	let First = LoadOrInsert::Fn(&File.Path).expect("the file is mapped");
-
-	assert_eq!(First.ETag, Expected);
+	assert_eq!(
+		LoadOrInsert::Fn(&File.Path).expect("the file is mapped").ETag,
+		Expected
+	);
 
 	AssetInvalidate::Fn(&File.Path);
 
@@ -530,13 +535,14 @@ fn asset_cache_stat_counts_entries_and_brotli_bytes() {
 fn asset_cache_refuses_missing_files_and_maps_empty_ones() {
 	let _Guard = Lock.lock().expect("cache lock");
 
-	let Missing = std::env::temp_dir().join(format!(
-		"Cache-Asset-Missing-{}-{}",
-		std::process::id(),
-		u128::from(std::time::UNIX_EPOCH.elapsed().unwrap().as_nanos())
-	));
-
-	assert!(LoadOrInsert::Fn(&Missing).is_err());
+	assert!(
+		LoadOrInsert::Fn(&std::env::temp_dir().join(format!(
+			"Cache-Asset-Missing-{}-{}",
+			std::process::id(),
+			u128::from(std::time::UNIX_EPOCH.elapsed().unwrap().as_nanos())
+		)))
+		.is_err()
+	);
 
 	let Empty = Temp::New("empty", b"");
 
@@ -613,10 +619,10 @@ fn path_canon_clear_empties_the_cache() {
 
 	assert_eq!(Stat::Fn().Entries, 0, "clear drops the cached path");
 
-	let Second =
-		Canonicalize::Fn(&File.Path).expect("the path re-resolves after clear");
-
-	assert_eq!(First, Second);
+	assert_eq!(
+		First,
+		Canonicalize::Fn(&File.Path).expect("the path re-resolves after clear")
+	);
 
 	PathClear::Fn();
 }
@@ -705,12 +711,11 @@ fn asset_cache_weak_etag_compares_ignoring_the_weak_prefix() {
 fn spawn_diagnostic_logger_degrades_without_a_runtime() {
 	SpawnDiagnosticLogger::Fn();
 
-	let Runtime = tokio::runtime::Builder::new_current_thread()
+	tokio::runtime::Builder::new_current_thread()
 		.enable_time()
 		.build()
-		.expect("a current-thread runtime builds");
-
-	Runtime.block_on(async {
-		SpawnDiagnosticLogger::Fn();
-	});
+		.expect("a current-thread runtime builds")
+		.block_on(async {
+			SpawnDiagnosticLogger::Fn();
+		});
 }
