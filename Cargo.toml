@@ -29,6 +29,7 @@ path = "Configuration/Source/Library.rs"
 
 [dependencies]
 Store = { workspace = true }
+Common = { workspace = true }
 Lexeme = { workspace = true }
 
 Connective = { workspace = true }
