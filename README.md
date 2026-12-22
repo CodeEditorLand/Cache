@@ -97,6 +97,12 @@ accessed in 60 seconds are automatically removed, so stale results don't linger.
 Both caches are purely additive. If you disable either one - or both - every
 operation still produces the correct result. Things just take a little longer.
 
+`Cache` makes the editor faster in daily use. Assets arrive from memory, and
+pre-compressed files need no extra work.
+
+Repeated path checks skip the filesystem, and both caches handle concurrent
+access. The editor can serve and verify files at the same time.
+
 **Cache is engineered to:**
 
 1. **Skip repeated disk reads for assets** - When the webview asks for a static
@@ -110,7 +116,7 @@ operation still produces the correct result. Things just take a little longer.
 3. **Keep hot data hot, let cold data expire** - Paths that get accessed
    constantly stay cached. Paths checked once during startup naturally expire
    after 60 seconds of inactivity. If someone renames a file, the old cached
-   path ages out within a minute.
+   path ages out after a minute without use.
 
 4. **Detect and serve compressed files automatically** - When a pre-compressed
    `.br` sibling is present alongside an asset, `Cache` maps it alongside the
@@ -122,44 +128,50 @@ operation still produces the correct result. Things just take a little longer.
 
 ## Key Features ⚙️
 
-**Memory-Mapped Asset Cache** - The `AssetMemoryMap` is a shared, thread-safe
-map (`bbtree::BBTreeMap`) from file paths to their contents. Each entry holds
-the file's bytes as a memory-mapped region (no copy), the MIME type guessed from
-the file extension, the file size, an optional pre-compressed Brotli mapping,
-and a weak cache validator (`ETag`). Scheme handlers in **Mountain** look up
-files here and get a ready-to-serve response without touching the disk again.
+- **Memory-Mapped Asset Cache.**
 
-**Automatic Brotli Handling** - When a file is first loaded, `Cache` checks
-whether a `<path>.br` sibling exists next to it. If one is found, it is mapped
-alongside the original. When the webview sends `Accept-Encoding: br`, the scheme
-handler serves the pre-compressed bytes directly - no runtime compression
-needed. `Cache` only consumes existing `.br` files; it does not create them.
+    Static files are mapped into memory instead of read and copied. Each entry
+    keeps the mapped bytes, the MIME type, the file size, an optional
+    pre-compressed mapping and a weak `ETag` validator. Scheme handlers in
+    **Mountain** look up files here and get a ready-to-serve response without
+    touching the disk again. The cache keeps mapped bytes under a configurable
+    budget and evicts least-recently-used entries when that budget is exceeded.
 
-**Canonical Path Cache** - The path cache stores up to 8 192 path resolutions.
-Each entry lives for 60 seconds after its last use. Frequently accessed paths
-stay cached for the entire session; one-off lookups expire naturally. Two
-functions are exposed: `Canonicalize` (checks the cache first, resolves on miss)
-and `CanonicalizeUncached` (always goes to the filesystem, for when a fresh
-answer is required).
+- **Automatic Brotli Handling.**
 
-**Concurrent Reads** - The asset cache uses `bbtree::BBTreeMap`, a concurrent
-map keyed by `PathBuf`; multiple threads can read and update entries without an
-external lock. The path cache uses `moka`, which provides concurrent access
-through its internal sharded design. Both caches are safe to use from any number
-of threads.
+    When a file is first loaded, `Cache` checks whether a `<path>.br` sibling
+    exists next to it. If one is found, it is mapped alongside the original.
+    When the webview sends `Accept-Encoding: br`, the scheme handler serves the
+    pre-compressed bytes directly. `Cache` only consumes existing `.br` files;
+    it does not create them.
 
-**Cache Inspection and Reset** - Both caches expose occupancy snapshots:
-`AssetMemoryMap::Stat::Fn()` returns a `CacheStat` with `Entries`,
-`BrotliEntries`, `Bytes`, and `BrotliBytes`; `PathCanon::Stat::Fn()` returns a
-`CacheStat` with `Entries` and `WeightedSize`. These are occupancy totals, not
-hit/miss counters. Both caches support manual operations: clear the entire
-cache, or invalidate a specific entry. This is useful during development when
-files change and you want the cache to pick up new content immediately.
+- **Canonical Path Cache.**
 
-**Optional Diagnostic Logger** - `SpawnDiagnosticLogger::Fn()` spawns a Tokio
-task that logs path-cache stats every 30 seconds under the `path-canon` target.
-Called outside an active Tokio runtime, it logs a warning and degrades to a
-no-op rather than panicking.
+    The path cache stores up to 8 192 path resolutions. Each entry lives for 60
+    seconds after its last use. Frequently accessed paths stay cached for the
+    whole session; one-off lookups expire naturally. A cached lookup can be
+    bypassed when a fresh answer is required.
+
+- **Concurrent Reads.**
+
+    The asset cache keeps its map behind a read/write lock. Many threads can
+    read at once, while updates take the write lock. The path cache supports
+    concurrent access through its internal sharding. Both caches are safe to use
+    from any number of threads.
+
+- **Cache Inspection and Reset.**
+
+    Both caches expose occupancy snapshots: entry counts, byte totals and Brotli
+    coverage for assets, and entry count plus weighted size for paths. These are
+    occupancy totals, not hit/miss counters. Both caches can be cleared entirely
+    or invalidated one entry at a time, which helps when files change during
+    development.
+
+- **Optional Diagnostic Logger.**
+
+    A background task can log path-cache statistics every 30 seconds. It runs
+    under the `path-canon` log target. Called outside an active Tokio runtime,
+    it logs a warning and degrades to a no-op instead of panicking.
 
 ---
 
@@ -169,12 +181,12 @@ no-op rather than panicking.
 implemented by the components named in its row, so the table doubles as a map
 from intent to code.
 
-| Principle                | Description                                                                                                                                                                                                              | Key Components                                                                               |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| **Zero-Copy Serving**    | Serve static assets as borrowed `&[u8]` slices of `memmap2::Mmap` regions. No per-request allocation, no kernel page cache duplication, no GC pressure.                                                                  | `AssetMemoryMap::Entry::Struct`, `memmap2::Mmap`, `AssetMemoryMap::Map::Fn`                  |
-| **Additive Performance** | Both caches are transparent acceleration layers. Consumers continue to function identically - just slower - with either or both caches disabled.                                                                         | `AssetMemoryMap::LoadOrInsert`, `PathCanon::Canonicalize`, `PathCanon::CanonicalizeUncached` |
-| **Bounded Staleness**    | `time_to_idle` semantics bound the freshness of cached path resolutions. Hot paths reset the timer; cold paths evict naturally. External mutations converge in ≤60s. Asset entries persist until invalidated or cleared. | `moka::sync::Cache<PathBuf, PathBuf>`, `time_to_idle = Duration::from_secs(60)`              |
-| **Thread Safety**        | `BBTreeMap` for concurrent asset access. `moka` for concurrent path reads with amortised lock-free access. `OnceLock` / `Lazy` for one-time global initialisation.                                                       | `BBTreeMap<PathBuf, Arc<Entry::Struct>>`, `Lazy<moka::sync::Cache>`, `OnceLock`              |
+| Principle                | Description                                                                                                                                                                                                            | Key Components                                                                                                                 |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| **Zero-Copy Serving**    | Serve static assets as borrowed `&[u8]` slices of `memmap2::Mmap` regions. No per-request allocation, no kernel page cache duplication, no GC pressure.                                                                | `AssetMemoryMap::Entry::Struct`, `memmap2::Mmap`, `AssetMemoryMap::Map::Fn`                                                    |
+| **Additive Performance** | Both caches are transparent acceleration layers. Consumers continue to function identically - just slower - with either or both caches disabled.                                                                       | `AssetMemoryMap::LoadOrInsert`, `PathCanon::Canonicalize`, `PathCanon::CanonicalizeUncached`                                   |
+| **Bounded Staleness**    | `time_to_idle` semantics bound the freshness of cached path resolutions. Hot paths reset the timer; cold paths evict naturally. Asset entries are evicted least-recently-used when the mapped-byte budget is exceeded. | `moka::sync::Cache<PathBuf, Result<PathBuf, Failure>>`, `time_to_idle = Duration::from_secs(60)`, `LAND_ASSET_CACHE_MAX_BYTES` |
+| **Thread Safety**        | `RwLock` for asset access. `moka` for concurrent path reads with amortised lock-free access. `OnceLock` / `Lazy` for one-time global initialisation.                                                                   | `RwLock<BBTreeMap<PathBuf, Arc<Entry::Struct>>>`, `Lazy<moka::sync::Cache>`, `OnceLock`                                        |
 
 ---
 
@@ -238,42 +250,43 @@ graph LR
 
 **Connection paths:**
 
-| Path                                  | Mechanism                          | Use Case                                              |
-| ------------------------------------- | ---------------------------------- | ----------------------------------------------------- |
-| Scheme handler → `AssetMemoryMap`     | `BBTreeMap::read` / `LoadOrInsert` | Serve `vscode-file://`, `tauri://`, `land://` assets  |
-| WebView → Entry `&[u8]`               | Borrowed `Mmap` slice              | Zero-copy response body for static JS/CSS/fonts       |
-| FS security gate → `PathCanon`        | `Cache::get` → hash lookup         | Extension manifest paths, scope checks, chunk imports |
-| `PathCanon` → `dunce::canonicalize`   | Fallback on cache miss             | First-time or stale-path resolution                   |
-| Disk → `AssetMemoryMap::LoadOrInsert` | `memmap2::Mmap` + sibling check    | Initial load + optional Brotli sibling discovery      |
+| Path                                  | Mechanism                               | Use Case                                              |
+| ------------------------------------- | --------------------------------------- | ----------------------------------------------------- |
+| Scheme handler → `AssetMemoryMap`     | `LoadOrInsert::Fn` / `Map::Fn().read()` | Serve `vscode-file://`, `tauri://`, `land://` assets  |
+| WebView → Entry `&[u8]`               | Borrowed `Mmap` slice                   | Zero-copy response body for static JS/CSS/fonts       |
+| FS security gate → `PathCanon`        | `Cache::get` → hash lookup              | Extension manifest paths, scope checks, chunk imports |
+| `PathCanon` → `dunce::canonicalize`   | Fallback on cache miss                  | First-time or stale-path resolution                   |
+| Disk → `AssetMemoryMap::LoadOrInsert` | `memmap2::Mmap` + sibling check         | Initial load + optional Brotli sibling discovery      |
 
 ---
 
 ## Key Components 🧩
 
-| Component             | Path                                                       | Description                                                                                                                  |
-| --------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Library Entry         | `Configuration/Source/Library.rs`                          | Crate root, declares `AssetMemoryMap`, `Assembly`, `PathCanon`, `Template` and the test module                               |
-| Element Assembly      | `Configuration/Source/Assembly.rs`                         | `Connective::Element_Assembly!`: materials `AssetMemoryMap`/`PathCanon`, requires `clock`, provides `asset-map`/`path-canon` |
-| Template              | `Configuration/Source/Template.rs`                         | Local `C` lexeme inherited from the shared Factory lexicon                                                                   |
-| Tests                 | `Configuration/Source/Test.rs`                             | Unit tests for both caches, serialised behind one lock because the caches are process-global                                 |
-| Asset Memory Map      | `Configuration/Source/AssetMemoryMap.rs`                   | Module root: `memmap2`-backed asset cache with optional Brotli siblings                                                      |
-| Map                   | `Configuration/Source/AssetMemoryMap/Map.rs`               | Process-global `BBTreeMap<PathBuf, Arc<Entry::Struct>>` via `OnceLock`                                                       |
-| Entry                 | `Configuration/Source/AssetMemoryMap/Entry.rs`             | Per-asset struct: `Mapping`, `Mime`, `Length`, optional `Brotli`, weak `ETag`                                                |
-| Load or Insert        | `Configuration/Source/AssetMemoryMap/LoadOrInsert.rs`      | Lazy `Mmap` creation with `<path>.br` sibling detection; `unsafe` confined to `Mmap::map`                                    |
-| Cache Stat (Asset)    | `Configuration/Source/AssetMemoryMap/CacheStat.rs`         | Occupancy snapshot: `Entries`, `BrotliEntries`, `Bytes`, `BrotliBytes`                                                       |
-| Stat (Asset)          | `Configuration/Source/AssetMemoryMap/Stat.rs`              | Walks the asset map to produce a `CacheStat`                                                                                 |
-| Invalidate (Asset)    | `Configuration/Source/AssetMemoryMap/Invalidate.rs`        | Per-entry eviction from the asset cache                                                                                      |
-| Clear (Asset)         | `Configuration/Source/AssetMemoryMap/Clear.rs`             | Full asset cache reset                                                                                                       |
-| MIME from Extension   | `Configuration/Source/AssetMemoryMap/MIMEFromExtension.rs` | `Connective::Lookup!` extension-to-MIME mapping, unknown falls back to `application/octet-stream`                            |
-| Path Canon            | `Configuration/Source/PathCanon.rs`                        | Module root: `moka`-based canonical-path cache                                                                               |
-| Cache                 | `Configuration/Source/PathCanon/Cache.rs`                  | `pub(crate)` `Static: Lazy<moka::sync::Cache<PathBuf, PathBuf>>` with 8 192 cap, 60s TTI                                     |
-| Canonicalize          | `Configuration/Source/PathCanon/Canonicalize.rs`           | Cached `dunce::canonicalize` - checks cache, falls through on miss                                                           |
-| Canonicalize Uncached | `Configuration/Source/PathCanon/CanonicalizeUncached.rs`   | Bypass-cache `dunce::canonicalize` for forced fresh resolution                                                               |
-| Cache Stat (Path)     | `Configuration/Source/PathCanon/CacheStat.rs`              | Occupancy snapshot: `Entries`, `WeightedSize`                                                                                |
-| Stat (Path)           | `Configuration/Source/PathCanon/Stat.rs`                   | Reads `entry_count` and `weighted_size` from the moka cache                                                                  |
-| Invalidate (Path)     | `Configuration/Source/PathCanon/Invalidate.rs`             | Per-path eviction from the canonical-path cache                                                                              |
-| Clear (Path)          | `Configuration/Source/PathCanon/Clear.rs`                  | Full canonical-path cache reset                                                                                              |
-| Diagnostic Logger     | `Configuration/Source/PathCanon/SpawnDiagnosticLogger.rs`  | 30s stats task under `path-canon`; warns and no-ops without a Tokio runtime                                                  |
+| Component             | Path                                                       | Description                                                                                                                     |
+| --------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Library Entry         | `Configuration/Source/Library.rs`                          | Crate root, declares `AssetMemoryMap`, `Assembly`, `Boundary`, `PathCanon`, `Template` and the test module                      |
+| Element Assembly      | `Configuration/Source/Assembly.rs`                         | `Compositional::Element_Assembly!`: materials `AssetMemoryMap`/`PathCanon`, requires `clock`, provides `asset-map`/`path-canon` |
+| Boundary Gate         | `Configuration/Source/Boundary.rs`                         | Product-plane boundary gate; delegates to `Common::Boundary` and refuses forbidden research or driver references                |
+| Template              | `Configuration/Source/Template.rs`                         | Local `C` lexeme inherited from the shared Factory lexicon                                                                      |
+| Tests                 | `Configuration/Source/Test.rs`                             | Unit tests for both caches, serialised behind one lock because the caches are process-global                                    |
+| Asset Memory Map      | `Configuration/Source/AssetMemoryMap.rs`                   | Module root: `memmap2`-backed asset cache with optional Brotli siblings                                                         |
+| Map                   | `Configuration/Source/AssetMemoryMap/Map.rs`               | Process-global `BBTreeMap<PathBuf, Arc<Entry::Struct>>` behind an `RwLock`; enforces the mapped-byte budget on insert           |
+| Entry                 | `Configuration/Source/AssetMemoryMap/Entry.rs`             | Per-asset struct: `Mapping`, `Mime`, `Length`, optional `Brotli`, weak `ETag`                                                   |
+| Load or Insert        | `Configuration/Source/AssetMemoryMap/LoadOrInsert.rs`      | Lazy `Mmap` creation with `<path>.br` sibling detection; `unsafe` confined to `Mmap::map`                                       |
+| Cache Stat (Asset)    | `Configuration/Source/AssetMemoryMap/CacheStat.rs`         | Occupancy snapshot: `Entries`, `BrotliEntries`, `Bytes`, `BrotliBytes`                                                          |
+| Stat (Asset)          | `Configuration/Source/AssetMemoryMap/Stat.rs`              | Walks the asset map to produce a `CacheStat`                                                                                    |
+| Invalidate (Asset)    | `Configuration/Source/AssetMemoryMap/Invalidate.rs`        | Per-entry eviction from the asset cache                                                                                         |
+| Clear (Asset)         | `Configuration/Source/AssetMemoryMap/Clear.rs`             | Full asset cache reset                                                                                                          |
+| MIME from Extension   | `Configuration/Source/AssetMemoryMap/MIMEFromExtension.rs` | `Compositional::Lookup!` extension-to-MIME mapping, unknown falls back to `application/octet-stream`                            |
+| Path Canon            | `Configuration/Source/PathCanon.rs`                        | Module root: `moka`-based canonical-path cache                                                                                  |
+| Cache                 | `Configuration/Source/PathCanon/Cache.rs`                  | `pub(crate)` `Static: Lazy<moka::sync::Cache<PathBuf, Result<PathBuf, Failure>>>` with 8 192 cap, 60s TTI                       |
+| Canonicalize          | `Configuration/Source/PathCanon/Canonicalize.rs`           | Cached `dunce::canonicalize` - checks cache, falls through on miss                                                              |
+| Canonicalize Uncached | `Configuration/Source/PathCanon/CanonicalizeUncached.rs`   | Bypass-cache `dunce::canonicalize` for forced fresh resolution                                                                  |
+| Cache Stat (Path)     | `Configuration/Source/PathCanon/CacheStat.rs`              | Occupancy snapshot: `Entries`, `WeightedSize`                                                                                   |
+| Stat (Path)           | `Configuration/Source/PathCanon/Stat.rs`                   | Reads `entry_count` and `weighted_size` from the moka cache                                                                     |
+| Invalidate (Path)     | `Configuration/Source/PathCanon/Invalidate.rs`             | Per-path eviction from the canonical-path cache                                                                                 |
+| Clear (Path)          | `Configuration/Source/PathCanon/Clear.rs`                  | Full canonical-path cache reset                                                                                                 |
+| Diagnostic Logger     | `Configuration/Source/PathCanon/SpawnDiagnosticLogger.rs`  | 30s stats task under `path-canon`; warns and no-ops without a Tokio runtime                                                     |
 
 ---
 
@@ -285,7 +298,8 @@ Element/Cache/
 ├── Configuration/
 │   └── Source/
 │       ├── Library.rs                    # Crate root, module declarations
-│       ├── Assembly.rs                   # Connective::Element_Assembly! declaration
+│       ├── Assembly.rs                   # Compositional::Element_Assembly! declaration
+│       ├── Boundary.rs                   # Product-plane boundary gate
 │       ├── Template.rs                   # Local C lexeme
 │       ├── Test.rs                       # Unit tests for both caches
 │       ├── AssetMemoryMap.rs             # Asset cache module root
@@ -296,7 +310,7 @@ Element/Cache/
 │       │   ├── Stat.rs                   # Map scan producing CacheStat
 │       │   ├── Invalidate.rs             # Per-entry eviction
 │       │   ├── Clear.rs                  # Full cache reset
-│       │   └── MIMEFromExtension.rs      # Extension-to-MIME resolver (Connective::Lookup!)
+│       │   └── MIMEFromExtension.rs      # Extension-to-MIME resolver (Compositional::Lookup!)
 │       └── PathCanon.rs                  # Path canonicalisation cache module root
 │           ├── Cache.rs                  # pub(crate) moka::sync::Cache static (8 192 cap, 60s TTI)
 │           ├── Canonicalize.rs           # Cached dunce::canonicalize
@@ -307,7 +321,8 @@ Element/Cache/
 │           ├── Clear.rs                  # Full cache reset
 │           └── SpawnDiagnosticLogger.rs  # 30s stats logger under path-canon
 ├── Test/
-│   └── Assembly.rs                       # Connective::Element_Assembly_Test!
+│   ├── Assembly.rs                       # Compositional::Element_Assembly_Test!
+│   └── Boundary.rs                       # Product-plane boundary gate tests
 ├── Documentation/
 │   └── GitHub/
 │       └── Architecture.md
@@ -342,6 +357,14 @@ recomputed. It never changes what happens - only how fast.
 | **Mountain** ⛰️       | `PathCanon`      | `Environment/Utility/PathSecurity.rs` calls `Canonicalize::Fn` for fs-scope checks        |
 | **Wind** 🍃           | `AssetMemoryMap` | No direct Rust usage - receives zero-copy bodies indirectly via Mountain's scheme handler |
 | **Any Land embedder** | Both caches      | Embedder-agnostic - depend on the crate and call the `Fn` entry points                    |
+
+---
+
+## Plane and ownership 🧭
+
+- **Plane:** Product.
+- **Owner:** `Cache`.
+- **Writes:** Process memory only; no files are written.
 
 ---
 
@@ -426,28 +449,27 @@ println!(
 
 ### Key Dependencies 🧩
 
-| Crate                                     | Purpose                                                               |
-| ----------------------------------------- | --------------------------------------------------------------------- |
-| `bbtree`                                  | Concurrent `BBTreeMap` backing the asset cache                        |
-| `memmap2`                                 | Memory-mapped file I/O - zero-copy asset serving                      |
-| `moka`                                    | Concurrent cache for canonical-path storage (8 192 cap, 60s TTI)      |
-| `dunce`                                   | Canonical path resolution without the Windows `\\?\` prefix           |
-| `once_cell`                               | `Lazy` / `OnceLock` for process-global singleton init                 |
-| `tokio`                                   | Async runtime for the optional diagnostic logger                      |
-| `log`                                     | Diagnostic logging under the `path-canon` target                      |
-| **Lexeme**, **Connective**, **Composite** | Local lexeme, `Lookup!` matching, and `Element_Assembly!` declaration |
-| `dashmap`                                 | Declared in `Cargo.toml` but currently unused                         |
+| Crate                                                               | Purpose                                                                              |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `bbtree`                                                            | Ordered `BBTreeMap` backing the asset cache; access is guarded by a read/write lock. |
+| `memmap2`                                                           | Memory-mapped file I/O - zero-copy asset serving                                     |
+| `moka`                                                              | Concurrent cache for canonical-path storage (8 192 cap, 60s TTI)                     |
+| `dunce`                                                             | Canonical path resolution without the Windows `\\?\` prefix                          |
+| `once_cell`                                                         | `Lazy` / `OnceLock` for process-global singleton init                                |
+| `tokio`                                                             | Async runtime for the optional diagnostic logger                                     |
+| `log`                                                               | Diagnostic logging under the `path-canon` and `asset-cache` targets                  |
+| **Common**, **Composite**, **Compositional**, **Lexeme**, **Store** | Shared boundary support, assembly declaration, local lexeme and storage support      |
 
 ---
 
 ## Security 🔒
 
-| Layer                      | Mechanism                                                                                                                               |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| **Additive, not Critical** | Both caches are transparent layers. If a cache is poisoned or disabled, consumers fall through to direct I/O with zero semantic change. |
-| **Bounded Staleness**      | `time_to_idle = 60s` bounds the window for stale path data. Asset entries persist until explicitly invalidated or cleared.              |
-| **Safe Rust**              | `unsafe` is confined to `Mmap::map` in `AssetMemoryMap/LoadOrInsert.rs`. All public APIs use safe `Rust` types and ownership semantics. |
-| **Thread Safety**          | `BBTreeMap` and `moka` provide concurrent access patterns. No shared mutable state without synchronisation.                             |
+| Layer                      | Mechanism                                                                                                                                                      |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Additive, not Critical** | Both caches are transparent layers. If a cache is poisoned or disabled, consumers fall through to direct I/O with zero semantic change.                        |
+| **Bounded Staleness**      | `time_to_idle = 60s` expires path entries after 60 seconds without use. Asset entries are evicted least-recently-used when the mapped-byte budget is exceeded. |
+| **Safe Rust**              | `unsafe` is confined to `Mmap::map` in `AssetMemoryMap/LoadOrInsert.rs`. All public APIs use safe `Rust` types and ownership semantics.                        |
+| **Thread Safety**          | The asset map uses an `RwLock`; `moka` provides concurrent path access. No shared mutable state exists without synchronisation.                                |
 
 ---
 
