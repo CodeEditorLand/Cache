@@ -18,7 +18,6 @@
 use std::{io::ErrorKind, path::PathBuf, time::Duration};
 
 use moka::sync::Cache;
-
 use once_cell::sync::Lazy;
 
 /// A failed canonicalisation remembered by the cache.
@@ -27,7 +26,6 @@ use once_cell::sync::Lazy;
 /// to reconstruct an equivalent error for every later hit.
 #[derive(Clone, Debug)]
 pub struct Failure {
-
 	/// The error category reported by `dunce::canonicalize`.
 	pub Kind:ErrorKind,
 
@@ -36,7 +34,6 @@ pub struct Failure {
 }
 
 impl Failure {
-
 	/// Captures an I/O error as a clonable cache value.
 	pub fn Capture(Error:&std::io::Error) -> Self {
 		Self { Kind:Error.kind(), Message:Error.to_string() }
