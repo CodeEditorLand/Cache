@@ -32,6 +32,7 @@ use crate::AssetMemoryMap::{Entry, MIMEFromExtension, Map};
 
 /// Next monotonic use tick.
 fn Tick() -> u64 {
+
 	static Counter:std::sync::atomic::AtomicU64 =
 		std::sync::atomic::AtomicU64::new(1);
 
@@ -80,8 +81,10 @@ fn Tick() -> u64 {
 /// let entry = LoadOrInsert::Fn(Path::new("/path/to/asset.js")).unwrap();
 /// ```
 pub fn Fn(Path:&Path) -> std::io::Result<Arc<Entry::Struct>> {
+
 	if let Some(Existing) =
 		Map::Fn().read().ok().and_then(|Map| Map.get(Path).cloned())
+
 	{
 		Existing.Touch(Tick());
 
@@ -101,6 +104,7 @@ pub fn Fn(Path:&Path) -> std::io::Result<Arc<Entry::Struct>> {
 			.and_then(|Time| Time.duration_since(std::time::UNIX_EPOCH).ok())
 			.map(|Duration| Duration.as_millis() as u64)
 			.unwrap_or(0),
+
 		Length,
 	);
 

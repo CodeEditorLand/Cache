@@ -261,7 +261,7 @@ During a typical startup, path caching saves roughly `150 ms`:
 
 ## Shim Compatibility 🛡️
 
-| 🟠 Low-Level Shim             | 🔵 Coverage Shim                |
+| 🟠 Low-Level Shim              | 🔵 Coverage Shim                 |
 | ----------------------------- | ------------------------------- |
 | Tier: `TierShim=Own\|Preempt` | Tier: `TierShim=Proxy\|Replace` |
 | Engine prototype hooks        | Service routing + audit         |
