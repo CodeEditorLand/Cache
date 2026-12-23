@@ -355,7 +355,7 @@ recomputed. It never changes what happens - only how fast.
 | --------------------- | ---------------- | ----------------------------------------------------------------------------------------- |
 | **Mountain** ⛰️       | `AssetMemoryMap` | `VSCodeFileSchemeHandlerInner.rs` calls `LoadOrInsert::Fn` for scheme-served assets       |
 | **Mountain** ⛰️       | `PathCanon`      | `Environment/Utility/PathSecurity.rs` calls `Canonicalize::Fn` for fs-scope checks        |
-| **Wind** 🍃            | `AssetMemoryMap` | No direct Rust usage - receives zero-copy bodies indirectly via Mountain's scheme handler |
+| **Wind** 🍃           | `AssetMemoryMap` | No direct Rust usage - receives zero-copy bodies indirectly via Mountain's scheme handler |
 | **Any Land embedder** | Both caches      | Embedder-agnostic - depend on the crate and call the `Fn` entry points                    |
 
 ---
@@ -480,7 +480,7 @@ Cache is designed to integrate with:
 | Target                | Integration                                                                                               |
 | --------------------- | --------------------------------------------------------------------------------------------------------- |
 | **Mountain** ⛰️       | Primary consumer - scheme handler asset serving and fs-scope security gates                               |
-| **Wind** 🍃            | Indirect consumer - zero-copy response bodies arrive through Mountain's scheme handler                    |
+| **Wind** 🍃           | Indirect consumer - zero-copy response bodies arrive through Mountain's scheme handler                    |
 | **Any Land embedder** | `AssetMemoryMap` and `PathCanon` are embedder-agnostic - consume from any Rust crate via cargo dependency |
 
 ---
