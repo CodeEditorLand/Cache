@@ -2,15 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `AsSlice(&self) -> &[u8]`: borrows the whole mapping.
-//! - `AsBrotliSlice(&self) -> Option<&[u8]>`: borrows the brotli sibling when
-//!   present.
-//! - `BrotliLength(&self) -> Option<usize>`: byte length of the brotli sibling.
-//! - `Touch(<Tick>)` / `LastUsedTick() -> u64`: record and read the monotonic
-//!   use tick the eviction policy orders by.
-//! - `WeakETag(ModifiedMs: u64, Length: usize) -> String`: derives the weak
+//! - `AsSlice::Fn(&self) -> &[u8]`: borrows the whole mapping.
+//! - `AsBrotliSlice::Fn(&self) -> Option<&[u8]>`: borrows the brotli sibling
+//!   when present.
+//! - `BrotliLength::Fn(&self) -> Option<usize>`: byte length of the brotli
+//!   sibling.
+//! - `Touch::Fn(<Tick>)` / `LastUsedTick::Fn() -> u64`: record and read the
+//!   monotonic use tick the eviction policy orders by.
+//! - `WeakETag::Fn(ModifiedMs: u64, Length: usize) -> String`: derives the weak
 //!   validator `W/"<mtime-ms-hex>-<size-hex>"` from file metadata.
-//! - `MatchesWeakETag(&self, Candidate: &str) -> bool`: RFC 9110 weak
+//! - `MatchesWeakETag::Fn(&self, Candidate: &str) -> bool`: RFC 9110 weak
 //!   comparison, ignoring an optional `W/` prefix on either side.
 //! - `MUST` keep the metadata (`Mime`, `Length`, `ETag`) computed once at load
 //!   time.
@@ -64,47 +65,16 @@ pub struct Struct {
 	pub LastUsed:std::sync::atomic::AtomicU64,
 }
 
-impl Struct {
-	/// Derives the weak `ETag` for a file of `Length` bytes last modified at
-	/// `ModifiedMs` milliseconds since the Unix epoch.
-	pub fn WeakETag(ModifiedMs:u64, Length:usize) -> String {
-		format!("W/\"{:x}-{:x}\"", ModifiedMs, Length)
-	}
+pub mod AsBrotliSlice;
 
-	/// Compares `Candidate` against this entry's weak `ETag` using RFC 9110
-	/// weak comparison: an optional `W/` prefix on either side is ignored and
-	/// the quoted opaque tags must match byte-for-byte.
-	pub fn MatchesWeakETag(&self, Candidate:&str) -> bool {
-		fn Opaque(Tag:&str) -> &str { Tag.strip_prefix("W/").unwrap_or(Tag) }
+pub mod AsSlice;
 
-		Opaque(&self.ETag) == Opaque(Candidate)
-	}
+pub mod BrotliLength;
 
-	/// Borrows the entire mapping as a byte slice. The caller must keep this
-	/// [`Struct`] alive (directly or through its `Arc`) for the lifetime of
-	/// any borrowed slice.
-	pub fn AsSlice(&self) -> &[u8] { &self.Mapping[..] }
+pub mod LastUsedTick;
 
-	/// Borrows the brotli-precompressed sibling mapping, if present.
-	pub fn AsBrotliSlice(&self) -> Option<&[u8]> {
-		self.Brotli.as_ref().map(|M| &M[..])
-	}
+pub mod MatchesWeakETag;
 
-	/// Returns the byte length of the brotli-precompressed sibling, if any.
-	///
-	/// Useful for setting the `Content-Length` header when serving the
-	/// precompressed payload.
-	pub fn BrotliLength(&self) -> Option<usize> {
-		self.Brotli.as_ref().map(|M| M.len())
-	}
+pub mod Touch;
 
-	/// Record a use at `Tick` for eviction ordering.
-	pub fn Touch(&self, Tick:u64) {
-		self.LastUsed.store(Tick, std::sync::atomic::Ordering::Relaxed);
-	}
-
-	/// Return the last use tick recorded by `Touch`.
-	pub fn LastUsedTick(&self) -> u64 {
-		self.LastUsed.load(std::sync::atomic::Ordering::Relaxed)
-	}
-}
+pub mod WeakETag;

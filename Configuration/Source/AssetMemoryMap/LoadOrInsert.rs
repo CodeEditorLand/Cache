@@ -4,9 +4,10 @@
 //!
 //! - `Fn(Path: &Path) -> std::io::Result<Arc<Entry::Struct>>`: returns the
 //!   cached entry for `<Path>` (touching its use tick), or opens, maps and
-//!   inserts it on a miss through `AssetMemoryMap::Map::Insert`, which owns the
-//!   `LAND_ASSET_CACHE_MAX_BYTES` (default 256 MiB) least-recently-used
+//!   inserts it on a miss through `AssetMemoryMap::Map::Insert::Fn`, which owns
+//!   the `LAND_ASSET_CACHE_MAX_BYTES` (default 256 MiB) least-recently-used
 //!   eviction, never evicting the entry just inserted.
+//! - `Tick::Fn() -> u64`: the next monotonic use tick.
 //! - `MUST` return the same `Arc` for repeated calls on one cached path.
 //! - Refuses `<Path>` when the file cannot be opened, its metadata read or it
 //!   cannot be mapped (mechanism: `std::io::Result`).
@@ -16,8 +17,8 @@
 //! - A missing `<Path>.br` sibling is ignored (`None`), never an error.
 //! - Concurrent misses may map the file twice; the last insert wins and both
 //!   callers receive a valid entry.
-//! - Eviction is delegated to `AssetMemoryMap::Map::Insert`, which applies the
-//!   whole-map least-recently-used policy under its write lock.
+//! - Eviction is delegated to `AssetMemoryMap::Map::Insert::Fn`, which applies
+//!   the whole-map least-recently-used policy under its write lock.
 //! - `MUST NOT` guard against the file being truncated under the mapping: the
 //!   caller agrees the file is read-only for the mapping lifetime.
 
@@ -30,13 +31,7 @@ use memmap2::Mmap;
 
 use crate::AssetMemoryMap::{Entry, MIMEFromExtension, Map};
 
-/// Next monotonic use tick.
-fn Tick() -> u64 {
-	static Counter:std::sync::atomic::AtomicU64 =
-		std::sync::atomic::AtomicU64::new(1);
-
-	Counter.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
-}
+mod Tick;
 
 /// Loads the file at `Path` into the asset cache, or returns the
 /// existing cached entry.
@@ -83,7 +78,7 @@ pub fn Fn(Path:&Path) -> std::io::Result<Arc<Entry::Struct>> {
 	if let Some(Existing) =
 		Map::Fn().read().ok().and_then(|Map| Map.get(Path).cloned())
 	{
-		Existing.Touch(Tick());
+		Existing.Touch(Tick::Fn());
 
 		return Ok(Existing);
 	}
@@ -127,7 +122,7 @@ pub fn Fn(Path:&Path) -> std::io::Result<Arc<Entry::Struct>> {
 	let MarkerEntry = Arc::new(Entry::Struct {
 		Brotli,
 		ETag,
-		LastUsed:std::sync::atomic::AtomicU64::new(Tick()),
+		LastUsed:std::sync::atomic::AtomicU64::new(Tick::Fn()),
 		Length,
 		Mapping,
 		Mime,
@@ -145,7 +140,7 @@ pub fn Fn(Path:&Path) -> std::io::Result<Arc<Entry::Struct>> {
 		MarkerEntry.Brotli.is_some()
 	);
 
-	let _ = Map::Insert(Path, MarkerEntry.clone());
+	let _ = Map::Insert::Fn(Path, MarkerEntry.clone());
 
 	Ok(MarkerEntry)
 }
