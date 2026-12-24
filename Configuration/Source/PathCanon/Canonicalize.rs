@@ -19,7 +19,7 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::PathCanon::Cache::{Failure, Static};
+use crate::PathCanon::Cache::{Failure::Struct as Failure, Static};
 
 /// Canonicalises `Path` via the process-wide cache.
 ///

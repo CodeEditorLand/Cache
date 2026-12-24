@@ -2,10 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Static: Lazy<Cache<PathBuf, Result<PathBuf, Failure>>>`: the single moka
-//!   cache from input path to canonical path, or to the remembered failure.
+//! - `Static: Lazy<Cache<PathBuf, Result<PathBuf, Failure::Struct>>>`: the
+//!   single moka cache from input path to canonical path, or to the remembered
+//!   failure.
 //! - `MUST` be created once on first access (mechanism: `Lazy`) with a capacity
 //!   of 8 192 entries and a 60 s `time_to_idle` reset on access.
+//! - `Failure::Struct`: the remembered failure shape; `Failure::Capture::Fn`
+//!   and `Failure::IntoError::Fn` convert to and from `std::io::Error`.
 //!
 //! ## Limits
 //!
@@ -15,35 +18,11 @@
 //! - A remembered failure keeps only its `ErrorKind` and message; the original
 //!   `std::io::Error`'s raw OS code is not preserved.
 
-use std::{io::ErrorKind, path::PathBuf, time::Duration};
+use std::path::PathBuf;
+use std::time::Duration;
 
 use moka::sync::Cache;
 use once_cell::sync::Lazy;
-
-/// A failed canonicalisation remembered by the cache.
-///
-/// `std::io::Error` is not `Clone`, so the cache keeps the stable parts needed
-/// to reconstruct an equivalent error for every later hit.
-#[derive(Clone, Debug)]
-pub struct Failure {
-	/// The error category reported by `dunce::canonicalize`.
-	pub Kind:ErrorKind,
-
-	/// The error message reported by `dunce::canonicalize`.
-	pub Message:String,
-}
-
-impl Failure {
-	/// Captures an I/O error as a clonable cache value.
-	pub fn Capture(Error:&std::io::Error) -> Self {
-		Self { Kind:Error.kind(), Message:Error.to_string() }
-	}
-
-	/// Rebuilds an `std::io::Error` from this remembered failure.
-	pub fn IntoError(self) -> std::io::Error {
-		std::io::Error::new(self.Kind, self.Message)
-	}
-}
 
 /// Process-global canonical-path cache, backed by [`moka::sync::Cache`].
 ///
@@ -52,10 +31,12 @@ impl Failure {
 /// and a 60-second time-to-idle that resets on each access.
 ///
 /// Lazily initialised on first access via [`Lazy`].
-pub static Static:Lazy<Cache<PathBuf, Result<PathBuf, Failure>>> =
+pub static Static:Lazy<Cache<PathBuf, Result<PathBuf, Failure::Struct>>> =
 	Lazy::new(|| {
 		Cache::builder()
 			.max_capacity(8192)
 			.time_to_idle(Duration::from_secs(60))
 			.build()
 	});
+
+pub mod Failure;
