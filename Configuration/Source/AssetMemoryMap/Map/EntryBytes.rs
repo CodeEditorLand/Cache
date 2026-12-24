@@ -8,10 +8,10 @@
 //!
 //! - Counts mapped bytes only.
 
-use crate::AssetMemoryMap::Entry;
-
 /// Bytes one entry holds in the cache: the main mapping plus any brotli
 /// sibling mapping.
 pub(super) fn Fn(Entry:&Entry::Struct) -> usize {
 	Entry.Length + Entry.BrotliLength().unwrap_or(0)
 }
+
+use crate::AssetMemoryMap::Entry;

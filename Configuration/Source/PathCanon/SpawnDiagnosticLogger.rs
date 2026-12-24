@@ -14,10 +14,6 @@
 //!   discarded, so the caller cannot await or cancel it.
 //! - The first log is emitted after the first 30 s interval, not immediately.
 
-use std::time::Duration;
-
-use crate::PathCanon::Stat;
-
 /// Spawns a background tokio task that logs path-canon cache stats
 /// every 30 seconds under the `path-canon` log target.
 ///
@@ -78,3 +74,7 @@ pub fn Fn() {
 		},
 	}
 }
+
+use std::time::Duration;
+
+use crate::PathCanon::Stat;

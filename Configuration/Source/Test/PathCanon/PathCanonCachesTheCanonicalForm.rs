@@ -1,16 +1,5 @@
 //! # Cache::Test::PathCanon::PathCanonCachesTheCanonicalForm: the path cache caches the canonical form
 
-use crate::PathCanon::{
-	Canonicalize,
-	CanonicalizeUncached,
-	Invalidate as PathInvalidate,
-	Stat,
-};
-
-use super::super::Support::Lock::Lock;
-
-use super::super::Support::Temp::Struct as Temp;
-
 #[test]
 fn Fn() {
 	let _Guard = Lock.lock().expect("cache lock");
@@ -40,3 +29,14 @@ fn Fn() {
 		Canonicalize::Fn(&File.Path).expect("the path re-resolves")
 	);
 }
+
+use crate::PathCanon::{
+	Canonicalize,
+	CanonicalizeUncached,
+	Invalidate as PathInvalidate,
+	Stat,
+};
+
+use super::super::Support::Lock::Lock;
+
+use super::super::Support::Temp::Struct as Temp;

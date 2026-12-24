@@ -12,8 +12,6 @@
 //! - `run_pending_tasks()` runs synchronously before the read, so a snapshot
 //!   may briefly block the cache while pending maintenance settles.
 
-use crate::PathCanon::{Cache::Static, CacheStat};
-
 /// Captures a diagnostic snapshot of the canonical-path cache.
 ///
 /// Reads the cache's own entry count and weighted-size estimate.
@@ -32,3 +30,5 @@ pub fn Fn() -> CacheStat::Struct {
 		WeightedSize:Static.weighted_size() as usize,
 	}
 }
+
+use crate::PathCanon::{Cache::Static, CacheStat};

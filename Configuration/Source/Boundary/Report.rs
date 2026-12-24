@@ -10,11 +10,11 @@
 //!
 //! - Scans text, not a Rust AST.
 
-use std::path::Path;
-
-use super::Summary;
-
 /// Builds the boundary report for `CacheRoot`.
 pub fn Fn(CacheRoot:&Path) -> Result<Summary::Type, String> {
 	Common::Boundary::Report_With(CacheRoot, true)
 }
+
+use std::path::Path;
+
+use super::Summary;

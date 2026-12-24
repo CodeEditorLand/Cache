@@ -8,11 +8,11 @@
 //!
 //! - Relaxed atomic load only.
 
-use super::Struct;
-
 impl Struct {
 	/// Return the last use tick recorded by `Touch`.
 	pub fn LastUsedTick(&self) -> u64 {
 		self.LastUsed.load(std::sync::atomic::Ordering::Relaxed)
 	}
 }
+
+use super::Struct;

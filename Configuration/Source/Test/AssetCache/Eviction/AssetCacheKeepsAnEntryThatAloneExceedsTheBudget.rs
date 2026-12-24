@@ -1,16 +1,5 @@
 //! # Cache::Test::AssetCache::Eviction::AssetCacheKeepsAnEntryThatAloneExceedsTheBudget: the asset cache keeps an entry that alone exceeds the budget
 
-use crate::AssetMemoryMap::{
-	Clear as AssetClear,
-	LoadOrInsert,
-};
-
-use super::super::super::Support::BudgetEnv::Struct as BudgetEnv;
-
-use super::super::super::Support::Lock::Lock;
-
-use super::super::super::Support::Temp::Struct as Temp;
-
 #[test]
 fn Fn() {
 	let _Guard = Lock.lock().expect("cache lock");
@@ -38,3 +27,14 @@ fn Fn() {
 
 	AssetClear::Fn();
 }
+
+use crate::AssetMemoryMap::{
+	Clear as AssetClear,
+	LoadOrInsert,
+};
+
+use super::super::super::Support::BudgetEnv::Struct as BudgetEnv;
+
+use super::super::super::Support::Lock::Lock;
+
+use super::super::super::Support::Temp::Struct as Temp;

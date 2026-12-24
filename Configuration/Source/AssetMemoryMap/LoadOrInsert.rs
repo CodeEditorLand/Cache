@@ -22,15 +22,6 @@
 //! - `MUST NOT` guard against the file being truncated under the mapping: the
 //!   caller agrees the file is read-only for the mapping lifetime.
 
-use std::{
-	path::{Path, PathBuf},
-	sync::Arc,
-};
-
-use memmap2::Mmap;
-
-use crate::AssetMemoryMap::{Entry, MIMEFromExtension, Map};
-
 mod Tick;
 
 /// Loads the file at `Path` into the asset cache, or returns the
@@ -144,3 +135,12 @@ pub fn Fn(Path:&Path) -> std::io::Result<Arc<Entry::Struct>> {
 
 	Ok(MarkerEntry)
 }
+
+use std::{
+	path::{Path, PathBuf},
+	sync::Arc,
+};
+
+use memmap2::Mmap;
+
+use crate::AssetMemoryMap::{Entry, MIMEFromExtension, Map};

@@ -11,10 +11,6 @@
 //! - Only the exact lexical key is dropped; a different spelling of the same
 //!   file stays cached.
 
-use std::path::Path;
-
-use crate::PathCanon::Cache::Static;
-
 /// Force-evicts a single path from the canonical-path cache.
 ///
 /// Only the exact lexical key `Path` is dropped; another spelling of the
@@ -34,3 +30,7 @@ use crate::PathCanon::Cache::Static;
 /// Invalidate::Fn(Path::new("/tmp/old-path"));
 /// ```
 pub fn Fn(Path:&Path) { Static.invalidate(Path); }
+
+use std::path::Path;
+
+use crate::PathCanon::Cache::Static;

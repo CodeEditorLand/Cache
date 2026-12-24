@@ -9,8 +9,6 @@
 //!
 //! - Reads the environment on every call.
 
-use super::DefaultBudget;
-
 /// The mapped-byte budget: `LAND_ASSET_CACHE_MAX_BYTES` when it parses to a
 /// positive number, else `DefaultBudget::Const`.
 pub(super) fn Fn() -> usize {
@@ -20,3 +18,5 @@ pub(super) fn Fn() -> usize {
 		.filter(|Value| *Value > 0)
 		.unwrap_or(DefaultBudget::Const)
 }
+
+use super::DefaultBudget;

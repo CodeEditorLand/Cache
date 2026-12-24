@@ -18,12 +18,6 @@
 //! - A remembered failure keeps only its `ErrorKind` and message; the original
 //!   `std::io::Error`'s raw OS code is not preserved.
 
-use std::path::PathBuf;
-use std::time::Duration;
-
-use moka::sync::Cache;
-use once_cell::sync::Lazy;
-
 /// Process-global canonical-path cache, backed by [`moka::sync::Cache`].
 ///
 /// Keyed by lexical [`PathBuf`]; values are the resolved canonical
@@ -40,3 +34,9 @@ pub static Static:Lazy<Cache<PathBuf, Result<PathBuf, Failure::Struct>>> =
 	});
 
 pub mod Failure;
+
+use std::path::PathBuf;
+use std::time::Duration;
+
+use moka::sync::Cache;
+use once_cell::sync::Lazy;

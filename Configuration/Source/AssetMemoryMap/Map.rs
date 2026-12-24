@@ -24,15 +24,6 @@
 //! - Eviction is least-recently-used by tick across the whole map; the byte
 //!   budget counts both the main mapping and any brotli sibling mapping.
 
-use std::{
-	path::{Path, PathBuf},
-	sync::{Arc, OnceLock, RwLock},
-};
-
-use bbtree::unsync::BBTreeMap;
-
-use crate::AssetMemoryMap::Entry;
-
 /// Returns or lazily initialises the process-global asset cache map.
 ///
 /// The map is an ordered [`BBTreeMap`] keyed by [`PathBuf`] with
@@ -70,3 +61,12 @@ pub mod EntryBytes;
 pub mod EvictOverBudget;
 
 pub mod Insert;
+
+use std::{
+	path::{Path, PathBuf},
+	sync::{Arc, OnceLock, RwLock},
+};
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::AssetMemoryMap::Entry;

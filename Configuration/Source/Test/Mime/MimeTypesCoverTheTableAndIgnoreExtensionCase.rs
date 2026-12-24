@@ -1,9 +1,5 @@
 //! # Cache::Test::Mime::MimeTypesCoverTheTableAndIgnoreExtensionCase: MIME types cover the table and ignore extension case
 
-use std::path::Path;
-
-use crate::AssetMemoryMap::MIMEFromExtension;
-
 #[test]
 fn Fn() {
 	assert_eq!(
@@ -42,3 +38,7 @@ fn Fn() {
 		"text/markdown; charset=utf-8"
 	);
 }
+
+use std::path::Path;
+
+use crate::AssetMemoryMap::MIMEFromExtension;

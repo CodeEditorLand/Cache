@@ -11,8 +11,6 @@
 //!
 //! - Holds the map's read lock while summing, so a concurrent write waits.
 
-use crate::AssetMemoryMap::{CacheStat, Map};
-
 /// Captures a diagnostic snapshot of the asset cache.
 ///
 /// Iterates the entire map to collect the entry count, total
@@ -54,3 +52,5 @@ pub fn Fn() -> CacheStat::Struct {
 
 	CacheStat::Struct { BrotliBytes, BrotliEntries, Bytes, Entries }
 }
+
+use crate::AssetMemoryMap::{CacheStat, Map};

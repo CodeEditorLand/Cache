@@ -12,10 +12,6 @@
 //! - Only the exact key `<Path>` is removed; other spellings of the same file
 //!   stay cached.
 
-use std::{path::Path, sync::Arc};
-
-use crate::AssetMemoryMap::{Entry, Map};
-
 /// Drops a single cached entry, returning it if it existed.
 ///
 /// Only the exact key `Path` is removed; another spelling of the same file
@@ -41,3 +37,7 @@ use crate::AssetMemoryMap::{Entry, Map};
 pub fn Fn(Path:&Path) -> Option<Arc<Entry::Struct>> {
 	Map::Fn().write().ok().and_then(|mut Map| Map.remove(Path))
 }
+
+use std::{path::Path, sync::Arc};
+
+use crate::AssetMemoryMap::{Entry, Map};

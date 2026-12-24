@@ -12,8 +12,6 @@
 //!
 //! - A fixed table: any extension outside it shares the octet-stream fallback.
 
-use std::path::Path;
-
 /// Maps a file extension to its IANA media type string.
 ///
 /// Textual formats include their charset; unknown or absent extensions
@@ -83,3 +81,5 @@ pub fn Fn(Path:&Path) -> &'static str {
 		Fallback: "application/octet-stream",
 	}
 }
+
+use std::path::Path;

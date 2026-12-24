@@ -14,8 +14,6 @@
 //! - Strips the Windows verbatim prefix through `dunce`; it performs no
 //!   normalisation of its own.
 
-use std::path::{Path, PathBuf};
-
 /// Canonicalises `Path` without caching the result.
 ///
 /// Useful for one-shot calls where the resolved path is immediately
@@ -45,3 +43,5 @@ use std::path::{Path, PathBuf};
 /// 	CanonicalizeUncached::Fn(Path::new("/tmp/some-file")).unwrap();
 /// ```
 pub fn Fn(Path:&Path) -> std::io::Result<PathBuf> { dunce::canonicalize(Path) }
+
+use std::path::{Path, PathBuf};

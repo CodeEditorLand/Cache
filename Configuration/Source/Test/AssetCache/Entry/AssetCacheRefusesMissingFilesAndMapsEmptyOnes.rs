@@ -1,14 +1,5 @@
 //! # Cache::Test::AssetCache::Entry::AssetCacheRefusesMissingFilesAndMapsEmptyOnes: the asset cache refuses missing files and maps empty ones
 
-use crate::AssetMemoryMap::{
-	Invalidate as AssetInvalidate,
-	LoadOrInsert,
-};
-
-use super::super::super::Support::Lock::Lock;
-
-use super::super::super::Support::Temp::Struct as Temp;
-
 #[test]
 fn Fn() {
 	let _Guard = Lock.lock().expect("cache lock");
@@ -34,3 +25,12 @@ fn Fn() {
 
 	AssetInvalidate::Fn(&Empty.Path);
 }
+
+use crate::AssetMemoryMap::{
+	Invalidate as AssetInvalidate,
+	LoadOrInsert,
+};
+
+use super::super::super::Support::Lock::Lock;
+
+use super::super::super::Support::Temp::Struct as Temp;

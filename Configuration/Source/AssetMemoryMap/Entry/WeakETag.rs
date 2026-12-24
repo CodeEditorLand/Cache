@@ -9,8 +9,6 @@
 //!
 //! - A weak validator; it never upgrades to a strong comparison.
 
-use super::Struct;
-
 impl Struct {
 	/// Derives the weak `ETag` for a file of `Length` bytes last modified at
 	/// `ModifiedMs` milliseconds since the Unix epoch.
@@ -18,3 +16,5 @@ impl Struct {
 		format!("W/\"{:x}-{:x}\"", ModifiedMs, Length)
 	}
 }
+
+use super::Struct;

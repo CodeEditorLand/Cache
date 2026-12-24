@@ -9,8 +9,6 @@
 //!
 //! - Never upgrades the weak validator to a strong comparison.
 
-use super::Struct;
-
 impl Struct {
 	/// Compares `Candidate` against this entry's weak `ETag` using RFC 9110
 	/// weak comparison: an optional `W/` prefix on either side is ignored and
@@ -21,3 +19,5 @@ impl Struct {
 		Opaque(&self.ETag) == Opaque(Candidate)
 	}
 }
+
+use super::Struct;

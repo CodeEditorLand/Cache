@@ -10,8 +10,6 @@
 //! - `MUST NOT` be assumed atomic against concurrent loads: keys are collected
 //!   under the write lock and removed afterwards.
 
-use crate::AssetMemoryMap::Map;
-
 /// Removes every entry present in the asset cache.
 ///
 /// Subsequent requests reload removed files on first access.
@@ -34,3 +32,5 @@ pub fn Fn() {
 		let _ = Map.remove(&Key);
 	}
 }
+
+use crate::AssetMemoryMap::Map;

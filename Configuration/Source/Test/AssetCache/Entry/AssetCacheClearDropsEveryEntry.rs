@@ -1,14 +1,5 @@
 //! # Cache::Test::AssetCache::Entry::AssetCacheClearDropsEveryEntry: clearing the asset cache drops every entry
 
-use crate::AssetMemoryMap::{
-	Clear as AssetClear,
-	LoadOrInsert,
-};
-
-use super::super::super::Support::Lock::Lock;
-
-use super::super::super::Support::Temp::Struct as Temp;
-
 #[test]
 fn Fn() {
 	let _Guard = Lock.lock().expect("cache lock");
@@ -27,3 +18,12 @@ fn Fn() {
 		"clear removes the entry"
 	);
 }
+
+use crate::AssetMemoryMap::{
+	Clear as AssetClear,
+	LoadOrInsert,
+};
+
+use super::super::super::Support::Lock::Lock;
+
+use super::super::super::Support::Temp::Struct as Temp;

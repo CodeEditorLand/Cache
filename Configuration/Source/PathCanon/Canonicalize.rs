@@ -17,10 +17,6 @@
 //! - A cached result can be stale until the 60 s idle TTL or an explicit
 //!   `Invalidate` or `Clear`.
 
-use std::path::{Path, PathBuf};
-
-use crate::PathCanon::Cache::{Failure::Struct as Failure, Static};
-
 /// Canonicalises `Path` via the process-wide cache.
 ///
 /// Returns the cached [`PathBuf`] on hit, including a cached failure; runs
@@ -80,3 +76,7 @@ pub fn Fn(Path:&Path) -> std::io::Result<PathBuf> {
 
 	Ok(Resolved)
 }
+
+use std::path::{Path, PathBuf};
+
+use crate::PathCanon::Cache::{Failure::Struct as Failure, Static};

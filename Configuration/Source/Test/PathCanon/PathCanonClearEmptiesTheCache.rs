@@ -1,15 +1,5 @@
 //! # Cache::Test::PathCanon::PathCanonClearEmptiesTheCache: clearing the path cache empties it
 
-use crate::PathCanon::{
-	Canonicalize,
-	Clear as PathClear,
-	Stat,
-};
-
-use super::super::Support::Lock::Lock;
-
-use super::super::Support::Temp::Struct as Temp;
-
 #[test]
 fn Fn() {
 	let _Guard = Lock.lock().expect("cache lock");
@@ -37,3 +27,13 @@ fn Fn() {
 
 	PathClear::Fn();
 }
+
+use crate::PathCanon::{
+	Canonicalize,
+	Clear as PathClear,
+	Stat,
+};
+
+use super::super::Support::Lock::Lock;
+
+use super::super::Support::Temp::Struct as Temp;

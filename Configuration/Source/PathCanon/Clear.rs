@@ -11,8 +11,6 @@
 //! - Moka invalidation is not a synchronous memory reclaim: entries become
 //!   invalid at once and are dropped as the cache processes them.
 
-use crate::PathCanon::Cache::Static;
-
 /// Invalidates every entry in the path-canon cache.
 ///
 /// Subsequent lookups miss and resolve again; moka drops the invalidated
@@ -26,3 +24,5 @@ use crate::PathCanon::Cache::Static;
 /// Clear::Fn();
 /// ```
 pub fn Fn() { Static.invalidate_all(); }
+
+use crate::PathCanon::Cache::Static;

@@ -24,8 +24,6 @@
 //!   beyond that is not guaranteed and `MatchesWeakETag` never upgrades it to a
 //!   strong comparison.
 
-use memmap2::Mmap;
-
 /// Single memory-mapped asset cache entry.
 ///
 /// Holds the file-backed [`Mmap`](memmap2::Mmap) plus metadata
@@ -78,3 +76,5 @@ pub mod MatchesWeakETag;
 pub mod Touch;
 
 pub mod WeakETag;
+
+use memmap2::Mmap;

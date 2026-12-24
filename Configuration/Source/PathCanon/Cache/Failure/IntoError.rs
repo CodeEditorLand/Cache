@@ -9,11 +9,11 @@
 //!
 //! - Reconstructs from the kind and message only.
 
-use super::Struct;
-
 impl Struct {
 	/// Rebuilds an `std::io::Error` from this remembered failure.
 	pub fn IntoError(self) -> std::io::Error {
 		std::io::Error::new(self.Kind, self.Message)
 	}
 }
+
+use super::Struct;

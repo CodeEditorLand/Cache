@@ -1,7 +1,5 @@
 //! # Cache::Test::Diagnostic::SpawnDiagnosticLoggerDegradesWithoutARuntime: the diagnostic logger degrades without a runtime
 
-use crate::PathCanon::SpawnDiagnosticLogger;
-
 #[test]
 fn Fn() {
 	SpawnDiagnosticLogger::Fn();
@@ -14,3 +12,5 @@ fn Fn() {
 			SpawnDiagnosticLogger::Fn();
 		});
 }
+
+use crate::PathCanon::SpawnDiagnosticLogger;

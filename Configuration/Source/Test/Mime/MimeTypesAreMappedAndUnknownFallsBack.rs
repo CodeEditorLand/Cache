@@ -1,9 +1,5 @@
 //! # Cache::Test::Mime::MimeTypesAreMappedAndUnknownFallsBack: MIME types are mapped and unknown extensions fall back
 
-use std::path::Path;
-
-use crate::AssetMemoryMap::MIMEFromExtension;
-
 #[test]
 fn Fn() {
 	assert_eq!(
@@ -38,3 +34,7 @@ fn Fn() {
 		"application/octet-stream"
 	);
 }
+
+use std::path::Path;
+
+use crate::AssetMemoryMap::MIMEFromExtension;

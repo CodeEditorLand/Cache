@@ -11,13 +11,6 @@
 //!
 //! - Insert and eviction run under one write lock.
 
-use std::path::Path;
-use std::sync::Arc;
-
-use crate::AssetMemoryMap::Entry;
-
-use super::EvictOverBudget;
-
 /// Inserts `Entry` under `Path` and enforces the mapped-byte budget.
 ///
 /// The insert and the least-recently-used eviction run under the same write
@@ -48,3 +41,10 @@ pub fn Fn(
 
 	Previous
 }
+
+use std::path::Path;
+use std::sync::Arc;
+
+use crate::AssetMemoryMap::Entry;
+
+use super::EvictOverBudget;

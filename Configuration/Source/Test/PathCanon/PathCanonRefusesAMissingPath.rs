@@ -1,13 +1,5 @@
 //! # Cache::Test::PathCanon::PathCanonRefusesAMissingPath: the path cache refuses a missing path
 
-use crate::PathCanon::{
-	Canonicalize,
-	CanonicalizeUncached,
-	Clear as PathClear,
-};
-
-use super::super::Support::Lock::Lock;
-
 #[test]
 fn Fn() {
 	let _Guard = Lock.lock().expect("cache lock");
@@ -24,3 +16,11 @@ fn Fn() {
 
 	PathClear::Fn();
 }
+
+use crate::PathCanon::{
+	Canonicalize,
+	CanonicalizeUncached,
+	Clear as PathClear,
+};
+
+use super::super::Support::Lock::Lock;

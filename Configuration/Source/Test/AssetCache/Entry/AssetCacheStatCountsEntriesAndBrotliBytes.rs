@@ -1,18 +1,5 @@
 //! # Cache::Test::AssetCache::Entry::AssetCacheStatCountsEntriesAndBrotliBytes: the asset cache stat counts entries and brotli bytes
 
-use std::path::PathBuf;
-
-use crate::AssetMemoryMap::{
-	Clear as AssetClear,
-	Invalidate as AssetInvalidate,
-	LoadOrInsert,
-	Stat as AssetStat,
-};
-
-use super::super::super::Support::Lock::Lock;
-
-use super::super::super::Support::Temp::Struct as Temp;
-
 #[test]
 fn Fn() {
 	let _Guard = Lock.lock().expect("cache lock");
@@ -50,3 +37,16 @@ fn Fn() {
 
 	AssetClear::Fn();
 }
+
+use std::path::PathBuf;
+
+use crate::AssetMemoryMap::{
+	Clear as AssetClear,
+	Invalidate as AssetInvalidate,
+	LoadOrInsert,
+	Stat as AssetStat,
+};
+
+use super::super::super::Support::Lock::Lock;
+
+use super::super::super::Support::Temp::Struct as Temp;

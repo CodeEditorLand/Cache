@@ -9,15 +9,6 @@
 //!
 //! - Caller holds the map's write lock.
 
-use std::path::{Path, PathBuf};
-use std::sync::Arc;
-
-use bbtree::unsync::BBTreeMap;
-
-use crate::AssetMemoryMap::Entry;
-
-use super::{Budget, EntryBytes};
-
 /// Evict least-recently-used entries until total mapped bytes fit `Budget`,
 /// never evicting `Keep`. Caller holds the map's write lock.
 pub(super) fn Fn(
@@ -54,3 +45,12 @@ pub(super) fn Fn(
 		}
 	}
 }
+
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::AssetMemoryMap::Entry;
+
+use super::{Budget, EntryBytes};

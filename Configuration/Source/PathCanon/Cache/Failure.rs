@@ -10,8 +10,6 @@
 //!
 //! - Keeps only `ErrorKind` and message; the raw OS code is not preserved.
 
-use std::io::ErrorKind;
-
 pub mod Capture;
 
 pub mod IntoError;
@@ -28,3 +26,5 @@ pub struct Struct {
 	/// The error message reported by `dunce::canonicalize`.
 	pub Message:String,
 }
+
+use std::io::ErrorKind;

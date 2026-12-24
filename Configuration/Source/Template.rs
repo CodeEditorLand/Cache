@@ -11,8 +11,8 @@
 //! - Unknown lexemes fall through to the shared Factory lexicon; this file adds
 //!   no matching rules.
 
-use Lexeme::L;
-
 L! {
 	local C
 }
+
+use Lexeme::L;

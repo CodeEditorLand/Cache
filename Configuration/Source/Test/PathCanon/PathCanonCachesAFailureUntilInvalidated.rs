@@ -1,14 +1,5 @@
 //! # Cache::Test::PathCanon::PathCanonCachesAFailureUntilInvalidated: the path cache caches a failure until invalidated
 
-use crate::PathCanon::{
-	Canonicalize,
-	CanonicalizeUncached,
-	Clear as PathClear,
-	Invalidate as PathInvalidate,
-};
-
-use super::super::Support::Lock::Lock;
-
 #[test]
 fn Fn() {
 	let _Guard = Lock.lock().expect("cache lock");
@@ -46,3 +37,12 @@ fn Fn() {
 
 	PathClear::Fn();
 }
+
+use crate::PathCanon::{
+	Canonicalize,
+	CanonicalizeUncached,
+	Clear as PathClear,
+	Invalidate as PathInvalidate,
+};
+
+use super::super::Support::Lock::Lock;

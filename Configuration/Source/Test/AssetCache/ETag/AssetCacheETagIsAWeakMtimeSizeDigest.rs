@@ -1,14 +1,5 @@
 //! # Cache::Test::AssetCache::ETag::AssetCacheETagIsAWeakMtimeSizeDigest: the asset cache ETag is a weak mtime-size digest
 
-use crate::AssetMemoryMap::{
-	Invalidate as AssetInvalidate,
-	LoadOrInsert,
-};
-
-use super::super::super::Support::Lock::Lock;
-
-use super::super::super::Support::Temp::Struct as Temp;
-
 #[test]
 fn Fn() {
 	let _Guard = Lock.lock().expect("cache lock");
@@ -45,3 +36,12 @@ fn Fn() {
 
 	AssetInvalidate::Fn(&File.Path);
 }
+
+use crate::AssetMemoryMap::{
+	Invalidate as AssetInvalidate,
+	LoadOrInsert,
+};
+
+use super::super::super::Support::Lock::Lock;
+
+use super::super::super::Support::Temp::Struct as Temp;

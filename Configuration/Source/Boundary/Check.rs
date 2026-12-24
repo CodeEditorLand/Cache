@@ -10,9 +10,9 @@
 //!
 //! - Runs the silent-null scan; text-only.
 
-use std::path::Path;
-
 /// Hard boundary gate: returns the exact counts when green, refuses otherwise.
 pub fn Fn(CacheRoot:&Path) -> Result<String, String> {
 	Common::Boundary::Check_Named(CacheRoot, "cache", true)
 }
+
+use std::path::Path;

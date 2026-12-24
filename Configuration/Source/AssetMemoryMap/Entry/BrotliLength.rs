@@ -9,8 +9,6 @@
 //!
 //! - Returns `None` when no sibling was mapped.
 
-use super::Struct;
-
 impl Struct {
 	/// Returns the byte length of the brotli-precompressed sibling, if any.
 	///
@@ -20,3 +18,5 @@ impl Struct {
 		self.Brotli.as_ref().map(|M| M.len())
 	}
 }
+
+use super::Struct;

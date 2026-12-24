@@ -1,7 +1,5 @@
 //! # Cache::Test::Support::Temp::New: creates a unique temporary file and writes its body
 
-use std::sync::atomic::{AtomicUsize, Ordering};
-
 impl super::Struct {
 	/// Creates a unique temporary file with `<Suffix>` in its name holding
 	/// `<Body>`, and writes the body to disk.
@@ -22,3 +20,5 @@ impl super::Struct {
 		Self { Path }
 	}
 }
+
+use std::sync::atomic::{AtomicUsize, Ordering};
