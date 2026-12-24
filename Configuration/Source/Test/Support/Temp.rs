@@ -1,0 +1,13 @@
+//! # Cache::Test::Support::Temp: a unique temporary file holding `Body`, removed on drop
+
+use std::path::PathBuf;
+
+/// A unique temporary file holding `Body`, removed on drop.
+pub(crate) struct Struct {
+	/// Path of the temporary file.
+	pub(crate) Path:PathBuf,
+}
+
+pub mod ImplDrop;
+
+pub mod New;
