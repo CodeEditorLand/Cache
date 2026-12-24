@@ -1,0 +1,20 @@
+//! # Cache::Boundary::Report: the product-plane boundary report
+//!
+//! ## Contract
+//!
+//! - `Fn(CacheRoot) -> Result<Summary::Type, String>`: delegates to
+//!   `Common::Boundary::Report_With(CacheRoot, true)` (silent-null scan
+//!   enabled).
+//!
+//! ## Limits
+//!
+//! - Scans text, not a Rust AST.
+
+use std::path::Path;
+
+use super::Summary;
+
+/// Builds the boundary report for `CacheRoot`.
+pub fn Fn(CacheRoot:&Path) -> Result<Summary::Type, String> {
+	Common::Boundary::Report_With(CacheRoot, true)
+}
