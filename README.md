@@ -39,11 +39,12 @@
 
 # [**Cache**][Cache] 📦
 
-**Plane / Owner** - Product plane, owner [`Cache`][Cache] 📦: a process-wide library crate
-consumed by [`Mountain`][Mountain] ⛰️ and any [`Land`][Land] 🏞️ embedder; never reads `Research/Keys`,
-driver crates or `Research/` artifacts; boundary audited by `Cache::Boundary`
-(`Configuration/Source/Boundary.rs`) and the workspace `Maintain::Boundary` gate
-(`MaintainBoundary` / `ElementBoundary`).
+**Plane / Owner** - Product plane, owner [`Cache`][Cache] 📦: a process-wide
+library crate consumed by [`Mountain`][Mountain] ⛰️ and any [`Land`][Land] 🏞️
+embedder; never reads `Research/Keys`, driver crates or `Research/` artifacts;
+boundary audited by `Cache::Boundary` (`Configuration/Source/Boundary.rs`) and
+the workspace `Maintain::Boundary` gate (`MaintainBoundary` /
+`ElementBoundary`).
 
 Process-Wide Caching Primitives for Land 🏞️
 
@@ -55,9 +56,10 @@ Process-Wide Caching Primitives for Land 🏞️
 > filesystem. A naive in-memory copy of every file would just duplicate what the
 > operating system already keeps in its own page cache.**
 
-_"[Cache][Cache] 📦 maps files directly into memory and hands the caller a borrowed slice of
-file-backed pages. Canonical paths get resolved once and remembered. Both caches
-are optional - everything still works if you turn them off, it's just slower."_
+_"[Cache][Cache] 📦 maps files directly into memory and hands the caller a
+borrowed slice of file-backed pages. Canonical paths get resolved once and
+remembered. Both caches are optional - everything still works if you turn them
+off, it's just slower."_
 
 [![License: CC0-1.0](https://img.shields.io/badge/License-CC0_1.0-lightgrey.svg)](https://github.com/CodeEditorLand/Cache/tree/Current/LICENSE)
 [<img src="https://editor.land/Image/Rust.svg" width="14" alt="Rust" />](https://www.rust-lang.org/)
@@ -93,29 +95,30 @@ are optional - everything still works if you turn them off, it's just slower."_
 
 ## Overview 📋
 
-[**Cache**][Cache] 📦 speeds up the editor by remembering work it has already done, so it
-doesn't repeat it. It provides two independent caches that anyone in the Land
-application can use.
+[**Cache**][Cache] 📦 speeds up the editor by remembering work it has already
+done, so it doesn't repeat it. It provides two independent caches that anyone in
+the Land application can use.
 
 The first cache handles **static assets** - the JavaScript, CSS, and font files
 that make up the editor's user interface. Normally, every time the webview
 requests one of these files, the application reads it from disk, allocates a new
 buffer, and copies the bytes in. Under the hood, the operating system is already
-keeping those file pages in memory. [`Cache`][Cache] 📦 uses `memmap2` to hand the caller a
-direct view into those OS-managed pages, skipping the read-copy-allocate cycle
-entirely. If a pre-compressed `.br` (Brotli) sibling exists next to a file, it
-is mapped alongside the original so the editor can serve smaller responses
-without compressing on the fly. Mapped bytes are held under a configurable
-budget (`LAND_ASSET_CACHE_MAX_BYTES`, default 256 MiB), and least-recently-used
-entries are evicted when an insertion pushes the total over budget.
+keeping those file pages in memory. [`Cache`][Cache] 📦 uses `memmap2` to hand
+the caller a direct view into those OS-managed pages, skipping the
+read-copy-allocate cycle entirely. If a pre-compressed `.br` (Brotli) sibling
+exists next to a file, it is mapped alongside the original so the editor can
+serve smaller responses without compressing on the fly. Mapped bytes are held
+under a configurable budget (`LAND_ASSET_CACHE_MAX_BYTES`, default 256 MiB), and
+least-recently-used entries are evicted when an insertion pushes the total over
+budget.
 
 The second cache handles **file paths**. The editor frequently needs to resolve
 a relative or symlinked path to its absolute, canonical form - especially when
 deciding whether a file operation is allowed. A single path might be resolved
 dozens of times during startup as extensions load, imports resolve, and security
-checks run. [`Cache`][Cache] 📦 remembers each resolution in a fast in-memory store
-(`moka`), so subsequent lookups for the same path return instantly from a hash
-table rather than hitting the filesystem again. Entries that haven't been
+checks run. [`Cache`][Cache] 📦 remembers each resolution in a fast in-memory
+store (`moka`), so subsequent lookups for the same path return instantly from a
+hash table rather than hitting the filesystem again. Entries that haven't been
 accessed in 60 seconds are automatically removed, so stale results don't linger.
 Failures are remembered for the same idle TTL: a path created after a failed
 lookup stays refused until the entry expires or is invalidated.
@@ -123,8 +126,8 @@ lookup stays refused until the entry expires or is invalidated.
 Both caches are purely additive. If you bypass either one - or both - every
 operation still produces the correct result. Things just take a little longer.
 
-[`Cache`][Cache] 📦 makes the editor faster in daily use. Assets arrive from memory, and
-pre-compressed files need no extra work.
+[`Cache`][Cache] 📦 makes the editor faster in daily use. Assets arrive from
+memory, and pre-compressed files need no extra work.
 
 Repeated path checks skip the filesystem, and both caches handle concurrent
 access. The editor can serve and verify files at the same time.
@@ -148,10 +151,10 @@ access. The editor can serve and verify files at the same time.
    invalidated or cleared.
 
 4. **Detect and serve compressed files automatically** - When a pre-compressed
-   `.br` sibling is present alongside an asset, [`Cache`][Cache] 📦 maps it alongside the
-   original. Scheme handlers can then serve the smaller compressed version when
-   the browser says it supports Brotli, without running a compressor on every
-   request.
+   `.br` sibling is present alongside an asset, [`Cache`][Cache] 📦 maps it
+   alongside the original. Scheme handlers can then serve the smaller compressed
+   version when the browser says it supports Brotli, without running a
+   compressor on every request.
 
 ---
 
@@ -161,22 +164,23 @@ access. The editor can serve and verify files at the same time.
 
     Static files are mapped into memory instead of read and copied. Each entry
     keeps the mapped bytes, the MIME type, the file size, an optional
-    pre-compressed mapping, a weak `ETag` validator and a use tick. [Mountain][Mountain] ⛰️'s
-    `vscode-file://` scheme handler looks up files here and receives the mapped
-    bytes, MIME type, weak `ETag` and optional Brotli sibling without touching
-    the disk again. The cache keeps mapped bytes under a configurable budget
-    (`LAND_ASSET_CACHE_MAX_BYTES`, default 256 MiB) and evicts
-    least-recently-used entries when that budget is exceeded. Eviction counts
-    both the main mapping and any Brotli sibling; the entry just inserted is
-    never evicted, so an entry that alone exceeds the budget is kept.
+    pre-compressed mapping, a weak `ETag` validator and a use tick.
+    [Mountain][Mountain] ⛰️'s `vscode-file://` scheme handler looks up files
+    here and receives the mapped bytes, MIME type, weak `ETag` and optional
+    Brotli sibling without touching the disk again. The cache keeps mapped bytes
+    under a configurable budget (`LAND_ASSET_CACHE_MAX_BYTES`, default 256 MiB)
+    and evicts least-recently-used entries when that budget is exceeded.
+    Eviction counts both the main mapping and any Brotli sibling; the entry just
+    inserted is never evicted, so an entry that alone exceeds the budget is
+    kept.
 
 - **Automatic Brotli Handling.**
 
-    When a file is first loaded, [`Cache`][Cache] 📦 checks whether a `<path>.br` sibling
-    exists next to it. If one is found, it is mapped alongside the original.
-    When the webview sends `Accept-Encoding: br`, the scheme handler serves the
-    pre-compressed bytes directly. [`Cache`][Cache] 📦 only consumes existing `.br` files;
-    it does not create them.
+    When a file is first loaded, [`Cache`][Cache] 📦 checks whether a
+    `<path>.br` sibling exists next to it. If one is found, it is mapped
+    alongside the original. When the webview sends `Accept-Encoding: br`, the
+    scheme handler serves the pre-compressed bytes directly. [`Cache`][Cache] 📦
+    only consumes existing `.br` files; it does not create them.
 
 - **Canonical Path Cache.**
 
@@ -447,8 +451,8 @@ Element/Cache/
 
 ## In the Land Project 🔌
 
-[`Cache`][Cache] 📦 speeds up the editor by remembering results that would otherwise be
-recomputed. It never changes what happens - only how fast.
+[`Cache`][Cache] 📦 speeds up the editor by remembering results that would
+otherwise be recomputed. It never changes what happens - only how fast.
 
 - **[Mountain][Mountain] ⛰️'s `vscode-file://` scheme handler**
   (`Element/Mountain/Configuration/Source/Binary/Build/Builder/Scheme/VSCodeFileSchemeHandlerInner.rs`)
@@ -467,13 +471,13 @@ recomputed. It never changes what happens - only how fast.
 
 ### Integration 🔗
 
-| Consumer              | Cache Used       | Hot-Path Pattern                                                                                                                                                                                                                         |
-| --------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [**Mountain**][Mountain] ⛰️       | `AssetMemoryMap` | `Element/Mountain/Configuration/Source/Binary/Build/Builder/Scheme/VSCodeFileSchemeHandlerInner.rs` calls `LoadOrInsert::Fn` for `vscode-file://` assets, checks `Entry.ETag`, and serves `AsBrotliSlice` when the request offers `br`   |
-| [**Mountain**][Mountain] ⛰️       | `PathCanon`      | `Element/Mountain/Configuration/Source/Environment/Core/Utility/PathSecurity/Fn.rs` and `Element/Mountain/Configuration/Source/Environment/Core/Utility/PathSecurity/IsTrustedSystemPath.rs` call `Canonicalize::Fn` for fs-scope checks |
-| [**Wind**][Wind] 🍃           | none directly    | Receives zero-copy bodies indirectly via [Mountain][Mountain] ⛰️'s `vscode-file://` scheme handler; no direct [`Cache`][Cache] 📦 calls                                                                                                                             |
-| [**Exchange**][Exchange] 🔁          | Catalog          | `Element/Exchange/Configuration/Generated/Catalog.json` records `asset-map` and `path-canon` with the `clock` requirement                                                                                                                |
-| **Any Land embedder** | Both caches      | Embedder-agnostic - depend on the crate and call the `Fn` entry points                                                                                                                                                                   |
+| Consumer                    | Cache Used       | Hot-Path Pattern                                                                                                                                                                                                                         |
+| --------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [**Mountain**][Mountain] ⛰️ | `AssetMemoryMap` | `Element/Mountain/Configuration/Source/Binary/Build/Builder/Scheme/VSCodeFileSchemeHandlerInner.rs` calls `LoadOrInsert::Fn` for `vscode-file://` assets, checks `Entry.ETag`, and serves `AsBrotliSlice` when the request offers `br`   |
+| [**Mountain**][Mountain] ⛰️ | `PathCanon`      | `Element/Mountain/Configuration/Source/Environment/Core/Utility/PathSecurity/Fn.rs` and `Element/Mountain/Configuration/Source/Environment/Core/Utility/PathSecurity/IsTrustedSystemPath.rs` call `Canonicalize::Fn` for fs-scope checks |
+| [**Wind**][Wind] 🍃         | none directly    | Receives zero-copy bodies indirectly via [Mountain][Mountain] ⛰️'s `vscode-file://` scheme handler; no direct [`Cache`][Cache] 📦 calls                                                                                                  |
+| [**Exchange**][Exchange] 🔁 | Catalog          | `Element/Exchange/Configuration/Generated/Catalog.json` records `asset-map` and `path-canon` with the `clock` requirement                                                                                                                |
+| **Any Land embedder**       | Both caches      | Embedder-agnostic - depend on the crate and call the `Fn` entry points                                                                                                                                                                   |
 
 ---
 
@@ -485,8 +489,8 @@ recomputed. It never changes what happens - only how fast.
   Tests create and remove temporary files.
 - **Network / telemetry:** No socket and no telemetry; diagnostic lines go
   through `log` under the `asset-cache` and `path-canon` targets.
-- **Authority:** [`Cache`][Cache] 📦 is an acceleration layer; callers remain responsible
-  for policy.
+- **Authority:** [`Cache`][Cache] 📦 is an acceleration layer; callers remain
+  responsible for policy.
 
 ---
 
@@ -587,16 +591,16 @@ fn main() -> std::io::Result<()> {
 
 ### Key Dependencies 🧩
 
-| Crate                                                               | Purpose                                                                                   |
-| ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `bbtree`                                                            | Ordered `BBTreeMap` backing the asset cache; access is guarded by a read/write lock.      |
-| `memmap2`                                                           | Memory-mapped file I/O - zero-copy asset serving.                                         |
-| `moka`                                                              | Concurrent cache for canonical-path storage (8 192 cap, 60s TTI, successes and failures). |
-| `dunce`                                                             | Canonical path resolution without the Windows `\\?\` prefix.                              |
-| `once_cell`                                                         | `Lazy` for the process-global path-cache static.                                          |
-| `tokio`                                                             | Async runtime for the optional diagnostic logger.                                         |
-| `log`                                                               | Diagnostic logging under the `asset-cache` and `path-canon` targets.                      |
-| `Identity`                                                          | Build script; emits the package version and build identity.                               |
+| Crate                                                                            | Purpose                                                                                   |
+| -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `bbtree`                                                                         | Ordered `BBTreeMap` backing the asset cache; access is guarded by a read/write lock.      |
+| `memmap2`                                                                        | Memory-mapped file I/O - zero-copy asset serving.                                         |
+| `moka`                                                                           | Concurrent cache for canonical-path storage (8 192 cap, 60s TTI, successes and failures). |
+| `dunce`                                                                          | Canonical path resolution without the Windows `\\?\` prefix.                              |
+| `once_cell`                                                                      | `Lazy` for the process-global path-cache static.                                          |
+| `tokio`                                                                          | Async runtime for the optional diagnostic logger.                                         |
+| `log`                                                                            | Diagnostic logging under the `asset-cache` and `path-canon` targets.                      |
+| `Identity`                                                                       | Build script; emits the package version and build identity.                               |
 | [**Common**][Common] 🧑🏻‍🏭, **Composite**, **Compositional**, **Lexeme**, **Store** | Shared boundary support, assembly declaration, local lexeme and storage support.          |
 
 ---
@@ -619,12 +623,12 @@ fn main() -> std::io::Result<()> {
 
 [Cache][Cache] 📦 is designed to integrate with:
 
-| Target                | Integration                                                                                                         |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| [**Mountain**][Mountain] ⛰️       | Primary consumer - `vscode-file://` scheme handler asset serving and fs-scope security gates                        |
-| [**Wind**][Wind] 🍃           | Indirect consumer - zero-copy response bodies arrive through [Mountain][Mountain] ⛰️'s scheme handler; no direct [`Cache`][Cache] 📦 calls     |
-| [**Exchange**][Exchange] 🔁          | Generated catalog records [Cache][Cache] 📦's assembly materials, `clock` requirement and `asset-map`/`path-canon` capabilities |
-| **Any Land embedder** | `AssetMemoryMap` and `PathCanon` are embedder-agnostic - consume from any Rust crate via cargo dependency           |
+| Target                      | Integration                                                                                                                                |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| [**Mountain**][Mountain] ⛰️ | Primary consumer - `vscode-file://` scheme handler asset serving and fs-scope security gates                                               |
+| [**Wind**][Wind] 🍃         | Indirect consumer - zero-copy response bodies arrive through [Mountain][Mountain] ⛰️'s scheme handler; no direct [`Cache`][Cache] 📦 calls |
+| [**Exchange**][Exchange] 🔁 | Generated catalog records [Cache][Cache] 📦's assembly materials, `clock` requirement and `asset-map`/`path-canon` capabilities            |
+| **Any Land embedder**       | `AssetMemoryMap` and `PathCanon` are embedder-agnostic - consume from any Rust crate via cargo dependency                                  |
 
 ---
 
@@ -648,13 +652,11 @@ fn main() -> std::io::Result<()> {
   asset map internals, path cache internals, invariants and tests
 - [Architecture Overview](https://Editor.Land/Doc/architecture) - Land 🏞️ system
   architecture
-- [Mountain][Mountain] ⛰️ - Primary consumer,
-  Tauri native desktop shell
-- [Wind][Wind] 🍃 - Service layer receiving
-  zero-copy asset slices via [Mountain][Mountain] ⛰️
+- [Mountain][Mountain] ⛰️ - Primary consumer, Tauri native desktop shell
+- [Wind][Wind] 🍃 - Service layer receiving zero-copy asset slices via
+  [Mountain][Mountain] ⛰️
 - [Common][Common] 🧑🏻‍🏭 - Shared boundary and types
-- [Exchange][Exchange] 🔁 - Generated Element
-  catalog
+- [Exchange][Exchange] 🔁 - Generated Element catalog
 - [Land Documentation Index](https://Editor.Land/Doc) - Full documentation index
 
 ---
@@ -679,9 +681,9 @@ for a history of changes.
 
 ## Funding & Acknowledgements 🙏🏻
 
-[**Land**][Land] 🏞️ is proud to be an open-source endeavor. Our journey is significantly
-supported by the organizations and projects that believe in the future of
-open-source software.
+[**Land**][Land] 🏞️ is proud to be an open-source endeavor. Our journey is
+significantly supported by the organizations and projects that believe in the
+future of open-source software.
 
 This project is funded through
 [NGI0 Commons Fund](https://NLnet.NL/commonsfund), a fund established by

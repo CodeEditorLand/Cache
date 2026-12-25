@@ -1,8 +1,9 @@
 # Cache - Deep Dive
 
-This document is the technical deep dive for the [`Cache`][Cache] 📦 Element. [**Cache**][Cache] 📦
-provides the process-wide caching primitives of the [**Land**][Land] 🏞️ Code Editor: a
-memory-mapped asset cache and a bounded canonical-path cache.
+This document is the technical deep dive for the [`Cache`][Cache] 📦 Element.
+[**Cache**][Cache] 📦 provides the process-wide caching primitives of the
+[**Land**][Land] 🏞️ Code Editor: a memory-mapped asset cache and a bounded
+canonical-path cache.
 
 Everything below is checked against the crate's own `Configuration/Source/`
 tree. Where a module is named, it exists; where a behaviour is described, it is
@@ -25,8 +26,8 @@ the behaviour the code implements.
 
 ## Overview 📋
 
-[**Cache**][Cache] 📦 is a single library target named [`Cache`][Cache] 📦, rooted at
-`Configuration/Source/Library.rs`. It exposes two independent caches:
+[**Cache**][Cache] 📦 is a single library target named [`Cache`][Cache] 📦,
+rooted at `Configuration/Source/Library.rs`. It exposes two independent caches:
 
 - `AssetMemoryMap` - maps static asset files into memory and hands out borrowed
   slices, with an optional pre-compressed `.br` sibling, a weak ETag and a
@@ -34,16 +35,16 @@ the behaviour the code implements.
 - `PathCanon` - resolves lexical paths to canonical paths through
   `dunce::canonicalize` and remembers both successes and failures.
 
-| Item         | Value                                                                                                                                   |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Library      | [`Cache`][Cache] 📦 at `Configuration/Source/Library.rs`                                                                                            |
-| Build script | `Configuration/Build.rs`; emits the package version and build identity through `Identity`                                               |
-| Edition      | `Rust` 2024                                                                                                                             |
-| Layout       | `Configuration/Source/` for code, `Test/` for integration tests                                                                         |
-| Dependencies | [`Common`][Common] 🧑🏻‍🏭, `Composite`, `Compositional`, `Lexeme`, `Store`; `bbtree`, `dunce`, `log`, `memmap2`, `moka`, `once_cell`, `tokio`            |
-| Assembly     | `Configuration/Source/Assembly.rs`: materials `AssetMemoryMap` and `PathCanon`, requires `clock`, provides `asset-map` and `path-canon` |
-| Boundary     | `Configuration/Source/Boundary.rs`: product-plane gate delegated to `Common::Boundary`                                                  |
-| Tests        | `Test/Assembly.rs`, `Test/Boundary.rs` and the `cfg(test)` `Test` module                                                                |
+| Item         | Value                                                                                                                                     |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Library      | [`Cache`][Cache] 📦 at `Configuration/Source/Library.rs`                                                                                  |
+| Build script | `Configuration/Build.rs`; emits the package version and build identity through `Identity`                                                 |
+| Edition      | `Rust` 2024                                                                                                                               |
+| Layout       | `Configuration/Source/` for code, `Test/` for integration tests                                                                           |
+| Dependencies | [`Common`][Common] 🧑🏻‍🏭, `Composite`, `Compositional`, `Lexeme`, `Store`; `bbtree`, `dunce`, `log`, `memmap2`, `moka`, `once_cell`, `tokio` |
+| Assembly     | `Configuration/Source/Assembly.rs`: materials `AssetMemoryMap` and `PathCanon`, requires `clock`, provides `asset-map` and `path-canon`   |
+| Boundary     | `Configuration/Source/Boundary.rs`: product-plane gate delegated to `Common::Boundary`                                                    |
+| Tests        | `Test/Assembly.rs`, `Test/Boundary.rs` and the `cfg(test)` `Test` module                                                                  |
 
 The crate root declares `Template`, `AssetMemoryMap`, `Assembly`, `Boundary`,
 `PathCanon` and the `cfg(test)` `Test` module.
@@ -52,9 +53,9 @@ The crate root declares `Template`, `AssetMemoryMap`, `Assembly`, `Boundary`,
 
 Both caches are additive acceleration layers. Disabling either one leaves
 behaviour correct; consumers fall through to direct filesystem work. Neither
-cache writes files: state is process memory only. [`Cache`][Cache] 📦 emits no OTLP or
-analytics telemetry; it writes diagnostic lines through the `log` crate under
-the `asset-cache` and `path-canon` targets.
+cache writes files: state is process memory only. [`Cache`][Cache] 📦 emits no
+OTLP or analytics telemetry; it writes diagnostic lines through the `log` crate
+under the `asset-cache` and `path-canon` targets.
 
 ---
 
@@ -212,7 +213,8 @@ concurrent loads. Subsequent requests reload removed files on first access.
   that is not guaranteed.
 - MIME mapping is a fixed table; any extension outside it shares the
   `application/octet-stream` fallback.
-- [`Cache`][Cache] 📦 does not create `.br` files; it consumes existing siblings only.
+- [`Cache`][Cache] 📦 does not create `.br` files; it consumes existing siblings
+  only.
 
 ---
 
@@ -327,16 +329,16 @@ no-op rather than panicking.
 
 The assembly requires `clock` and provides `asset-map` and `path-canon`.
 `Test/Assembly.rs` runs `Compositional::Element_Assembly_Test!(Cache, "Cache")`
-to fold and validate the declaration. [`Exchange`][Exchange] 🔁's generated catalog records the
-same materials, required provider and capability keys.
+to fold and validate the declaration. [`Exchange`][Exchange] 🔁's generated
+catalog records the same materials, required provider and capability keys.
 
 `Configuration/Source/Boundary.rs` is the product-plane boundary gate. It
 delegates every rule to `Common::Boundary`: `Report::Fn(CacheRoot)` scans the
 tree with the silent-null scan enabled, and `Check::Fn(CacheRoot)` delegates to
 `Common::Boundary::Check_Named(CacheRoot, "cache", true)`, refusing as
 `cache_boundary refused: <detail>`. The gate scans text rather than a `Rust` AST
-and strips `//` comments outside string and char literals. [`Cache`][Cache] 📦 has no
-generated tree, so the gate does not read [`Water`][Water] 💧 ledgers.
+and strips `//` comments outside string and char literals. [`Cache`][Cache] 📦
+has no generated tree, so the gate does not read [`Water`][Water] 💧 ledgers.
 
 `Configuration/Source/Boundary/Constants/Forbidden_Deps.rs` and
 `Forbidden_Tokens.rs` are views of `Common::Boundary::FORBIDDEN_DEPS` and
@@ -465,14 +467,15 @@ and tests that set the asset budget use the guard in
 | Path cache idle expiry | `60` seconds, reset on access                                                                         | `Configuration/Source/PathCanon/Cache.rs`                                                                             |
 | Path failure caching   | failures cached for the same idle TTL; `Invalidate` and `Clear` drop them                             | `Configuration/Source/PathCanon/Canonicalize.rs`, `Configuration/Source/PathCanon/Cache/Failure.rs`                   |
 | Diagnostic logger      | 30-second `debug` log under the `path-canon` target; warning and no-op without a `Tokio` runtime      | `Configuration/Source/PathCanon/SpawnDiagnosticLogger.rs`                                                             |
-| Brotli sibling         | optional `<file>.br`; missing sibling is ignored; [`Cache`][Cache] 📦 does not create it                          | `Configuration/Source/AssetMemoryMap/LoadOrInsert.rs`                                                                 |
+| Brotli sibling         | optional `<file>.br`; missing sibling is ignored; [`Cache`][Cache] 📦 does not create it              | `Configuration/Source/AssetMemoryMap/LoadOrInsert.rs`                                                                 |
 | MIME mapping           | fixed case-insensitive table; unknown extension falls back to `application/octet-stream`              | `Configuration/Source/AssetMemoryMap/MIMEFromExtension.rs`                                                            |
 
-[`Cache`][Cache] 📦 has no configuration file and reads no environment variable other than
-`LAND_ASSET_CACHE_MAX_BYTES`. The budget is read on every `Budget::Fn` call; a
-non-numeric or zero value falls back to the default. [`Cache`][Cache] 📦 writes no files,
-owns no network socket and emits no telemetry. Its only diagnostic output is
-through `log` under the `asset-cache` and `path-canon` targets.
+[`Cache`][Cache] 📦 has no configuration file and reads no environment variable
+other than `LAND_ASSET_CACHE_MAX_BYTES`. The budget is read on every
+`Budget::Fn` call; a non-numeric or zero value falls back to the default.
+[`Cache`][Cache] 📦 writes no files, owns no network socket and emits no
+telemetry. Its only diagnostic output is through `log` under the `asset-cache`
+and `path-canon` targets.
 
 ---
 

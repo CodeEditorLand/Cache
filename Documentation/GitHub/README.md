@@ -1,9 +1,10 @@
 # Cache - Process-Wide Caching Element
 
-[`Cache`][Cache] 📦 is the `Rust` Element that provides the process-wide caching primitives
-of the [**Land**][Land] 🏞️ Code Editor: `AssetMemoryMap` for memory-mapped static assets
-and `PathCanon` for bounded canonical-path resolution. It is a library crate
-with no binary, consumed by [`Mountain`][Mountain] ⛰️ and available to any [`Land`][Land] 🏞️ embedder.
+[`Cache`][Cache] 📦 is the `Rust` Element that provides the process-wide caching
+primitives of the [**Land**][Land] 🏞️ Code Editor: `AssetMemoryMap` for
+memory-mapped static assets and `PathCanon` for bounded canonical-path
+resolution. It is a library crate with no binary, consumed by
+[`Mountain`][Mountain] ⛰️ and available to any [`Land`][Land] 🏞️ embedder.
 
 Refer to [Architecture.md](./Architecture.md) for the module map, data flow and
 configuration, and [DeepDive.md](./DeepDive.md) for the internals, invariants
@@ -24,26 +25,28 @@ and tests.
 
 ## Overview 📋
 
-[**Cache**][Cache] 📦 remembers work the editor has already done so it is not repeated. Both
-caches are additive acceleration layers: disabling either one leaves behaviour
-correct, only slower.
+[**Cache**][Cache] 📦 remembers work the editor has already done so it is not
+repeated. Both caches are additive acceleration layers: disabling either one
+leaves behaviour correct, only slower.
 
 - `AssetMemoryMap` maps static files into memory with `memmap2` and returns
   borrowed slices of file-backed pages. Each entry carries the mapped bytes, the
   MIME type, the file size, an optional pre-compressed `.br` sibling mapping, a
-  weak ETag and a use tick. [`Mountain`][Mountain] ⛰️'s `vscode-file://` scheme handler looks
-  up assets through `LoadOrInsert::Fn` and serves the Brotli sibling when the
-  request offers `br`. Mapped bytes are bounded by `LAND_ASSET_CACHE_MAX_BYTES`
-  (default 256 MiB); least-recently-used entries are evicted on insertion.
+  weak ETag and a use tick. [`Mountain`][Mountain] ⛰️'s `vscode-file://` scheme
+  handler looks up assets through `LoadOrInsert::Fn` and serves the Brotli
+  sibling when the request offers `br`. Mapped bytes are bounded by
+  `LAND_ASSET_CACHE_MAX_BYTES` (default 256 MiB); least-recently-used entries
+  are evicted on insertion.
 - `PathCanon` stores up to 8 192 path resolutions. Each entry lives for 60
   seconds after its last use. It caches both successful canonical paths and
   remembered failures, so a path created after a failed lookup stays refused
   until the entry expires or is invalidated. `CanonicalizeUncached::Fn` bypasses
   the cache when a fresh answer is required.
 
-[`Cache`][Cache] 📦 is one of the 17 Land Elements. It is a process-wide library, not a
-service: it owns no filesystem writes, no network socket and no telemetry.
-[`Rest`][Rest] ⛱️ owns the compiled VS Code tree; there is no Output Element.
+[`Cache`][Cache] 📦 is one of the 17 Land Elements. It is a process-wide
+library, not a service: it owns no filesystem writes, no network socket and no
+telemetry. [`Rest`][Rest] ⛱️ owns the compiled VS Code tree; there is no Output
+Element.
 
 ---
 
@@ -52,7 +55,7 @@ service: it owns no filesystem writes, no network socket and no telemetry.
 | Property         | Value                                                                                                                                   |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | Language         | `Rust` (edition 2024)                                                                                                                   |
-| Library target   | [`Cache`][Cache] 📦, rooted at `Configuration/Source/Library.rs`                                                                                    |
+| Library target   | [`Cache`][Cache] 📦, rooted at `Configuration/Source/Library.rs`                                                                        |
 | Layout           | `Configuration/Source/` for code, `Test/` for integration tests                                                                         |
 | Caching backends | `BBTreeMap` + `memmap2` for assets; `moka` for paths                                                                                    |
 | Asset cache      | `Map::Fn` returns `&'static RwLock<BBTreeMap<PathBuf, Arc<Entry::Struct>>>`; `Map::Insert` enforces the mapped-byte budget              |
@@ -111,22 +114,22 @@ Land builds each Element as a single Variant through
 
 ## Source Map 🗺️
 
-| Area              | Path                                                                                                         | Role                                                                                                                               |
-| ----------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Crate root        | `Configuration/Source/Library.rs`                                                                            | Declares `Template`, `AssetMemoryMap`, `Assembly`, `Boundary`, `PathCanon` and the `cfg(test)` `Test` module                       |
-| Asset cache       | `Configuration/Source/AssetMemoryMap.rs` and `Configuration/Source/AssetMemoryMap/`                          | `Map`, `Entry`, `LoadOrInsert`, `CacheStat`, `Stat`, `Invalidate`, `Clear` and `MIMEFromExtension`                                 |
-| Asset map         | `Configuration/Source/AssetMemoryMap/Map.rs` and `Configuration/Source/AssetMemoryMap/Map/`                  | `Budget`, `DefaultBudget`, `EntryBytes`, `EvictOverBudget` and `Insert`                                                            |
-| Asset entry       | `Configuration/Source/AssetMemoryMap/Entry.rs` and `Configuration/Source/AssetMemoryMap/Entry/`              | `AsSlice`, `AsBrotliSlice`, `BrotliLength`, `LastUsedTick`, `MatchesWeakETag`, `Touch` and `WeakETag`                              |
+| Area              | Path                                                                                                         | Role                                                                                                                                           |
+| ----------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Crate root        | `Configuration/Source/Library.rs`                                                                            | Declares `Template`, `AssetMemoryMap`, `Assembly`, `Boundary`, `PathCanon` and the `cfg(test)` `Test` module                                   |
+| Asset cache       | `Configuration/Source/AssetMemoryMap.rs` and `Configuration/Source/AssetMemoryMap/`                          | `Map`, `Entry`, `LoadOrInsert`, `CacheStat`, `Stat`, `Invalidate`, `Clear` and `MIMEFromExtension`                                             |
+| Asset map         | `Configuration/Source/AssetMemoryMap/Map.rs` and `Configuration/Source/AssetMemoryMap/Map/`                  | `Budget`, `DefaultBudget`, `EntryBytes`, `EvictOverBudget` and `Insert`                                                                        |
+| Asset entry       | `Configuration/Source/AssetMemoryMap/Entry.rs` and `Configuration/Source/AssetMemoryMap/Entry/`              | `AsSlice`, `AsBrotliSlice`, `BrotliLength`, `LastUsedTick`, `MatchesWeakETag`, `Touch` and `WeakETag`                                          |
 | Path cache        | `Configuration/Source/PathCanon.rs` and `Configuration/Source/PathCanon/`                                    | [`Cache`][Cache] 📦, `Canonicalize`, `CanonicalizeUncached`, `CacheStat`, `Stat`, `Invalidate`, `Clear`, `SpawnDiagnosticLogger` and `Failure` |
-| Path failure      | `Configuration/Source/PathCanon/Cache/Failure.rs` and `Configuration/Source/PathCanon/Cache/Failure/`        | `Capture` and `IntoError`                                                                                                          |
-| Assembly          | `Configuration/Source/Assembly.rs`                                                                           | `Compositional::Element_Assembly!` declaration                                                                                     |
-| Boundary          | `Configuration/Source/Boundary.rs` and `Configuration/Source/Boundary/`                                      | `Check`, `Constants`, `Report`, `Scan` and `Summary`                                                                               |
-| Unit tests        | `Configuration/Source/Test.rs` and `Configuration/Source/Test/`                                              | `AssetCache`, `Diagnostic`, `Mime`, `PathCanon` and `Support` test categories                                                      |
-| Integration tests | `Test/Assembly.rs`, `Test/Boundary.rs`                                                                       | Assembly declaration and product-plane boundary tests                                                                              |
-| Build             | `Configuration/Build.rs`                                                                                     | Emits the package version and build identity through `Identity`                                                                    |
-| Local lexeme      | `Configuration/Source/Template.rs`                                                                           | Local `C` lexeme                                                                                                                   |
-| Index card        | `Source/Template.rs`                                                                                         | Element index card source                                                                                                          |
-| Documentation     | `Documentation/GitHub/Architecture.md`, `Documentation/GitHub/DeepDive.md`, `Documentation/GitHub/README.md` | Architecture, deep dive and this index                                                                                             |
+| Path failure      | `Configuration/Source/PathCanon/Cache/Failure.rs` and `Configuration/Source/PathCanon/Cache/Failure/`        | `Capture` and `IntoError`                                                                                                                      |
+| Assembly          | `Configuration/Source/Assembly.rs`                                                                           | `Compositional::Element_Assembly!` declaration                                                                                                 |
+| Boundary          | `Configuration/Source/Boundary.rs` and `Configuration/Source/Boundary/`                                      | `Check`, `Constants`, `Report`, `Scan` and `Summary`                                                                                           |
+| Unit tests        | `Configuration/Source/Test.rs` and `Configuration/Source/Test/`                                              | `AssetCache`, `Diagnostic`, `Mime`, `PathCanon` and `Support` test categories                                                                  |
+| Integration tests | `Test/Assembly.rs`, `Test/Boundary.rs`                                                                       | Assembly declaration and product-plane boundary tests                                                                                          |
+| Build             | `Configuration/Build.rs`                                                                                     | Emits the package version and build identity through `Identity`                                                                                |
+| Local lexeme      | `Configuration/Source/Template.rs`                                                                           | Local `C` lexeme                                                                                                                               |
+| Index card        | `Source/Template.rs`                                                                                         | Element index card source                                                                                                                      |
+| Documentation     | `Documentation/GitHub/Architecture.md`, `Documentation/GitHub/DeepDive.md`, `Documentation/GitHub/README.md` | Architecture, deep dive and this index                                                                                                         |
 
 The generated Rust API documentation is under `Documentation/Rust/doc/`.
 
@@ -134,28 +137,29 @@ The generated Rust API documentation is under `Documentation/Rust/doc/`.
 
 ## Boundaries 🚫
 
-- **Process memory only.** [`Cache`][Cache] 📦 writes no files. `AssetMemoryMap` maps
-  existing files and returns borrowed slices; `PathCanon` resolves paths with
-  `dunce::canonicalize`. Neither cache creates `.br` siblings; [`Cache`][Cache] 📦 consumes
-  existing `.br` files only.
+- **Process memory only.** [`Cache`][Cache] 📦 writes no files. `AssetMemoryMap`
+  maps existing files and returns borrowed slices; `PathCanon` resolves paths
+  with `dunce::canonicalize`. Neither cache creates `.br` siblings;
+  [`Cache`][Cache] 📦 consumes existing `.br` files only.
 - **Additive, not authoritative.** Both caches are acceleration layers. A cache
   miss, a disabled cache or an invalidated entry falls through to direct
   filesystem work; callers remain responsible for policy.
-- **Product plane.** [`Cache`][Cache] 📦 depends only on shared product crates and its
-  declared external crates. `Configuration/Source/Boundary.rs` delegates the
-  forbidden dependency and token tables to `Common::Boundary`; [`Cache`][Cache] 📦 has no
-  generated tree and does not read [`Water`][Water] 💧 ledgers.
-- **No network or telemetry.** [`Cache`][Cache] 📦 opens no socket and emits no OTLP or
-  analytics telemetry. Its diagnostic output is `log` lines under the
+- **Product plane.** [`Cache`][Cache] 📦 depends only on shared product crates
+  and its declared external crates. `Configuration/Source/Boundary.rs` delegates
+  the forbidden dependency and token tables to `Common::Boundary`;
+  [`Cache`][Cache] 📦 has no generated tree and does not read
+  [`Water`][Water] 💧 ledgers.
+- **No network or telemetry.** [`Cache`][Cache] 📦 opens no socket and emits no
+  OTLP or analytics telemetry. Its diagnostic output is `log` lines under the
   `asset-cache` and `path-canon` targets.
-- **No route or policy ownership.** [`Cache`][Cache] 📦 does not decide whether a path is
-  allowed; [`Mountain`][Mountain] ⛰️'s path-security gates call `Canonicalize::Fn` and compare
-  the resolved paths. [`Cache`][Cache] 📦 does not own the workbench, the extension host or
-  the compiled VS Code tree.
+- **No route or policy ownership.** [`Cache`][Cache] 📦 does not decide whether
+  a path is allowed; [`Mountain`][Mountain] ⛰️'s path-security gates call
+  `Canonicalize::Fn` and compare the resolved paths. [`Cache`][Cache] 📦 does
+  not own the workbench, the extension host or the compiled VS Code tree.
 - **No shell scripts.** The Element's build and tests are driven by Cargo and
   the Land workspace tooling; it ships no shell scripts of its own.
-- **Runtime state.** [`Cache`][Cache] 📦 holds mapped pages and path entries in process
-  memory. `AssetMemoryMap` entries leave by `Invalidate`, `Clear`, or
+- **Runtime state.** [`Cache`][Cache] 📦 holds mapped pages and path entries in
+  process memory. `AssetMemoryMap` entries leave by `Invalidate`, `Clear`, or
   least-recently-used eviction on insertion; `PathCanon` entries leave by the
   60-second idle TTL, capacity pressure, `Invalidate` or `Clear`.
 

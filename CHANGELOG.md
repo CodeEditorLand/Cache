@@ -1,16 +1,17 @@
 # Changelog - Cache
 
-[Cache][Cache] 📦 is our process-wide caching crate - the pair of in-memory caches
-[`Mountain`][Mountain] ⛰️ reaches for so it doesn't re-read the same workbench asset off disk
-or re-canonicalize the same file path twice in one session. This file records
-what we built in our voice, version by version. Format adapted from
-[Keep a Changelog](https://keepachangelog.com/).
+[Cache][Cache] 📦 is our process-wide caching crate - the pair of in-memory
+caches [`Mountain`][Mountain] ⛰️ reaches for so it doesn't re-read the same
+workbench asset off disk or re-canonicalize the same file path twice in one
+session. This file records what we built in our voice, version by version.
+Format adapted from [Keep a Changelog](https://keepachangelog.com/).
 
 ## [v0.1] - Documentation & Architecture Pass (June 2026)
 
-[Cache][Cache] 📦's Rust surface had been stable for weeks; this window was about making the
-crate legible - to `cargo doc`, to the README, and to anyone reading the source
-for the first time - without touching the caching behavior itself.
+[Cache][Cache] 📦's Rust surface had been stable for weeks; this window was
+about making the crate legible - to `cargo doc`, to the README, and to anyone
+reading the source for the first time - without touching the caching behavior
+itself.
 
 ### Added
 
