@@ -26,11 +26,5 @@ fn Fn() {
 	assert!(AssetInvalidate::Fn(&File.Path).is_none());
 }
 
-use crate::AssetMemoryMap::{
-	Invalidate as AssetInvalidate,
-	LoadOrInsert,
-};
-
-use super::super::super::Support::Lock::Lock;
-
-use super::super::super::Support::Temp::Struct as Temp;
+use crate::AssetMemoryMap::{Invalidate as AssetInvalidate, LoadOrInsert};
+use super::super::super::Support::{Lock::Lock, Temp::Struct as Temp};

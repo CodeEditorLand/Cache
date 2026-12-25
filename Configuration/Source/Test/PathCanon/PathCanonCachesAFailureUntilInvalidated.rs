@@ -44,5 +44,4 @@ use crate::PathCanon::{
 	Clear as PathClear,
 	Invalidate as PathInvalidate,
 };
-
 use super::super::Support::Lock::Lock;

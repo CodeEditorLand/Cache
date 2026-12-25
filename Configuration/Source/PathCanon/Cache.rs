@@ -35,8 +35,7 @@ pub static Static:Lazy<Cache<PathBuf, Result<PathBuf, Failure::Struct>>> =
 
 pub mod Failure;
 
-use std::path::PathBuf;
-use std::time::Duration;
+use std::{path::PathBuf, time::Duration};
 
 use moka::sync::Cache;
 use once_cell::sync::Lazy;

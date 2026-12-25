@@ -28,12 +28,5 @@ fn Fn() {
 	PathClear::Fn();
 }
 
-use crate::PathCanon::{
-	Canonicalize,
-	Clear as PathClear,
-	Stat,
-};
-
-use super::super::Support::Lock::Lock;
-
-use super::super::Support::Temp::Struct as Temp;
+use crate::PathCanon::{Canonicalize, Clear as PathClear, Stat};
+use super::super::Support::{Lock::Lock, Temp::Struct as Temp};

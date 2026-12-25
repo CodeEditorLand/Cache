@@ -46,7 +46,4 @@ use crate::AssetMemoryMap::{
 	LoadOrInsert,
 	Stat as AssetStat,
 };
-
-use super::super::super::Support::Lock::Lock;
-
-use super::super::super::Support::Temp::Struct as Temp;
+use super::super::super::Support::{Lock::Lock, Temp::Struct as Temp};

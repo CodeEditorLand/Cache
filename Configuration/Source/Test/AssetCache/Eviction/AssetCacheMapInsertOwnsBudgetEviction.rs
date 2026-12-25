@@ -27,7 +27,8 @@ fn Fn() {
 	}
 
 	assert!(
-		crate::AssetMemoryMap::Map::Insert::Fn(&Second.Path, SecondEntry).is_some(),
+		crate::AssetMemoryMap::Map::Insert::Fn(&Second.Path, SecondEntry)
+			.is_some(),
 		"re-inserting returns the entry it replaced"
 	);
 
@@ -50,13 +51,9 @@ fn Fn() {
 	AssetClear::Fn();
 }
 
-use crate::AssetMemoryMap::{
-	Clear as AssetClear,
-	LoadOrInsert,
+use crate::AssetMemoryMap::{Clear as AssetClear, LoadOrInsert};
+use super::super::super::Support::{
+	BudgetEnv::Struct as BudgetEnv,
+	Lock::Lock,
+	Temp::Struct as Temp,
 };
-
-use super::super::super::Support::BudgetEnv::Struct as BudgetEnv;
-
-use super::super::super::Support::Lock::Lock;
-
-use super::super::super::Support::Temp::Struct as Temp;

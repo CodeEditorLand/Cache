@@ -11,15 +11,10 @@
 
 /// Evict least-recently-used entries until total mapped bytes fit `Budget`,
 /// never evicting `Keep`. Caller holds the map's write lock.
-pub(super) fn Fn(
-	Map:&mut BBTreeMap<PathBuf, Arc<Entry::Struct>>,
-
-	Keep:&Path,
-) {
+pub(super) fn Fn(Map:&mut BBTreeMap<PathBuf, Arc<Entry::Struct>>, Keep:&Path) {
 	let Budget = Budget::Fn();
 
-	let mut Total:usize =
-		Map.values().map(|Entry| EntryBytes::Fn(Entry)).sum();
+	let mut Total:usize = Map.values().map(|Entry| EntryBytes::Fn(Entry)).sum();
 
 	if Total <= Budget {
 		return;
@@ -46,11 +41,12 @@ pub(super) fn Fn(
 	}
 }
 
-use std::path::{Path, PathBuf};
-use std::sync::Arc;
+use std::{
+	path::{Path, PathBuf},
+	sync::Arc,
+};
 
 use bbtree::unsync::BBTreeMap;
 
 use crate::AssetMemoryMap::Entry;
-
 use super::{Budget, EntryBytes};

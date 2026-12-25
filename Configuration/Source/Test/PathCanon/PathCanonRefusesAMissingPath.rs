@@ -22,5 +22,4 @@ use crate::PathCanon::{
 	CanonicalizeUncached,
 	Clear as PathClear,
 };
-
 use super::super::Support::Lock::Lock;

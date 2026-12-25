@@ -19,11 +19,5 @@ fn Fn() {
 	);
 }
 
-use crate::AssetMemoryMap::{
-	Clear as AssetClear,
-	LoadOrInsert,
-};
-
-use super::super::super::Support::Lock::Lock;
-
-use super::super::super::Support::Temp::Struct as Temp;
+use crate::AssetMemoryMap::{Clear as AssetClear, LoadOrInsert};
+use super::super::super::Support::{Lock::Lock, Temp::Struct as Temp};

@@ -3,8 +3,7 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares `AssetCacheBorrowsFileAndBrotliSlices`,
-//!   `AssetCacheClearDropsEveryEntry`,
-//!   `AssetCacheMapsAFileAndReusesTheEntry`,
+//!   `AssetCacheClearDropsEveryEntry`, `AssetCacheMapsAFileAndReusesTheEntry`,
 //!   `AssetCacheRefusesMissingFilesAndMapsEmptyOnes`,
 //!   `AssetCacheStatCountsEntriesAndBrotliBytes`.
 //!
