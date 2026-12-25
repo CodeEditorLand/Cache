@@ -1,4 +1,4 @@
-//! # Cache::Test::Mime::MimeTypesAreMappedAndUnknownFallsBack: MIME types are mapped and unknown extensions fall back
+//! # Cache::Test::MIME::MIMETypesAreMappedAndUnknownFallsBack: MIME types are mapped and unknown extensions fall back
 
 #[test]
 fn Fn() {

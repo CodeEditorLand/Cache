@@ -19,14 +19,14 @@
 //!   the cache-touching tests, nothing more.
 //!
 //! Schema index: this file declares the semantic category routers `AssetCache`,
-//! `Diagnostic`, `Mime` and `PathCanon`, plus `Support`, and holds no test of
+//! `Diagnostic`, `MIME` and `PathCanon`, plus `Support`, and holds no test of
 //! its own.
 
 mod AssetCache;
 
 mod Diagnostic;
 
-mod Mime;
+mod MIME;
 
 mod PathCanon;
 

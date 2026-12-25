@@ -1,4 +1,4 @@
-//! # Cache::Test::Mime::MimeTypesCoverTheTableAndIgnoreExtensionCase: MIME types cover the table and ignore extension case
+//! # Cache::Test::MIME::MIMETypesCoverTheTableAndIgnoreExtensionCase: MIME types cover the table and ignore extension case
 
 #[test]
 fn Fn() {

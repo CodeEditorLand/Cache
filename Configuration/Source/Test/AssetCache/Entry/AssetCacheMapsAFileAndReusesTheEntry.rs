@@ -10,7 +10,7 @@ fn Fn() {
 
 	assert_eq!(First.Length, 16);
 
-	assert_eq!(First.Mime, "application/javascript; charset=utf-8");
+	assert_eq!(First.MIME, "application/javascript; charset=utf-8");
 
 	assert!(First.ETag.starts_with("W/\""));
 

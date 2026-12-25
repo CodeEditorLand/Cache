@@ -108,7 +108,7 @@ pub fn Fn(Path:&Path) -> std::io::Result<Arc<Entry::Struct>> {
 		.ok()
 		.and_then(|F| unsafe { Mmap::map(&F).ok() });
 
-	let Mime = MIMEFromExtension::Fn(Path);
+	let MIME = MIMEFromExtension::Fn(Path);
 
 	let MarkerEntry = Arc::new(Entry::Struct {
 		Brotli,
@@ -116,7 +116,7 @@ pub fn Fn(Path:&Path) -> std::io::Result<Arc<Entry::Struct>> {
 		LastUsed:std::sync::atomic::AtomicU64::new(Tick::Fn()),
 		Length,
 		Mapping,
-		Mime,
+		MIME,
 	});
 
 	log::debug!(

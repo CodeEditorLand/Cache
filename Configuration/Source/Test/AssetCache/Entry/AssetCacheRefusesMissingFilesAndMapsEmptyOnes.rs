@@ -21,7 +21,7 @@ fn Fn() {
 
 	assert!(Entry.AsSlice().is_empty());
 
-	assert_eq!(Entry.Mime, "application/octet-stream");
+	assert_eq!(Entry.MIME, "application/octet-stream");
 
 	AssetInvalidate::Fn(&Empty.Path);
 }

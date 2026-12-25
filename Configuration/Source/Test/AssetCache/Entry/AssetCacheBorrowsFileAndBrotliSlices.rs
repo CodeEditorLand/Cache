@@ -17,7 +17,7 @@ fn Fn() {
 
 	assert_eq!(Entry.AsSlice(), b"hello world");
 
-	assert_eq!(Entry.Mime, "text/plain; charset=utf-8");
+	assert_eq!(Entry.MIME, "text/plain; charset=utf-8");
 
 	assert_eq!(Entry.BrotliLength(), Some(8));
 

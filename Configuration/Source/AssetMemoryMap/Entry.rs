@@ -13,7 +13,7 @@
 //!   validator `W/"<mtime-ms-hex>-<size-hex>"` from file metadata.
 //! - `MatchesWeakETag::Fn(&self, Candidate: &str) -> bool`: RFC 9110 weak
 //!   comparison, ignoring an optional `W/` prefix on either side.
-//! - `MUST` keep the metadata (`Mime`, `Length`, `ETag`) computed once at load
+//! - `MUST` keep the metadata (`MIME`, `Length`, `ETag`) computed once at load
 //!   time.
 //!
 //! ## Limits
@@ -34,7 +34,7 @@
 /// # Fields
 ///
 /// * `Mapping` — the memory-mapped file contents.
-/// * `Mime` — cached MIME type derived from the file extension.
+/// * `MIME` — cached MIME type derived from the file extension.
 /// * `Length` — file size at memory-map time.
 /// * `Brotli` — optional pre-compressed brotli sibling mapping.
 /// * `ETag` — weak validator from file mtime + size.
@@ -45,7 +45,7 @@ pub struct Struct {
 
 	/// Cached MIME type from the file extension. Avoids recomputing the
 	/// lookup on the hot path.
-	pub Mime:&'static str,
+	pub MIME:&'static str,
 
 	/// File size at map time. Used for `Content-Length`.
 	pub Length:usize,
