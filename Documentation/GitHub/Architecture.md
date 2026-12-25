@@ -1,6 +1,6 @@
 # Cache Architecture
 
-`Cache` is the process-wide caching crate for `Land`. It exposes two independent
+[`Cache`][Cache] 📦 is the process-wide caching crate for [`Land`][Land] 🏞️. It exposes two independent
 caches that any embedder can use:
 
 - `AssetMemoryMap` - memory-mapped, borrowed-slice access to bundled static
@@ -8,7 +8,7 @@ caches that any embedder can use:
 - `PathCanon` - a bounded canonical-path lookup store for file-system security
   gates
 
-The crate is declared in `Cargo.toml` with a single library target named `Cache`
+The crate is declared in `Cargo.toml` with a single library target named [`Cache`][Cache] 📦
 rooted at
 [`Configuration/Source/Library.rs`](https://github.com/CodeEditorLand/Cache/tree/Current/Configuration/Source/Library.rs).
 
@@ -29,16 +29,16 @@ rooted at
 
 ## Overview 📋
 
-`Cache` remembers work the editor has already done so it is not repeated. Both
+[`Cache`][Cache] 📦 remembers work the editor has already done so it is not repeated. Both
 caches are additive acceleration layers:
 
 | Attribute        | Value                                                              |
 | ---------------- | ------------------------------------------------------------------ |
 | Language         | `Rust` (edition 2024)                                              |
-| Crate type       | Library (`Cache`)                                                  |
+| Crate type       | Library ([`Cache`][Cache] 📦)                                                  |
 | Entry point      | `Configuration/Source/Library.rs`                                  |
 | Caching backends | `BBTreeMap` + `memmap2` for assets; `moka` for paths               |
-| Consumers        | `Mountain` (scheme handler and path security), any `Land` embedder |
+| Consumers        | [`Mountain`][Mountain] ⛰️ (scheme handler and path security), any [`Land`][Land] 🏞️ embedder |
 
 Two facts decide how the rest of this document is organised:
 
@@ -90,14 +90,14 @@ graph TB
 
 `AssetMemoryMap` avoids the read-copy-allocate cycle for static files:
 
-- `Mountain`'s `vscode-file://` scheme handler serves the bundled workbench
+- [`Mountain`][Mountain] ⛰️'s `vscode-file://` scheme handler serves the bundled workbench
   assets through `AssetMemoryMap::LoadOrInsert::Fn`.
 - A per-request `fs::read` pays a syscall, an allocation and a full copy;
   `memmap2::Mmap` hands the consumer a borrowed slice of file-backed pages.
 - The operating system can evict those pages under memory pressure.
 - An optional `<file>.br` sibling is loaded alongside the original file.
-- `Mountain`'s scheme handler serves the pre-compressed bytes with
-  `Content-Encoding: br` when the client offers Brotli; `Cache` only consumes
+- [`Mountain`][Mountain] ⛰️'s scheme handler serves the pre-compressed bytes with
+  `Content-Encoding: br` when the client offers Brotli; [`Cache`][Cache] 📦 only consumes
   existing `.br` files and does not create them.
 - `Map::Fn` returns the process-wide
   `RwLock<BBTreeMap<PathBuf, Arc<Entry::Struct>>>`, created once on first access
@@ -175,7 +175,7 @@ loads. Occupancy totals are snapshots, not hit/miss counters.
   discarded, and calling it outside a runtime logs a warning and returns without
   panicking.
 
-| Cache            | Backing store                                                  | Capacity                                                              | Freshness rule                                                                                                 |
+| [Cache][Cache] 📦            | Backing store                                                  | Capacity                                                              | Freshness rule                                                                                                 |
 | ---------------- | -------------------------------------------------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | `AssetMemoryMap` | `RwLock<BBTreeMap<PathBuf, Arc<Entry::Struct>>>`               | mapped-byte budget from `LAND_ASSET_CACHE_MAX_BYTES`, default 256 MiB | least-recently-used by use tick on `Map::Insert`; manual `Invalidate` / `Clear`; weak ETag from mtime and size |
 | `PathCanon`      | `moka::sync::Cache<PathBuf, Result<PathBuf, Failure::Struct>>` | `8 192` entries                                                       | `time_to_idle = 60s` reset on access; failures cached; manual `Invalidate` / `Clear`                           |
@@ -212,7 +212,7 @@ root.
 | `Configuration/Source/AssetMemoryMap/Invalidate.rs`            | Removes one exact key and returns the entry when present                                                                                                            |
 | `Configuration/Source/AssetMemoryMap/Clear.rs`                 | Removes every key present in the asset map                                                                                                                          |
 | `Configuration/Source/AssetMemoryMap/MIMEFromExtension.rs`     | Case-insensitive extension-to-MIME table with `application/octet-stream` fallback                                                                                   |
-| `Configuration/Source/PathCanon.rs`                            | Module root; declares `CacheStat`, `Canonicalize`, `CanonicalizeUncached`, `Clear`, `Invalidate`, `SpawnDiagnosticLogger`, `Stat` and the crate-private `Cache`     |
+| `Configuration/Source/PathCanon.rs`                            | Module root; declares `CacheStat`, `Canonicalize`, `CanonicalizeUncached`, `Clear`, `Invalidate`, `SpawnDiagnosticLogger`, `Stat` and the crate-private [`Cache`][Cache] 📦     |
 | `Configuration/Source/PathCanon/Cache.rs`                      | `pub(crate)` `Static: Lazy<moka::sync::Cache<PathBuf, Result<PathBuf, Failure::Struct>>>` with 8 192 capacity and 60-second idle expiry; declares `Failure`         |
 | `Configuration/Source/PathCanon/Cache/Failure.rs`              | Remembered failure shape: `Kind` and `Message`; declares `Capture` and `IntoError`                                                                                  |
 | `Configuration/Source/PathCanon/Cache/Failure/Capture.rs`      | Captures an `std::io::Error` as a clonable cache value                                                                                                              |
@@ -335,43 +335,43 @@ sequenceDiagram
 
 ## Configuration ⚙️
 
-`Cache` reads one environment variable and fixes the rest in source:
+[`Cache`][Cache] 📦 reads one environment variable and fixes the rest in source:
 
 | Setting                | Value                                                                                                 | Source file                                                                                                           |
 | ---------------------- | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | Asset byte budget      | `LAND_ASSET_CACHE_MAX_BYTES` when it parses to a positive number; otherwise `256 MiB`                 | `Configuration/Source/AssetMemoryMap/Map/Budget.rs`, `Configuration/Source/AssetMemoryMap/Map/DefaultBudget.rs`       |
 | Asset eviction         | least-recently-used by use tick on `Map::Insert`; counts Brotli bytes; never evicts the inserted path | `Configuration/Source/AssetMemoryMap/Map/EvictOverBudget.rs`, `Configuration/Source/AssetMemoryMap/Map/EntryBytes.rs` |
 | Asset explicit removal | `Invalidate` removes one exact key; `Clear` removes every key                                         | `Configuration/Source/AssetMemoryMap/Invalidate.rs`, `Configuration/Source/AssetMemoryMap/Clear.rs`                   |
-| Brotli sibling         | optional `<file>.br` beside the mapped file; missing sibling is ignored; `Cache` does not create it   | `Configuration/Source/AssetMemoryMap/LoadOrInsert.rs`                                                                 |
+| Brotli sibling         | optional `<file>.br` beside the mapped file; missing sibling is ignored; [`Cache`][Cache] 📦 does not create it   | `Configuration/Source/AssetMemoryMap/LoadOrInsert.rs`                                                                 |
 | Path cache capacity    | `8 192` entries                                                                                       | `Configuration/Source/PathCanon/Cache.rs`                                                                             |
 | Path cache idle expiry | `60` seconds, reset on access                                                                         | `Configuration/Source/PathCanon/Cache.rs`                                                                             |
 | Path failure caching   | failures are cached for the same idle TTL; `Invalidate` and `Clear` drop them                         | `Configuration/Source/PathCanon/Canonicalize.rs`, `Configuration/Source/PathCanon/Cache/Failure.rs`                   |
 | Diagnostic logger      | 30-second `debug` log under the `path-canon` target; warning and no-op without a `Tokio` runtime      | `Configuration/Source/PathCanon/SpawnDiagnosticLogger.rs`                                                             |
 | MIME mapping           | fixed case-insensitive table; unknown extension falls back to `application/octet-stream`              | `Configuration/Source/AssetMemoryMap/MIMEFromExtension.rs`                                                            |
 
-`Budget::Fn` reads the environment on every call. `Cache` writes no files; its
+`Budget::Fn` reads the environment on every call. [`Cache`][Cache] 📦 writes no files; its
 state is process memory only.
 
 ---
 
 ## In the Land Project 🔌
 
-`Cache` is used on hot paths only:
+[`Cache`][Cache] 📦 is used on hot paths only:
 
 | Consumer                  | Cache used       | Pattern                                                                                                                                                    |
 | ------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Mountain` scheme handler | `AssetMemoryMap` | Serves `vscode-file://` assets; calls `LoadOrInsert::Fn`, checks `Entry.ETag` for `If-None-Match`, and serves `AsBrotliSlice` when the request offers `br` |
-| `Mountain` path security  | `PathCanon`      | Resolves workspace folders and candidate paths through `Canonicalize::Fn` before prefix comparison                                                         |
-| Any `Land` embedder       | Both caches      | Depends on the crate and calls `Map::Fn`, `LoadOrInsert::Fn` or `Canonicalize::Fn`                                                                         |
-| `Wind`                    | none directly    | Receives response bodies through `Mountain`'s scheme handler; it does not call `Cache` directly                                                            |
+| [`Mountain`][Mountain] ⛰️ scheme handler | `AssetMemoryMap` | Serves `vscode-file://` assets; calls `LoadOrInsert::Fn`, checks `Entry.ETag` for `If-None-Match`, and serves `AsBrotliSlice` when the request offers `br` |
+| [`Mountain`][Mountain] ⛰️ path security  | `PathCanon`      | Resolves workspace folders and candidate paths through `Canonicalize::Fn` before prefix comparison                                                         |
+| Any [`Land`][Land] 🏞️ embedder       | Both caches      | Depends on the crate and calls `Map::Fn`, `LoadOrInsert::Fn` or `Canonicalize::Fn`                                                                         |
+| [`Wind`][Wind] 🍃                    | none directly    | Receives response bodies through [`Mountain`][Mountain] ⛰️'s scheme handler; it does not call [`Cache`][Cache] 📦 directly                                                            |
 
-`Mountain` is the only Element that calls `Cache` directly in the workspace. Its
+[`Mountain`][Mountain] ⛰️ is the only Element that calls [`Cache`][Cache] 📦 directly in the workspace. Its
 scheme handler serves static assets through `LoadOrInsert::Fn`, and its
 path-security gates resolve candidate paths and workspace folders through
 `Canonicalize::Fn` before prefix comparison; those call sites live in the
-`Mountain` repository.
+[`Mountain`][Mountain] ⛰️ repository.
 
-`Exchange`'s generated catalog records `Cache`'s assembly: materials
+[`Exchange`][Exchange] 🔁's generated catalog records [`Cache`][Cache] 📦's assembly: materials
 `AssetMemoryMap` and `PathCanon`, required provider `clock`, and capabilities
 `asset-map` and `path-canon`.
 
@@ -383,11 +383,11 @@ path-security gates resolve candidate paths and workspace folders through
   documentation index, shape, source map and boundaries
 - [DeepDive](https://github.com/CodeEditorLand/Cache/tree/Current/Documentation/GitHub/DeepDive.md) -
   internals, invariants and tests
-- [Mountain](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/Architecture.md) -
+- [Mountain](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/Architecture.md) ⛰️ -
   primary consumer
-- [Wind](https://github.com/CodeEditorLand/Wind/tree/Current/Documentation/GitHub/Architecture.md) -
-  indirect consumer through Mountain
-- [Common](https://github.com/CodeEditorLand/Common/tree/Current/Documentation/GitHub/Architecture.md) -
+- [Wind](https://github.com/CodeEditorLand/Wind/tree/Current/Documentation/GitHub/Architecture.md) 🍃 -
+  indirect consumer through [Mountain][Mountain] ⛰️
+- [Common](https://github.com/CodeEditorLand/Common/tree/Current/Documentation/GitHub/Architecture.md) 🧑🏻‍🏭 -
   shared boundary and types
 - [BuildPipeline](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/BuildPipeline.md) -
   build pipeline
@@ -401,11 +401,11 @@ path-security gates resolve candidate paths and workspace folders through
 | Tier: `TierShim=Own\|Preempt` | Tier: `TierShim=Proxy\|Replace` |
 | Engine prototype hooks        | Service routing + audit         |
 
-> This Element supports the `Land` deep-shim interception system. Gated behind
+> This Element supports the [`Land`][Land] 🏞️ deep-shim interception system. Gated behind
 > the `TierShim` environment variable (default: `None` - zero overhead).
 >
 > **Cache shim modules:** none - the crate is a library consumed through
-> `Mountain`.
+> [`Mountain`][Mountain] ⛰️.
 
 ---
 
@@ -413,3 +413,27 @@ path-security gates resolve candidate paths and workspace folders through
 ([Source/Open@Editor.Land](mailto:Source/Open@Editor.Land)) |
 [GitHub Repository](https://github.com/CodeEditorLand/Cache) |
 [Report an Issue](https://github.com/CodeEditorLand/Cache/issues)
+
+---
+
+## Reference Links 🔗
+
+[Air]: https://GitHub.Com/CodeEditorLand/Air
+[Cache]: https://GitHub.Com/CodeEditorLand/Cache
+[Cocoon]: https://GitHub.Com/CodeEditorLand/Cocoon
+[Common]: https://GitHub.Com/CodeEditorLand/Common
+[Echo]: https://GitHub.Com/CodeEditorLand/Echo
+[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor
+[Exchange]: https://GitHub.Com/CodeEditorLand/Exchange
+[Grove]: https://GitHub.Com/CodeEditorLand/Grove
+[Land]: https://GitHub.Com/CodeEditorLand/Land
+[Maintain]: https://GitHub.Com/CodeEditorLand/Maintain
+[Mist]: https://GitHub.Com/CodeEditorLand/Mist
+[Mountain]: https://GitHub.Com/CodeEditorLand/Mountain
+[Rest]: https://GitHub.Com/CodeEditorLand/Rest
+[SideCar]: https://GitHub.Com/CodeEditorLand/SideCar
+[Sky]: https://GitHub.Com/CodeEditorLand/Sky
+[Vine]: https://GitHub.Com/CodeEditorLand/Vine
+[Water]: https://GitHub.Com/CodeEditorLand/Water
+[Wind]: https://GitHub.Com/CodeEditorLand/Wind
+[Worker]: https://GitHub.Com/CodeEditorLand/Worker

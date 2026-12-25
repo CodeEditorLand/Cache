@@ -1,14 +1,14 @@
 # Changelog - Cache
 
-Cache is our process-wide caching crate - the pair of in-memory caches
-`Mountain` reaches for so it doesn't re-read the same workbench asset off disk
+[Cache][Cache] 📦 is our process-wide caching crate - the pair of in-memory caches
+[`Mountain`][Mountain] ⛰️ reaches for so it doesn't re-read the same workbench asset off disk
 or re-canonicalize the same file path twice in one session. This file records
 what we built in our voice, version by version. Format adapted from
 [Keep a Changelog](https://keepachangelog.com/).
 
 ## [v0.1] - Documentation & Architecture Pass (June 2026)
 
-Cache's Rust surface had been stable for weeks; this window was about making the
+[Cache][Cache] 📦's Rust surface had been stable for weeks; this window was about making the
 crate legible - to `cargo doc`, to the README, and to anyone reading the source
 for the first time - without touching the caching behavior itself.
 
@@ -45,9 +45,33 @@ for the first time - without touching the caching behavior itself.
 
 First commit of the crate (`16e7a93`, 2026-05-28): the `AssetMemoryMap` and
 `PathCanon` modules landed together as a single-purpose Rust crate consumed by
-`Mountain`, along with the first README (`c98b6b7`, 2026-05-28).
+[`Mountain`][Mountain] ⛰️, along with the first README (`c98b6b7`, 2026-05-28).
 
 ---
 
 For the full commit-level history, see the
 [commit log](https://github.com/CodeEditorLand/Cache/commits/Current).
+
+---
+
+## Reference Links 🔗
+
+[Air]: https://GitHub.Com/CodeEditorLand/Air
+[Cache]: https://GitHub.Com/CodeEditorLand/Cache
+[Cocoon]: https://GitHub.Com/CodeEditorLand/Cocoon
+[Common]: https://GitHub.Com/CodeEditorLand/Common
+[Echo]: https://GitHub.Com/CodeEditorLand/Echo
+[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor
+[Exchange]: https://GitHub.Com/CodeEditorLand/Exchange
+[Grove]: https://GitHub.Com/CodeEditorLand/Grove
+[Land]: https://GitHub.Com/CodeEditorLand/Land
+[Maintain]: https://GitHub.Com/CodeEditorLand/Maintain
+[Mist]: https://GitHub.Com/CodeEditorLand/Mist
+[Mountain]: https://GitHub.Com/CodeEditorLand/Mountain
+[Rest]: https://GitHub.Com/CodeEditorLand/Rest
+[SideCar]: https://GitHub.Com/CodeEditorLand/SideCar
+[Sky]: https://GitHub.Com/CodeEditorLand/Sky
+[Vine]: https://GitHub.Com/CodeEditorLand/Vine
+[Water]: https://GitHub.Com/CodeEditorLand/Water
+[Wind]: https://GitHub.Com/CodeEditorLand/Wind
+[Worker]: https://GitHub.Com/CodeEditorLand/Worker
