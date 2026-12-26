@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let _Guard = Lock.lock().expect("cache lock");
 
 	AssetClear::Fn();
@@ -36,6 +37,7 @@ fn Fn() {
 
 	assert!(
 		!Map.contains_key(&First.Path),
+
 		"the least-recently-used entry is evicted once brotli bytes count"
 	);
 
@@ -49,6 +51,7 @@ fn Fn() {
 use std::path::PathBuf;
 
 use crate::AssetMemoryMap::{Clear as AssetClear, LoadOrInsert};
+
 use super::super::super::Support::{
 	BudgetEnv::Struct as BudgetEnv,
 	Lock::Lock,
