@@ -31,7 +31,6 @@
 /// SpawnDiagnosticLogger::Fn();
 /// ```
 pub fn Fn() {
-
 	// `tokio::spawn` panics without an active runtime. Check first so a
 	// non-Tokio caller warns and degrades instead of bringing the process down.
 	match tokio::runtime::Handle::try_current() {

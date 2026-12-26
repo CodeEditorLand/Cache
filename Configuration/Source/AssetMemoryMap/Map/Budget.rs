@@ -12,7 +12,6 @@
 /// The mapped-byte budget: `LAND_ASSET_CACHE_MAX_BYTES` when it parses to a
 /// positive number, else `DefaultBudget::Const`.
 pub(super) fn Fn() -> usize {
-
 	std::env::var("LAND_ASSET_CACHE_MAX_BYTES")
 		.ok()
 		.and_then(|Value| Value.parse::<usize>().ok())

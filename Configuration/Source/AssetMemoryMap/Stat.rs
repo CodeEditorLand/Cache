@@ -24,7 +24,6 @@
 /// - `Bytes` — total uncompressed bytes across all entries.
 /// - `BrotliBytes` — total pre-compressed brotli bytes.
 pub fn Fn() -> CacheStat::Struct {
-
 	let mut Bytes = 0usize;
 
 	let mut Entries = 0usize;

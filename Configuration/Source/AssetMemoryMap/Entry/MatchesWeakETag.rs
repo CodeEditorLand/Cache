@@ -10,7 +10,6 @@
 //! - Never upgrades the weak validator to a strong comparison.
 
 impl Struct {
-
 	/// Compares `Candidate` against this entry's weak `ETag` using RFC 9110
 	/// weak comparison: an optional `W/` prefix on either side is ignored and
 	/// the quoted opaque tags must match byte-for-byte.

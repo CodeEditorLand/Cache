@@ -37,7 +37,6 @@
 /// assert_eq!(mime, "text/html; charset=utf-8");
 /// ```
 pub fn Fn(Path:&Path) -> &'static str {
-
 	let Extension = C!(Path |> Extension |> Or("")).to_ascii_lowercase();
 
 	Compositional::Lookup! {

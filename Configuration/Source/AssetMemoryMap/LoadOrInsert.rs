@@ -66,10 +66,8 @@ mod Tick;
 /// let entry = LoadOrInsert::Fn(Path::new("/path/to/asset.js")).unwrap();
 /// ```
 pub fn Fn(Path:&Path) -> std::io::Result<Arc<Entry::Struct>> {
-
 	if let Some(Existing) =
 		Map::Fn().read().ok().and_then(|Map| Map.get(Path).cloned())
-
 	{
 		Existing.Touch(Tick::Fn());
 
@@ -89,7 +87,6 @@ pub fn Fn(Path:&Path) -> std::io::Result<Arc<Entry::Struct>> {
 			.and_then(|Time| Time.duration_since(std::time::UNIX_EPOCH).ok())
 			.map(|Duration| Duration.as_millis() as u64)
 			.unwrap_or(0),
-
 		Length,
 	);
 
