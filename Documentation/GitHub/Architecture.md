@@ -114,7 +114,7 @@ graph TB
   An entry that alone exceeds the budget is kept because the just-inserted path
   is never evicted.
 
-`Entry::Struct` is one mapped asset: `Mapping`, `Mime`, `Length`, optional
+`Entry::Struct` is one mapped asset: `Mapping`, `MIME`, `Length`, optional
 `Brotli`, `ETag` and `LastUsed`. `AsSlice` borrows the whole mapping,
 `AsBrotliSlice` borrows the Brotli sibling when present, `BrotliLength` reports
 its byte length, `Touch` and `LastUsedTick` record and read the monotonic use
@@ -197,7 +197,7 @@ root.
 | `Configuration/Source/AssetMemoryMap/Map/EntryBytes.rs`        | Main mapping plus any Brotli sibling mapping                                                                                                                                |
 | `Configuration/Source/AssetMemoryMap/Map/EvictOverBudget.rs`   | Least-recently-used eviction until total mapped bytes fit the budget, never evicting `Keep`                                                                                 |
 | `Configuration/Source/AssetMemoryMap/Map/Insert.rs`            | Inserts an entry and runs eviction under one write lock; returns the replaced entry                                                                                         |
-| `Configuration/Source/AssetMemoryMap/Entry.rs`                 | Per-asset `Struct` with `Mapping`, `Mime`, `Length`, optional `Brotli`, `ETag` and `LastUsed`; declares the entry methods                                                   |
+| `Configuration/Source/AssetMemoryMap/Entry.rs`                 | Per-asset `Struct` with `Mapping`, `MIME`, `Length`, optional `Brotli`, `ETag` and `LastUsed`; declares the entry methods                                                   |
 | `Configuration/Source/AssetMemoryMap/Entry/AsSlice.rs`         | Borrows the whole mapping                                                                                                                                                   |
 | `Configuration/Source/AssetMemoryMap/Entry/AsBrotliSlice.rs`   | Borrows the Brotli sibling when present                                                                                                                                     |
 | `Configuration/Source/AssetMemoryMap/Entry/BrotliLength.rs`    | Byte length of the Brotli sibling                                                                                                                                           |
@@ -232,7 +232,7 @@ root.
 | `Configuration/Source/Boundary/Constants/Forbidden_Deps.rs`    | View of `Common::Boundary::FORBIDDEN_DEPS`                                                                                                                                  |
 | `Configuration/Source/Boundary/Constants/Forbidden_Tokens.rs`  | View of `Common::Boundary::FORBIDDEN_TOKENS`                                                                                                                                |
 | `Configuration/Source/Boundary/Summary.rs`                     | Type alias for `Common::Boundary::Summary`                                                                                                                                  |
-| `Configuration/Source/Test.rs`                                 | `cfg(test)` test router: `AssetCache`, `Diagnostic`, `Mime`, `PathCanon` and `Support`                                                                                      |
+| `Configuration/Source/Test.rs`                                 | `cfg(test)` test router: `AssetCache`, `Diagnostic`, `MIME`, `PathCanon` and `Support`                                                                                      |
 | `Configuration/Source/Template.rs`                             | Local `C` lexeme                                                                                                                                                            |
 | `Configuration/Build.rs`                                       | Build script; emits the package version and build identity through `Identity`                                                                                               |
 | `Test/Assembly.rs`                                             | `Compositional::Element_Assembly_Test!(Cache, "Cache")`                                                                                                                     |

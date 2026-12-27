@@ -109,7 +109,7 @@ of the budget.
 ```rust
 pub struct Struct {
     pub Mapping: Mmap,
-    pub Mime: &'static str,
+    pub MIME: &'static str,
     pub Length: usize,
     pub Brotli: Option<Mmap>,
     pub ETag: String,
@@ -421,7 +421,7 @@ file.
 
 | Target        | Path                                                                                                                                                                                               | Covers                                                                                                           |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Unit tests    | `Configuration/Source/Test.rs` with `Configuration/Source/Test/AssetCache/`, `Configuration/Source/Test/PathCanon/`, `Configuration/Source/Test/Mime/` and `Configuration/Source/Test/Diagnostic/` | Asset cache entries, eviction, ETag, MIME, statistics, path cache success and failure, and the diagnostic logger |
+| Unit tests    | `Configuration/Source/Test.rs` with `Configuration/Source/Test/AssetCache/`, `Configuration/Source/Test/PathCanon/`, `Configuration/Source/Test/MIME/` and `Configuration/Source/Test/Diagnostic/` | Asset cache entries, eviction, ETag, MIME, statistics, path cache success and failure, and the diagnostic logger |
 | Assembly test | `Test/Assembly.rs`                                                                                                                                                                                 | `Compositional::Element_Assembly_Test!(Cache, "Cache")`                                                          |
 | Boundary test | `Test/Boundary.rs`                                                                                                                                                                                 | `Common::Boundary_Tests!(Cache)`                                                                                 |
 
@@ -436,7 +436,7 @@ and tests that set the asset budget use the guard in
 | Test                                                                                               | Invariant                                                                                                                       |
 | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | `Configuration/Source/Test/AssetCache/Entry/AssetCacheMapsAFileAndReusesTheEntry.rs`               | A mapped file returns the same cached entry on a second call                                                                    |
-| `Configuration/Source/Test/AssetCache/Entry/AssetCacheBorrowsFileAndBrotliSlices.rs`               | `AsSlice`, `Mime`, `BrotliLength` and `AsBrotliSlice` report the mapped file and its `.br` sibling; a hit advances the use tick |
+| `Configuration/Source/Test/AssetCache/Entry/AssetCacheBorrowsFileAndBrotliSlices.rs`               | `AsSlice`, `MIME`, `BrotliLength` and `AsBrotliSlice` report the mapped file and its `.br` sibling; a hit advances the use tick |
 | `Configuration/Source/Test/AssetCache/Entry/AssetCacheRefusesMissingFilesAndMapsEmptyOnes.rs`      | A missing file is refused; an empty file maps                                                                                   |
 | `Configuration/Source/Test/AssetCache/Entry/AssetCacheClearDropsEveryEntry.rs`                     | `Clear` drops every entry                                                                                                       |
 | `Configuration/Source/Test/AssetCache/Entry/AssetCacheStatCountsEntriesAndBrotliBytes.rs`          | `Stat` counts entries and Brotli bytes                                                                                          |
@@ -447,8 +447,8 @@ and tests that set the asset budget use the guard in
 | `Configuration/Source/Test/AssetCache/Eviction/AssetCacheMapInsertOwnsBudgetEviction.rs`           | `Map::Insert` itself runs eviction and returns the replaced entry                                                               |
 | `Configuration/Source/Test/AssetCache/ETag/AssetCacheETagIsAWeakMtimeSizeDigest.rs`                | The weak ETag is derived from mtime and size                                                                                    |
 | `Configuration/Source/Test/AssetCache/ETag/AssetCacheWeakETagComparesIgnoringTheWeakPrefix.rs`     | Weak comparison ignores an optional `W/` prefix                                                                                 |
-| `Configuration/Source/Test/Mime/MIMETypesAreMappedAndUnknownFallsBack.rs`                          | Known extensions map and unknown extensions fall back to `application/octet-stream`                                             |
-| `Configuration/Source/Test/Mime/MIMETypesCoverTheTableAndIgnoreExtensionCase.rs`                   | The table is covered and extension matching is case-insensitive                                                                 |
+| `Configuration/Source/Test/MIME/MIMETypesAreMappedAndUnknownFallsBack.rs`                          | Known extensions map and unknown extensions fall back to `application/octet-stream`                                             |
+| `Configuration/Source/Test/MIME/MIMETypesCoverTheTableAndIgnoreExtensionCase.rs`                   | The table is covered and extension matching is case-insensitive                                                                 |
 | `Configuration/Source/Test/PathCanon/PathCanonCachesTheCanonicalForm.rs`                           | A resolved path is cached and reused                                                                                            |
 | `Configuration/Source/Test/PathCanon/PathCanonCachesAFailureUntilInvalidated.rs`                   | A failed resolution is remembered even after the file appears; `Invalidate` drops it; the uncached call sees the file           |
 | `Configuration/Source/Test/PathCanon/PathCanonClearEmptiesTheCache.rs`                             | `Clear` empties the path cache                                                                                                  |

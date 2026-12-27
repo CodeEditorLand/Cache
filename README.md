@@ -326,7 +326,7 @@ graph LR
 | Boundary Constants    | `Configuration/Source/Boundary/Constants/Forbidden_Tokens.rs` | View of `Common::Boundary::FORBIDDEN_TOKENS`                                                                                                                |
 | Boundary Summary      | `Configuration/Source/Boundary/Summary.rs`                    | Type alias for `Common::Boundary::Summary`                                                                                                                  |
 | Template              | `Configuration/Source/Template.rs`                            | Local `C` lexeme inherited from the shared Factory lexicon                                                                                                  |
-| Tests                 | `Configuration/Source/Test.rs`                                | `cfg(test)` router: `AssetCache`, `Diagnostic`, `Mime`, `PathCanon` and `Support`; global-cache tests share one lock                                        |
+| Tests                 | `Configuration/Source/Test.rs`                                | `cfg(test)` router: `AssetCache`, `Diagnostic`, `MIME`, `PathCanon` and `Support`; global-cache tests share one lock                                        |
 | Asset Memory Map      | `Configuration/Source/AssetMemoryMap.rs`                      | Module root: `memmap2`-backed asset cache with optional Brotli siblings                                                                                     |
 | Map                   | `Configuration/Source/AssetMemoryMap/Map.rs`                  | Process-global `OnceLock` + `RwLock<BBTreeMap<PathBuf, Arc<Entry::Struct>>>`; declares `Budget`, `DefaultBudget`, `EntryBytes`, `EvictOverBudget`, `Insert` |
 | Budget                | `Configuration/Source/AssetMemoryMap/Map/Budget.rs`           | Reads `LAND_ASSET_CACHE_MAX_BYTES` on every call; a positive parse wins, otherwise the default                                                              |
@@ -334,7 +334,7 @@ graph LR
 | Entry Bytes           | `Configuration/Source/AssetMemoryMap/Map/EntryBytes.rs`       | Main mapping plus any Brotli sibling mapping                                                                                                                |
 | Evict Over Budget     | `Configuration/Source/AssetMemoryMap/Map/EvictOverBudget.rs`  | Least-recently-used eviction until total mapped bytes fit the budget, never evicting `Keep`                                                                 |
 | Insert                | `Configuration/Source/AssetMemoryMap/Map/Insert.rs`           | Inserts an entry and runs eviction under one write lock; returns the replaced entry                                                                         |
-| Entry                 | `Configuration/Source/AssetMemoryMap/Entry.rs`                | Per-asset `Struct`: `Mapping`, `Mime`, `Length`, optional `Brotli`, weak `ETag`, `LastUsed` tick; declares the entry methods                                |
+| Entry                 | `Configuration/Source/AssetMemoryMap/Entry.rs`                | Per-asset `Struct`: `Mapping`, `MIME`, `Length`, optional `Brotli`, weak `ETag`, `LastUsed` tick; declares the entry methods                                |
 | Entry Methods         | `Configuration/Source/AssetMemoryMap/Entry/`                  | `AsSlice`, `AsBrotliSlice`, `BrotliLength`, `LastUsedTick`, `MatchesWeakETag`, `Touch`, `WeakETag`                                                          |
 | Load or Insert        | `Configuration/Source/AssetMemoryMap/LoadOrInsert.rs`         | Cached lookup or open, metadata, weak ETag, `Mmap`, optional `.br` discovery, MIME and insert; declares `Tick`                                              |
 | Tick                  | `Configuration/Source/AssetMemoryMap/LoadOrInsert/Tick.rs`    | Process-local monotonic use tick starting at 1                                                                                                              |
@@ -391,7 +391,7 @@ Element/Cache/
 │       ├── Test/
 │       │   ├── AssetCache/               # Asset cache, eviction and ETag tests
 │       │   ├── Diagnostic/               # Diagnostic logger test
-│       │   ├── Mime/                     # MIME table tests
+│       │   ├── MIME/                     # MIME table tests
 │       │   ├── PathCanon/                # Path cache tests
 │       │   └── Support/                  # Shared lock, temp file and budget guard
 │       ├── AssetMemoryMap.rs             # Asset cache module root
