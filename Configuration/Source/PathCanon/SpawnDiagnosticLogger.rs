@@ -5,8 +5,8 @@
 //! - `Fn() -> ()`: when a tokio runtime is active, spawns a task that logs
 //!   `Stat::Fn()` at `debug` under the `path-canon` target every 30 s;
 //!   otherwise logs a warning and returns.
-//! - `MUST NOT` panic when called outside a tokio runtime (mechanism: `match`
-//!   on `Handle::try_current()`).
+//! - `MUST NOT` panic when called outside a tokio runtime (mechanism:
+//!   `Hosted::Execution::Runtime::Current()` returns `None`).
 //!
 //! ## Limits
 //!
@@ -33,8 +33,8 @@
 pub fn Fn() {
 	// `tokio::spawn` panics without an active runtime. Check first so a
 	// non-Tokio caller warns and degrades instead of bringing the process down.
-	match tokio::runtime::Handle::try_current() {
-		Ok(Runtime) => {
+	match Hosted::Execution::Runtime::Current() {
+		Some(Runtime) => {
 			// Runtime present: spawn the logger task. The `JoinHandle` is
 			// discarded, so callers cannot await or cancel it.
 			let _ = Runtime.spawn(async {
@@ -61,15 +61,13 @@ pub fn Fn() {
 			});
 		},
 
-		Err(Error) => {
+		None => {
 			// No reactor to drive the logger: warn and take the no-op path
 			// rather than panicking. Diagnostics are optional by design.
 			log::warn!(
 				target:"path-canon",
 
-				"no Tokio runtime available for path-canon diagnostic logger ({}); skipping periodic telemetry",
-
-				Error
+				"no Tokio runtime available for path-canon diagnostic logger; skipping periodic telemetry"
 			);
 		},
 	}
