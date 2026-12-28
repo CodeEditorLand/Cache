@@ -10,6 +10,7 @@
 
 /// Next monotonic use tick.
 pub(super) fn Fn() -> u64 {
+
 	static Counter:std::sync::atomic::AtomicU64 =
 		std::sync::atomic::AtomicU64::new(1);
 

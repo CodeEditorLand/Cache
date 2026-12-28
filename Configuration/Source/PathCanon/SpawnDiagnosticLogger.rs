@@ -31,6 +31,7 @@
 /// SpawnDiagnosticLogger::Fn();
 /// ```
 pub fn Fn() {
+
 	// `tokio::spawn` panics without an active runtime. Check first so a
 	// non-Tokio caller warns and degrades instead of bringing the process down.
 	if Hosted::Execution::Runtime::Available() {
@@ -38,6 +39,7 @@ pub fn Fn() {
 		// discarded, so callers cannot await or cancel it.
 		let _ = Hosted::Execution::Spawn::Owned(
 			Hosted::Execution::Lane::Enum::Background,
+
 			async {
 				let mut Interval =
 					tokio::time::interval(Duration::from_secs(30));

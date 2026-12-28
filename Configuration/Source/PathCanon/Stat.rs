@@ -22,6 +22,7 @@
 /// - `Entries` — number of entries currently held in the cache.
 /// - `WeightedSize` — total weighted size (byte-estimate) of cached entries.
 pub fn Fn() -> CacheStat::Struct {
+
 	Static.run_pending_tasks();
 
 	CacheStat::Struct {
