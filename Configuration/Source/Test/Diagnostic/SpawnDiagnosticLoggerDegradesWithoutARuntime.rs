@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	SpawnDiagnosticLogger::Fn();
 
 	tokio::runtime::Builder::new_current_thread()

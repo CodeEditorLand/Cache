@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let _Guard = Lock.lock().expect("cache lock");
 
 	PathClear::Fn();
@@ -23,7 +22,6 @@ fn Fn() {
 
 	assert_eq!(
 		First,
-
 		Canonicalize::Fn(&File.Path).expect("the path re-resolves after clear")
 	);
 
@@ -31,5 +29,4 @@ fn Fn() {
 }
 
 use crate::PathCanon::{Canonicalize, Clear as PathClear, Stat};
-
 use super::super::Support::{Lock::Lock, Temp::Struct as Temp};

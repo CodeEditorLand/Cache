@@ -10,7 +10,6 @@
 //! - Returns `None` when no sibling was mapped.
 
 impl Struct {
-
 	/// Borrows the brotli-precompressed sibling mapping, if present.
 	pub fn AsBrotliSlice(&self) -> Option<&[u8]> {
 		self.Brotli.as_ref().map(|M| &M[..])

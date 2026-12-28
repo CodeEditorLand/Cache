@@ -10,7 +10,6 @@
 //! - A weak validator; it never upgrades to a strong comparison.
 
 impl Struct {
-
 	/// Derives the weak `ETag` for a file of `Length` bytes last modified at
 	/// `ModifiedMs` milliseconds since the Unix epoch.
 	pub fn WeakETag(ModifiedMs:u64, Length:usize) -> String {

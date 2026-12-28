@@ -20,7 +20,6 @@ pub mod IntoError;
 /// to reconstruct an equivalent error for every later hit.
 #[derive(Clone, Debug)]
 pub struct Struct {
-
 	/// The error category reported by `dunce::canonicalize`.
 	pub Kind:ErrorKind,
 
