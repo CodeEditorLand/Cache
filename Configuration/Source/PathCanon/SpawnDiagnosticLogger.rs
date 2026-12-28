@@ -6,7 +6,7 @@
 //!   `Stat::Fn()` at `debug` under the `path-canon` target every 30 s;
 //!   otherwise logs a warning and returns.
 //! - `MUST NOT` panic when called outside a tokio runtime (mechanism:
-//!   `Hosted::Execution::Runtime::Current()` returns `None`).
+//!   `Hosted::Execution::Runtime::Available()` returns `false`).
 //!
 //! ## Limits
 //!
@@ -33,11 +33,12 @@
 pub fn Fn() {
 	// `tokio::spawn` panics without an active runtime. Check first so a
 	// non-Tokio caller warns and degrades instead of bringing the process down.
-	match Hosted::Execution::Runtime::Current() {
-		Some(Runtime) => {
-			// Runtime present: spawn the logger task. The `JoinHandle` is
-			// discarded, so callers cannot await or cancel it.
-			let _ = Runtime.spawn(async {
+	if Hosted::Execution::Runtime::Available() {
+		// Runtime present: spawn the logger task. The `JoinHandle` is
+		// discarded, so callers cannot await or cancel it.
+		let _ = Hosted::Execution::Spawn::Owned(
+			Hosted::Execution::Lane::Enum::Background,
+			async {
 				let mut Interval =
 					tokio::time::interval(Duration::from_secs(30));
 
@@ -58,18 +59,16 @@ pub fn Fn() {
 						Snapshot.WeightedSize
 					);
 				}
-			});
-		},
+			},
+		);
+	} else {
+		// No reactor to drive the logger: warn and take the no-op path
+		// rather than panicking. Diagnostics are optional by design.
+		log::warn!(
+			target:"path-canon",
 
-		None => {
-			// No reactor to drive the logger: warn and take the no-op path
-			// rather than panicking. Diagnostics are optional by design.
-			log::warn!(
-				target:"path-canon",
-
-				"no Tokio runtime available for path-canon diagnostic logger; skipping periodic telemetry"
-			);
-		},
+			"no Tokio runtime available for path-canon diagnostic logger; skipping periodic telemetry"
+		);
 	}
 }
 
