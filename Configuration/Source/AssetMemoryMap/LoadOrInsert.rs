@@ -84,8 +84,7 @@ pub fn Fn(Path:&Path) -> std::io::Result<Arc<Entry::Struct>> {
 		Metadata
 			.modified()
 			.ok()
-			.and_then(|Time| Time.duration_since(std::time::UNIX_EPOCH).ok())
-			.map(|Duration| Duration.as_millis() as u64)
+			.and_then(Hosted::Time::Unix_Millis::Checked)
 			.unwrap_or(0),
 		Length,
 	);
