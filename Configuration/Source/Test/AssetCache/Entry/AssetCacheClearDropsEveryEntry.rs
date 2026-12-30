@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let _Guard = Lock.lock().expect("cache lock");
 
 	let File = Temp::New("asset.css", b"body{}");
@@ -16,11 +15,9 @@ fn Fn() {
 			.read()
 			.expect("cache lock")
 			.contains_key(&File.Path),
-
 		"clear removes the entry"
 	);
 }
 
 use crate::AssetMemoryMap::{Clear as AssetClear, LoadOrInsert};
-
 use super::super::super::Support::{Lock::Lock, Temp::Struct as Temp};
