@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let _Guard = Lock.lock().expect("cache lock");
 
 	AssetClear::Fn();
@@ -44,7 +43,6 @@ fn Fn() {
 }
 
 use crate::AssetMemoryMap::{Clear as AssetClear, LoadOrInsert};
-
 use super::super::super::Support::{
 	BudgetEnv::Struct as BudgetEnv,
 	Lock::Lock,
