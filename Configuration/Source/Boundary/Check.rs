@@ -12,7 +12,6 @@
 
 /// Hard boundary gate: returns the exact counts when green, refuses otherwise.
 pub fn Fn(CacheRoot:&Path) -> Result<String, String> {
-
 	Common::Boundary::Check_Named(CacheRoot, "cache", true)
 }
 

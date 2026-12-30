@@ -38,5 +38,4 @@ pub mod Failure;
 use std::{path::PathBuf, time::Duration};
 
 use moka::sync::Cache;
-
 use once_cell::sync::Lazy;

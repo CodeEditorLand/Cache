@@ -10,7 +10,6 @@
 //!   used.
 
 impl Struct {
-
 	/// Borrows the entire mapping as a byte slice. The caller must keep this
 	/// [`Struct`] alive (directly or through its `Arc`) for the lifetime of
 	/// any borrowed slice.
