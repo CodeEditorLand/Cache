@@ -591,17 +591,17 @@ fn main() -> std::io::Result<()> {
 
 ### Key Dependencies 🧩
 
-| Crate                                                                            | Purpose                                                                                   |
-| -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `bbtree`                                                                         | Ordered `BBTreeMap` backing the asset cache; access is guarded by a read/write lock.      |
-| `memmap2`                                                                        | Memory-mapped file I/O - zero-copy asset serving.                                         |
-| `moka`                                                                           | Concurrent cache for canonical-path storage (8 192 cap, 60s TTI, successes and failures). |
-| `dunce`                                                                          | Canonical path resolution without the Windows `\\?\` prefix.                              |
-| `once_cell`                                                                      | `Lazy` for the process-global path-cache static.                                          |
-| `tokio`                                                                          | Async runtime for the optional diagnostic logger.                                         |
-| `log`                                                                            | Diagnostic logging under the `asset-cache` and `path-canon` targets.                      |
-| `Identity`                                                                       | Build script; emits the package version and build identity.                               |
-| [**Common**][Common] 🧑🏻‍🏭, **Composite**, **Compositional**, **Lexeme**, **Store** | Shared boundary support, assembly declaration, local lexeme and storage support.          |
+| Crate                                                                 | Purpose                                                                                   |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `bbtree`                                                              | Ordered `BBTreeMap` backing the asset cache; access is guarded by a read/write lock.      |
+| `memmap2`                                                             | Memory-mapped file I/O - zero-copy asset serving.                                         |
+| `moka`                                                                | Concurrent cache for canonical-path storage (8 192 cap, 60s TTI, successes and failures). |
+| `dunce`                                                               | Canonical path resolution without the Windows `\\?\` prefix.                              |
+| `once_cell`                                                           | `Lazy` for the process-global path-cache static.                                          |
+| `tokio`                                                               | Async runtime for the optional diagnostic logger.                                         |
+| `log`                                                                 | Diagnostic logging under the `asset-cache` and `path-canon` targets.                      |
+| `Identity`                                                            | Build script; emits the package version and build identity.                               |
+| [**Common**][Common] 🧑🏻‍🏭, **Composite**, **Compositional**, **Lexeme** | Shared boundary support, assembly declaration and local lexeme helpers.                   |
 
 ---
 
