@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let _Guard = Lock.lock().expect("cache lock");
 
 	let File = Temp::New("canon.txt", b"x");
@@ -10,11 +11,13 @@ fn Fn() {
 
 	assert_eq!(
 		First,
+
 		Canonicalize::Fn(&File.Path).expect("the path resolves again")
 	);
 
 	assert_eq!(
 		First,
+
 		CanonicalizeUncached::Fn(&File.Path).expect("uncached resolves too")
 	);
 
@@ -26,6 +29,7 @@ fn Fn() {
 
 	assert_eq!(
 		First,
+
 		Canonicalize::Fn(&File.Path).expect("the path re-resolves")
 	);
 }
@@ -36,4 +40,5 @@ use crate::PathCanon::{
 	Invalidate as PathInvalidate,
 	Stat,
 };
+
 use super::super::Support::{Lock::Lock, Temp::Struct as Temp};

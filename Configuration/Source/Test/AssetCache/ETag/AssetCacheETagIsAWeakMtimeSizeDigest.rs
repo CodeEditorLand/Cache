@@ -2,12 +2,14 @@
 
 #[test]
 fn Fn() {
+
 	let _Guard = Lock.lock().expect("cache lock");
 
 	let File = Temp::New("asset-etag.txt", b"abc");
 
 	let Expected = format!(
 		"W/\"{:x}-{:x}\"",
+
 		(std::fs::metadata(&File.Path)
 			.expect("metadata")
 			.modified()
@@ -15,11 +17,13 @@ fn Fn() {
 			.duration_since(std::time::UNIX_EPOCH)
 			.expect("mtime after epoch")
 			.as_millis() as u64),
+
 		3u64
 	);
 
 	assert_eq!(
 		LoadOrInsert::Fn(&File.Path).expect("the file is mapped").ETag,
+
 		Expected
 	);
 
@@ -38,4 +42,5 @@ fn Fn() {
 }
 
 use crate::AssetMemoryMap::{Invalidate as AssetInvalidate, LoadOrInsert};
+
 use super::super::super::Support::{Lock::Lock, Temp::Struct as Temp};

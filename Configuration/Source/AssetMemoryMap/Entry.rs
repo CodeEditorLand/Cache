@@ -39,6 +39,7 @@
 /// * `Brotli` — optional pre-compressed brotli sibling mapping.
 /// * `ETag` — weak validator from file mtime + size.
 pub struct Struct {
+
 	/// The `Mmap` mapping itself. Keep the entry alive as long as any
 	/// borrowed slice is used.
 	pub Mapping:Mmap,

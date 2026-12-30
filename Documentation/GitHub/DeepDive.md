@@ -35,16 +35,16 @@ rooted at `Configuration/Source/Library.rs`. It exposes two independent caches:
 - `PathCanon` - resolves lexical paths to canonical paths through
   `dunce::canonicalize` and remembers both successes and failures.
 
-| Item         | Value                                                                                                                                     |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Library      | [`Cache`][Cache] 📦 at `Configuration/Source/Library.rs`                                                                                  |
-| Build script | `Configuration/Build.rs`; emits the package version and build identity through `Identity`                                                 |
-| Edition      | `Rust` 2024                                                                                                                               |
-| Layout       | `Configuration/Source/` for code, `Test/` for integration tests                                                                           |
+| Item         | Value                                                                                                                                       |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Library      | [`Cache`][Cache] 📦 at `Configuration/Source/Library.rs`                                                                                     |
+| Build script | `Configuration/Build.rs`; emits the package version and build identity through `Identity`                                                   |
+| Edition      | `Rust` 2024                                                                                                                                 |
+| Layout       | `Configuration/Source/` for code, `Test/` for integration tests                                                                             |
 | Dependencies | [`Common`][Common] 🧑🏻‍🏭, `Composite`, `Compositional`, `Lexeme`, `Store`; `bbtree`, `dunce`, `log`, `memmap2`, `moka`, `once_cell`, `tokio` |
-| Assembly     | `Configuration/Source/Assembly.rs`: materials `AssetMemoryMap` and `PathCanon`, requires `clock`, provides `asset-map` and `path-canon`   |
-| Boundary     | `Configuration/Source/Boundary.rs`: product-plane gate delegated to `Common::Boundary`                                                    |
-| Tests        | `Test/Assembly.rs`, `Test/Boundary.rs` and the `cfg(test)` `Test` module                                                                  |
+| Assembly     | `Configuration/Source/Assembly.rs`: materials `AssetMemoryMap` and `PathCanon`, requires `clock`, provides `asset-map` and `path-canon`     |
+| Boundary     | `Configuration/Source/Boundary.rs`: product-plane gate delegated to `Common::Boundary`                                                      |
+| Tests        | `Test/Assembly.rs`, `Test/Boundary.rs` and the `cfg(test)` `Test` module                                                                    |
 
 The crate root declares `Template`, `AssetMemoryMap`, `Assembly`, `Boundary`,
 `PathCanon` and the `cfg(test)` `Test` module.
@@ -467,7 +467,7 @@ and tests that set the asset budget use the guard in
 | Path cache idle expiry | `60` seconds, reset on access                                                                         | `Configuration/Source/PathCanon/Cache.rs`                                                                             |
 | Path failure caching   | failures cached for the same idle TTL; `Invalidate` and `Clear` drop them                             | `Configuration/Source/PathCanon/Canonicalize.rs`, `Configuration/Source/PathCanon/Cache/Failure.rs`                   |
 | Diagnostic logger      | 30-second `debug` log under the `path-canon` target; warning and no-op without a `Tokio` runtime      | `Configuration/Source/PathCanon/SpawnDiagnosticLogger.rs`                                                             |
-| Brotli sibling         | optional `<file>.br`; missing sibling is ignored; [`Cache`][Cache] 📦 does not create it              | `Configuration/Source/AssetMemoryMap/LoadOrInsert.rs`                                                                 |
+| Brotli sibling         | optional `<file>.br`; missing sibling is ignored; [`Cache`][Cache] 📦 does not create it               | `Configuration/Source/AssetMemoryMap/LoadOrInsert.rs`                                                                 |
 | MIME mapping           | fixed case-insensitive table; unknown extension falls back to `application/octet-stream`              | `Configuration/Source/AssetMemoryMap/MIMEFromExtension.rs`                                                            |
 
 [`Cache`][Cache] 📦 has no configuration file and reads no environment variable

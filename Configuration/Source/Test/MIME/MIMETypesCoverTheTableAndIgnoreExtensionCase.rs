@@ -2,18 +2,22 @@
 
 #[test]
 fn Fn() {
+
 	assert_eq!(
 		MIMEFromExtension::Fn(Path::new("module.mjs")),
+
 		"application/javascript; charset=utf-8"
 	);
 
 	assert_eq!(
 		MIMEFromExtension::Fn(Path::new("module.cjs")),
+
 		"application/javascript; charset=utf-8"
 	);
 
 	assert_eq!(
 		MIMEFromExtension::Fn(Path::new("bundle.map")),
+
 		"application/json; charset=utf-8"
 	);
 
@@ -21,6 +25,7 @@ fn Fn() {
 
 	assert_eq!(
 		MIMEFromExtension::Fn(Path::new("index.htm")),
+
 		"text/html; charset=utf-8"
 	);
 
@@ -28,6 +33,7 @@ fn Fn() {
 
 	assert_eq!(
 		MIMEFromExtension::Fn(Path::new("Page.HTML")),
+
 		"text/html; charset=utf-8"
 	);
 
@@ -35,6 +41,7 @@ fn Fn() {
 
 	assert_eq!(
 		MIMEFromExtension::Fn(Path::new("README.MD")),
+
 		"text/markdown; charset=utf-8"
 	);
 }
