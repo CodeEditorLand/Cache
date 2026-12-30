@@ -43,7 +43,7 @@
 library crate consumed by [`Mountain`][Mountain] ⛰️ and any [`Land`][Land] 🏞️
 embedder; never reads `Research/Keys`, driver crates or `Research/` artifacts;
 boundary audited by `Cache::Boundary` (`Configuration/Source/Boundary.rs`) and
-the workspace `Maintain::Boundary` gate (`MaintainBoundary` /
+the workspace `Boundary` gate (`MaintainBoundary` /
 `ElementBoundary`).
 
 Process-Wide Caching Primitives for Land 🏞️
