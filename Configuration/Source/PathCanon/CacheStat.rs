@@ -34,7 +34,7 @@ pub struct PathCanonCacheStatRow {
 }
 
 /// Kind subject for one canonical-path cache occupancy measurement row.
-Common::Notice::Define_Notice_Kind!(PathCacheStatKind, "PathCacheStat", PathCanonCacheStatRow, Columns = ["Entries", "WeightedSize"]);
+Common::Define_Notice_Kind!(PathCacheStatKind, "PathCacheStat", PathCanonCacheStatRow, Columns = ["Entries", "WeightedSize"]);
 
 /// Canonical Container measurement row for one canonical-path cache occupancy snapshot.
 pub type PathCacheStat = Common::Notice::Container<PathCacheStatKind>;

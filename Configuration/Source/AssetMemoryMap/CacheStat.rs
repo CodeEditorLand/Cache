@@ -47,7 +47,7 @@ pub struct AssetMemoryMapCacheStat {
 }
 
 // Kind subject for one asset cache occupancy measurement row.
-Common::Notice::Define_Notice_Kind!(AssetCacheStatKind, "AssetCacheStat", AssetMemoryMapCacheStat, Columns = ["Entries", "BrotliEntries", "Bytes", "BrotliBytes"]);
+Common::Define_Notice_Kind!(AssetCacheStatKind, "AssetCacheStat", AssetMemoryMapCacheStat, Columns = ["Entries", "BrotliEntries", "Bytes", "BrotliBytes"]);
 
 /// Canonical Container measurement row for one asset cache occupancy snapshot.
 pub type AssetCacheStat = Common::Notice::Container<AssetCacheStatKind>;
