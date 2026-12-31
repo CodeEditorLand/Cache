@@ -46,7 +46,7 @@ pub struct AssetMemoryMapCacheStat {
 	pub BrotliBytes:usize,
 }
 
-/// Kind subject for one asset cache occupancy measurement row.
+// Kind subject for one asset cache occupancy measurement row.
 Common::Notice::Define_Notice_Kind!(AssetCacheStatKind, "AssetCacheStat", AssetMemoryMapCacheStat, Columns = ["Entries", "BrotliEntries", "Bytes", "BrotliBytes"]);
 
 /// Canonical Container measurement row for one asset cache occupancy snapshot.
