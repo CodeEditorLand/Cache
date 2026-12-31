@@ -65,7 +65,7 @@ mod Tick;
 ///
 /// let entry = LoadOrInsert::Fn(Path::new("/path/to/asset.js")).unwrap();
 /// ```
-pub fn Fn(Path:&Path) -> std::io::Result<Arc<Entry::Struct>> {
+pub fn Fn(Path:&Path) -> std::io::Result<Arc<Entry::AssetMemoryMapEntryRow>> {
 	if let Some(Existing) =
 		Map::Fn().read().ok().and_then(|Map| Map.get(Path).cloned())
 	{
@@ -80,7 +80,7 @@ pub fn Fn(Path:&Path) -> std::io::Result<Arc<Entry::Struct>> {
 
 	let Length = Metadata.len() as usize;
 
-	let ETag = Entry::Struct::WeakETag(
+	let ETag = Entry::AssetMemoryMapEntryRow::WeakETag(
 		Metadata
 			.modified()
 			.ok()
@@ -109,7 +109,7 @@ pub fn Fn(Path:&Path) -> std::io::Result<Arc<Entry::Struct>> {
 
 	let MIME = MIMEFromExtension::Fn(Path);
 
-	let MarkerEntry = Arc::new(Entry::Struct {
+	let MarkerEntry = Arc::new(Entry::AssetMemoryMapEntryRow {
 		Brotli,
 		ETag,
 		LastUsed:std::sync::atomic::AtomicU64::new(Tick::Fn()),

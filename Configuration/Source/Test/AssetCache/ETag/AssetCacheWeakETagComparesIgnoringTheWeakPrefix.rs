@@ -20,7 +20,7 @@ fn Fn() {
 	);
 
 	let Other =
-		crate::AssetMemoryMap::Entry::Struct::WeakETag(0, Mapped.Length);
+		crate::AssetMemoryMap::Entry::AssetMemoryMapEntryRow::WeakETag(0, Mapped.Length);
 
 	assert!(
 		!Mapped.MatchesWeakETag(&Other),
@@ -31,4 +31,4 @@ fn Fn() {
 }
 
 use crate::AssetMemoryMap::{Invalidate as AssetInvalidate, LoadOrInsert};
-use super::super::super::Support::{Lock::Lock, Temp::Struct as Temp};
+use super::super::super::Support::{Lock::Lock, Temp::SupportTemp as Temp};

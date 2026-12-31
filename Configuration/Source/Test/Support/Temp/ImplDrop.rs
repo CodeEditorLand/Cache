@@ -1,6 +1,6 @@
 //! # Cache::Test::Support::Temp::ImplDrop: removes the temporary file and any brotli sibling
 
-impl Drop for super::Struct {
+impl Drop for super::SupportTemp {
 	/// Removes the temporary file and any brotli sibling.
 	fn drop(&mut self) {
 		let _ = std::fs::remove_file(&self.Path);

@@ -9,7 +9,7 @@
 //!
 //! - Returns `None` when no sibling was mapped.
 
-impl Struct {
+impl AssetMemoryMapEntryRow {
 	/// Returns the byte length of the brotli-precompressed sibling, if any.
 	///
 	/// Useful for setting the `Content-Length` header when serving the
@@ -19,4 +19,4 @@ impl Struct {
 	}
 }
 
-use super::Struct;
+use super::AssetMemoryMapEntryRow;

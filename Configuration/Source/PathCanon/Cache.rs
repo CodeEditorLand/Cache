@@ -25,7 +25,7 @@
 /// and a 60-second time-to-idle that resets on each access.
 ///
 /// Lazily initialised on first access via [`Lazy`].
-pub static Static:Lazy<Cache<PathBuf, Result<PathBuf, Failure::Struct>>> =
+pub static Static:Lazy<Cache<PathBuf, Result<PathBuf, Failure::CacheFailure>>> =
 	Lazy::new(|| {
 		Cache::builder()
 			.max_capacity(8192)

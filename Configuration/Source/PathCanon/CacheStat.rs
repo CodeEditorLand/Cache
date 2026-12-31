@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Struct { Entries, WeightedSize }`: the occupancy snapshot returned by
-//!   `PathCanon::Stat::Fn`.
+//! - `Struct { Entries, WeightedSize }`: the occupancy body returned by
+//!   `PathCanon::Stat::Fn`; `PathCacheStatKind`/`PathCacheStat` are the
+//!   canonical Container measurement row.
 //! - `MUST` report both a count and a size, so an entry count is never
 //!   presented as a memory cost.
 //!
@@ -23,11 +24,17 @@
 ///
 /// let Snapshot = CacheStat::Struct { Entries:42, WeightedSize:65536 };
 /// ```
-#[derive(Debug, Clone, Copy)]
-pub struct Struct {
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PathCanonCacheStatRow {
 	/// Number of entries currently held in the cache.
 	pub Entries:usize,
 
 	/// Total weighted size (byte-estimate) of all cached entries.
 	pub WeightedSize:usize,
 }
+
+/// Kind subject for one canonical-path cache occupancy measurement row.
+Common::Notice::Define_Notice_Kind!(PathCacheStatKind, "PathCacheStat", PathCanonCacheStatRow, Columns = ["Entries", "WeightedSize"]);
+
+/// Canonical Container measurement row for one canonical-path cache occupancy snapshot.
+pub type PathCacheStat = Common::Notice::Container<PathCacheStatKind>;

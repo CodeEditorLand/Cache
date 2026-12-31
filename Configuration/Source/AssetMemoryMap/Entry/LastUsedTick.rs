@@ -8,11 +8,11 @@
 //!
 //! - Relaxed atomic load only.
 
-impl Struct {
+impl AssetMemoryMapEntryRow {
 	/// Return the last use tick recorded by `Touch`.
 	pub fn LastUsedTick(&self) -> u64 {
 		self.LastUsed.load(std::sync::atomic::Ordering::Relaxed)
 	}
 }
 
-use super::Struct;
+use super::AssetMemoryMapEntryRow;

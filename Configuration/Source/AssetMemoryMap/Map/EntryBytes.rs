@@ -10,7 +10,7 @@
 
 /// Bytes one entry holds in the cache: the main mapping plus any brotli
 /// sibling mapping.
-pub(super) fn Fn(Entry:&Entry::Struct) -> usize {
+pub(super) fn Fn(Entry:&Entry::AssetMemoryMapEntryRow) -> usize {
 	Entry.Length + Entry.BrotliLength().unwrap_or(0)
 }
 

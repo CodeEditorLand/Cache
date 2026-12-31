@@ -8,17 +8,17 @@ fn Fn() {
 
 	crate::PathCanon::Cache::Static.run_pending_tasks();
 
-	assert_eq!(Stat::Fn().Entries, 0, "clear leaves no entries");
+	assert_eq!(Stat::Fn().Body.Entries, 0, "clear leaves no entries");
 
 	let File = Temp::New("canon-clear.txt", b"x");
 
 	let First = Canonicalize::Fn(&File.Path).expect("the path resolves");
 
-	assert!(Stat::Fn().Entries >= 1);
+	assert!(Stat::Fn().Body.Entries >= 1);
 
 	PathClear::Fn();
 
-	assert_eq!(Stat::Fn().Entries, 0, "clear drops the cached path");
+	assert_eq!(Stat::Fn().Body.Entries, 0, "clear drops the cached path");
 
 	assert_eq!(
 		First,
@@ -29,4 +29,4 @@ fn Fn() {
 }
 
 use crate::PathCanon::{Canonicalize, Clear as PathClear, Stat};
-use super::super::Support::{Lock::Lock, Temp::Struct as Temp};
+use super::super::Support::{Lock::Lock, Temp::SupportTemp as Temp};

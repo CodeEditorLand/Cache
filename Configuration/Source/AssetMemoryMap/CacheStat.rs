@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Struct { Entries, BrotliEntries, Bytes, BrotliBytes }`: the occupancy
-//!   snapshot returned by `AssetMemoryMap::Stat::Fn`.
+//!   body returned by `AssetMemoryMap::Stat::Fn`; `AssetCacheStatKind`/
+//!   `AssetCacheStat` are the canonical Container measurement row.
 //! - `MUST` report both an entry count and byte totals, so a byte total cannot
 //!   be mistaken for a number of assets.
 //!
@@ -30,8 +31,8 @@
 /// 	BrotliBytes:32_000_000,
 /// };
 /// ```
-#[derive(Debug, Clone, Copy)]
-pub struct Struct {
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct AssetMemoryMapCacheStat {
 	/// Number of entries currently in the cache.
 	pub Entries:usize,
 
@@ -44,3 +45,9 @@ pub struct Struct {
 	/// Total precompressed brotli bytes across all brotli entries.
 	pub BrotliBytes:usize,
 }
+
+/// Kind subject for one asset cache occupancy measurement row.
+Common::Notice::Define_Notice_Kind!(AssetCacheStatKind, "AssetCacheStat", AssetMemoryMapCacheStat, Columns = ["Entries", "BrotliEntries", "Bytes", "BrotliBytes"]);
+
+/// Canonical Container measurement row for one asset cache occupancy snapshot.
+pub type AssetCacheStat = Common::Notice::Container<AssetCacheStatKind>;

@@ -26,7 +26,7 @@
 ///
 /// `Some(Arc<Entry::Struct>)` when `Path` already held an entry, `None`
 /// otherwise.
-pub fn Fn(Path:&Path, Entry:Arc<Entry::Struct>) -> Option<Arc<Entry::Struct>> {
+pub fn Fn(Path:&Path, Entry:Arc<Entry::AssetMemoryMapEntryRow>) -> Option<Arc<Entry::AssetMemoryMapEntryRow>> {
 	let Ok(mut Map) = super::Fn().write() else {
 		return None;
 	};

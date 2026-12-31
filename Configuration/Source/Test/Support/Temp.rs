@@ -1,7 +1,7 @@
 //! # Cache::Test::Support::Temp: a unique temporary file holding `Body`, removed on drop
 
 /// A unique temporary file holding `Body`, removed on drop.
-pub(crate) struct Struct {
+pub(crate) struct SupportTemp {
 	/// Path of the temporary file.
 	pub(crate) Path:PathBuf,
 }

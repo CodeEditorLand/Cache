@@ -9,11 +9,11 @@
 //!
 //! - Reconstructs from the kind and message only.
 
-impl Struct {
+impl CacheFailure {
 	/// Rebuilds an `std::io::Error` from this remembered failure.
 	pub fn IntoError(self) -> std::io::Error {
 		std::io::Error::new(self.Kind, self.Message)
 	}
 }
 
-use super::Struct;
+use super::CacheFailure;

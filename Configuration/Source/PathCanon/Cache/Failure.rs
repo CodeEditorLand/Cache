@@ -5,6 +5,9 @@
 //! - `Struct`: a failed canonicalisation remembered by the cache (`Kind`,
 //!   `Message`).
 //! - `Capture::Fn` captures an I/O error; `IntoError::Fn` rebuilds one.
+//! - Classification: error payload (slot payload / Atom), not a Container row;
+//!   the Container measurement rows for cache occupancy are
+//!   `PathCanon::CacheStat::PathCacheStat`.
 //!
 //! ## Limits
 //!
@@ -19,7 +22,7 @@ pub mod IntoError;
 /// `std::io::Error` is not `Clone`, so the cache keeps the stable parts needed
 /// to reconstruct an equivalent error for every later hit.
 #[derive(Clone, Debug)]
-pub struct Struct {
+pub struct CacheFailure {
 	/// The error category reported by `dunce::canonicalize`.
 	pub Kind:ErrorKind,
 

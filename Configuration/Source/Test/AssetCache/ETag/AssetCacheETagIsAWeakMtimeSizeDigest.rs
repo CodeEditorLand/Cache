@@ -38,4 +38,4 @@ fn Fn() {
 }
 
 use crate::AssetMemoryMap::{Invalidate as AssetInvalidate, LoadOrInsert};
-use super::super::super::Support::{Lock::Lock, Temp::Struct as Temp};
+use super::super::super::Support::{Lock::Lock, Temp::SupportTemp as Temp};

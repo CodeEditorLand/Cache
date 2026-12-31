@@ -45,8 +45,8 @@
 /// let entry = map.read().unwrap().get(&PathBuf::from("key")).cloned();
 /// assert!(entry.is_none());
 /// ```
-pub fn Fn() -> &'static RwLock<BBTreeMap<PathBuf, Arc<Entry::Struct>>> {
-	static Cache:OnceLock<RwLock<BBTreeMap<PathBuf, Arc<Entry::Struct>>>> =
+pub fn Fn() -> &'static RwLock<BBTreeMap<PathBuf, Arc<Entry::AssetMemoryMapEntryRow>>> {
+	static Cache:OnceLock<RwLock<BBTreeMap<PathBuf, Arc<Entry::AssetMemoryMapEntryRow>>>> =
 		OnceLock::new();
 
 	Cache.get_or_init(|| RwLock::new(BBTreeMap::new()))

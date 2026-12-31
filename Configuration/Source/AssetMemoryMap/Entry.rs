@@ -15,6 +15,9 @@
 //!   comparison, ignoring an optional `W/` prefix on either side.
 //! - `MUST` keep the metadata (`MIME`, `Length`, `ETag`) computed once at load
 //!   time.
+//! - Classification: operational cache resource (owns `Mmap` and `AtomicU64`),
+//!   not a Container row; the Container measurement rows for cache occupancy are
+//!   `AssetMemoryMap::CacheStat::AssetCacheStat`.
 //!
 //! ## Limits
 //!
@@ -38,7 +41,7 @@
 /// * `Length` — file size at memory-map time.
 /// * `Brotli` — optional pre-compressed brotli sibling mapping.
 /// * `ETag` — weak validator from file mtime + size.
-pub struct Struct {
+pub struct AssetMemoryMapEntryRow {
 	/// The `Mmap` mapping itself. Keep the entry alive as long as any
 	/// borrowed slice is used.
 	pub Mapping:Mmap,

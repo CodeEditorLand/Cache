@@ -23,13 +23,21 @@ fn Fn() {
 
 	let Snapshot = AssetStat::Fn();
 
-	assert_eq!(Snapshot.Entries, 2);
+	assert!(Snapshot.Validate().is_ok());
 
-	assert_eq!(Snapshot.Bytes, 15);
+	assert_eq!(Snapshot.NoticeID, "Cache.AssetMemoryMap");
 
-	assert_eq!(Snapshot.BrotliEntries, 1);
+	assert_eq!(Snapshot.Body.Entries, 2);
 
-	assert_eq!(Snapshot.BrotliBytes, 4);
+	assert_eq!(Snapshot.Body.Bytes, 15);
+
+	assert_eq!(Snapshot.Body.BrotliEntries, 1);
+
+	assert_eq!(Snapshot.Body.BrotliBytes, 4);
+
+	assert_eq!(Snapshot.Measure.Count.Value(), 2);
+
+	assert_eq!(Snapshot.Measure.Weight.Value(), 15);
 
 	AssetInvalidate::Fn(&Plain.Path);
 
@@ -46,4 +54,4 @@ use crate::AssetMemoryMap::{
 	LoadOrInsert,
 	Stat as AssetStat,
 };
-use super::super::super::Support::{Lock::Lock, Temp::Struct as Temp};
+use super::super::super::Support::{Lock::Lock, Temp::SupportTemp as Temp};

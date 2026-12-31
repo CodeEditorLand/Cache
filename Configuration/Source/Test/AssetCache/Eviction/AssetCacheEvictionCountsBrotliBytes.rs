@@ -50,7 +50,7 @@ use std::path::PathBuf;
 
 use crate::AssetMemoryMap::{Clear as AssetClear, LoadOrInsert};
 use super::super::super::Support::{
-	BudgetEnv::Struct as BudgetEnv,
+	BudgetEnv::BudgetEnvironment as BudgetEnv,
 	Lock::Lock,
-	Temp::Struct as Temp,
+	Temp::SupportTemp as Temp,
 };

@@ -20,7 +20,7 @@ fn Fn() {
 
 	crate::PathCanon::Cache::Static.run_pending_tasks();
 
-	assert!(Stat::Fn().Entries >= 1);
+	assert!(Stat::Fn().Body.Entries >= 1);
 
 	PathInvalidate::Fn(&File.Path);
 
@@ -36,4 +36,4 @@ use crate::PathCanon::{
 	Invalidate as PathInvalidate,
 	Stat,
 };
-use super::super::Support::{Lock::Lock, Temp::Struct as Temp};
+use super::super::Support::{Lock::Lock, Temp::SupportTemp as Temp};

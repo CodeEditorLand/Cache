@@ -79,4 +79,4 @@ pub fn Fn(Path:&Path) -> std::io::Result<PathBuf> {
 
 use std::path::{Path, PathBuf};
 
-use crate::PathCanon::Cache::{Failure::Struct as Failure, Static};
+use crate::PathCanon::Cache::{Failure::CacheFailure as Failure, Static};

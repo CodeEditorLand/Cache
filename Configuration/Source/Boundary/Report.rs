@@ -11,7 +11,7 @@
 //! - Scans text, not a Rust AST.
 
 /// Builds the boundary report for `CacheRoot`.
-pub fn Fn(CacheRoot:&Path) -> Result<Summary::Type, String> {
+pub fn Fn(CacheRoot:&Path) -> Result<Summary::BoundarySummaryType, String> {
 	Common::Boundary::Report_With(CacheRoot, true)
 }
 

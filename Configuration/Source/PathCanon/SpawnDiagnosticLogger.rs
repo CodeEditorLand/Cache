@@ -37,7 +37,7 @@ pub fn Fn() {
 		// Runtime present: spawn the logger task. The `JoinHandle` is
 		// discarded, so callers cannot await or cancel it.
 		let _ = Hosted::Execution::Spawn::Owned(
-			Hosted::Execution::Lane::Enum::Background,
+			Hosted::Execution::Lane::ExecutionLane::Background,
 			async {
 				let mut Interval =
 					tokio::time::interval(Duration::from_secs(30));
@@ -54,9 +54,9 @@ pub fn Fn() {
 
 						"entries={} weighted={}",
 
-						Snapshot.Entries,
+						Snapshot.Body.Entries,
 
-						Snapshot.WeightedSize
+						Snapshot.Body.WeightedSize
 					);
 				}
 			},
