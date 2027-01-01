@@ -148,7 +148,8 @@ The generated Rust API documentation is under `Documentation/Rust/doc/`.
   and its declared external crates. `Configuration/Source/Boundary.rs` delegates
   the forbidden dependency and token tables to `Common::Boundary`.
   [`Cache`][Cache] 📦 has no generated tree and does not read Water ledgers;
-  Water is a retired research archive, not a current Element.
+  [`Water`][Water] 💧 is one of the 17 Elements, a retired VS Code parity
+  research archive excluded from the root Cargo workspace.
 - **No network or telemetry.** [`Cache`][Cache] 📦 opens no socket and emits no
   OTLP or analytics telemetry. Its diagnostic output is `log` lines under the
   `asset-cache` and `path-canon` targets.

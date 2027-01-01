@@ -475,7 +475,7 @@ otherwise be recomputed. It never changes what happens - only how fast.
 | --------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [**Mountain**][Mountain] ⛰️ | `AssetMemoryMap` | `Element/Mountain/Configuration/Source/Binary/Build/Builder/Scheme/VSCodeFileSchemeHandlerInner.rs` calls `LoadOrInsert::Fn` for `vscode-file://` assets, checks `Entry.ETag`, and serves `AsBrotliSlice` when the request offers `br`   |
 | [**Mountain**][Mountain] ⛰️ | `PathCanon`      | `Element/Mountain/Configuration/Source/Environment/Core/Utility/PathSecurity/Fn.rs` and `Element/Mountain/Configuration/Source/Environment/Core/Utility/PathSecurity/IsTrustedSystemPath.rs` call `Canonicalize::Fn` for fs-scope checks |
-| [**Wind**][Wind] 🍃         | none directly    | Receives zero-copy bodies indirectly via [`Mountain`][Mountain] ⛰️'s `vscode-file://` scheme handler; no direct [`Cache`][Cache] 📦 calls                                                                                                  |
+| [**Wind**][Wind] 🍃         | none directly    | Receives zero-copy bodies indirectly via [`Mountain`][Mountain] ⛰️'s `vscode-file://` scheme handler; no direct [`Cache`][Cache] 📦 calls                                                                                                |
 | [**Exchange**][Exchange] 🔁 | Catalog          | `Exchange::Catalog::Fn` returns the typed catalog summary, which records Cache's `asset-map` and `path-canon` capabilities with the `clock` requirement                                                                                  |
 | **Any Land embedder**       | Both caches      | Embedder-agnostic - depend on the crate and call the `Fn` entry points                                                                                                                                                                   |
 
@@ -623,12 +623,12 @@ fn main() -> std::io::Result<()> {
 
 [`Cache`][Cache] 📦 is designed to integrate with:
 
-| Target                      | Integration                                                                                                                                |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| [**Mountain**][Mountain] ⛰️ | Primary consumer - `vscode-file://` scheme handler asset serving and fs-scope security gates                                               |
+| Target                      | Integration                                                                                                                                  |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| [**Mountain**][Mountain] ⛰️ | Primary consumer - `vscode-file://` scheme handler asset serving and fs-scope security gates                                                 |
 | [**Wind**][Wind] 🍃         | Indirect consumer - zero-copy response bodies arrive through [`Mountain`][Mountain] ⛰️'s scheme handler; no direct [`Cache`][Cache] 📦 calls |
 | [**Exchange**][Exchange] 🔁 | Generated catalog records [`Cache`][Cache] 📦's assembly materials, `clock` requirement and `asset-map`/`path-canon` capabilities            |
-| **Any Land embedder**       | `AssetMemoryMap` and `PathCanon` are embedder-agnostic - consume from any Rust crate via cargo dependency                                  |
+| **Any Land embedder**       | `AssetMemoryMap` and `PathCanon` are embedder-agnostic - consume from any Rust crate via cargo dependency                                    |
 
 ---
 

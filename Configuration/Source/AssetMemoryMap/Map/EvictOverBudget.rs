@@ -13,6 +13,7 @@
 /// never evicting `Keep`. Caller holds the map's write lock.
 pub(super) fn Fn(
 	Map: &mut BBTreeMap<PathBuf, Arc<Entry::AssetMemoryMapEntryRow>>,
+
 	Keep: &Path,
 ) {
 	let Budget = Budget::Fn();

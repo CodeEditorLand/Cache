@@ -28,6 +28,7 @@
 /// entry, `None` otherwise.
 pub fn Fn(
 	Path: &Path,
+
 	Entry: Arc<Entry::AssetMemoryMapEntryRow>,
 ) -> Option<Arc<Entry::AssetMemoryMapEntryRow>> {
 	let Ok(mut Map) = super::Fn().write() else {
