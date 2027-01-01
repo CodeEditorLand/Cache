@@ -46,6 +46,7 @@
 /// assert!(entry.is_none());
 /// ```
 pub fn Fn() -> &'static RwLock<BBTreeMap<PathBuf, Arc<Entry::AssetMemoryMapEntryRow>>> {
+
 	static Cache:OnceLock<RwLock<BBTreeMap<PathBuf, Arc<Entry::AssetMemoryMapEntryRow>>>> =
 		OnceLock::new();
 

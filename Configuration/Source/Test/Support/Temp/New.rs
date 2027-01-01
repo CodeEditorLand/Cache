@@ -1,6 +1,7 @@
 //! # Cache::Test::Support::Temp::New: creates a unique temporary file and writes its body
 
 impl super::SupportTemp {
+
 	/// Creates a unique temporary file with `<Suffix>` in its name holding
 	/// `<Body>`, and writes the body to disk.
 	pub(crate) fn New(Suffix:&str, Body:&[u8]) -> Self {
@@ -10,8 +11,11 @@ impl super::SupportTemp {
 
 		let Path = std::env::temp_dir().join(format!(
 			"Cache-Test-{}-{}-{}",
+
 			std::process::id(),
+
 			Index,
+
 			Suffix
 		));
 

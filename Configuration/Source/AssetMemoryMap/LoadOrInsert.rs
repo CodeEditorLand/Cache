@@ -66,8 +66,10 @@ mod Tick;
 /// let entry = LoadOrInsert::Fn(Path::new("/path/to/asset.js")).unwrap();
 /// ```
 pub fn Fn(Path:&Path) -> std::io::Result<Arc<Entry::AssetMemoryMapEntryRow>> {
+
 	if let Some(Existing) =
 		Map::Fn().read().ok().and_then(|Map| Map.get(Path).cloned())
+
 	{
 		Existing.Touch(Tick::Fn());
 
@@ -86,6 +88,7 @@ pub fn Fn(Path:&Path) -> std::io::Result<Arc<Entry::AssetMemoryMapEntryRow>> {
 			.ok()
 			.and_then(Hosted::Time::Unix_Millis::Checked)
 			.unwrap_or(0),
+
 		Length,
 	);
 

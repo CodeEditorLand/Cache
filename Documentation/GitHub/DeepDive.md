@@ -35,16 +35,16 @@ rooted at `Configuration/Source/Library.rs`. It exposes two independent caches:
 - `PathCanon` - resolves lexical paths to canonical paths through
   `dunce::canonicalize` and remembers both successes and failures.
 
-| Item         | Value                                                                                                                                     |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Library      | [`Cache`][Cache] 📦 at `Configuration/Source/Library.rs`                                                                                  |
-| Build script | `Configuration/Build.rs`; emits the package version and build identity through `Identity`                                                 |
-| Edition      | `Rust` 2024                                                                                                                               |
-| Layout       | `Configuration/Source/` for code, `Test/` for integration tests                                                                           |
-| Dependencies | [`Common`][Common] 🧑🏻‍🏭, `Composite`, `Compositional`, `Lexeme`, `Store`; `bbtree`, `dunce`, `log`, `memmap2`, `moka`, `once_cell`, `tokio` |
-| Assembly     | `Configuration/Source/Assembly.rs`: materials `AssetMemoryMap` and `PathCanon`, requires `clock`, provides `asset-map` and `path-canon`   |
-| Boundary     | `Configuration/Source/Boundary.rs`: product-plane gate delegated to `Common::Boundary`                                                    |
-| Tests        | `Test/Assembly.rs`, `Test/Boundary.rs` and the `cfg(test)` `Test` module                                                                  |
+| Item         | Value                                                                                                                                      |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Library      | [`Cache`][Cache] 📦 at `Configuration/Source/Library.rs`                                                                                   |
+| Build script | `Configuration/Build.rs`; emits the package version and build identity through `Identity`                                                  |
+| Edition      | `Rust` 2024                                                                                                                                |
+| Layout       | `Configuration/Source/` for code, `Test/` for integration tests                                                                            |
+| Dependencies | [`Common`][Common] 🧑🏻‍🏭, `Composite`, `Compositional`, `Hosted`, `Lexeme`; `bbtree`, `dunce`, `log`, `memmap2`, `moka`, `once_cell`, `tokio` |
+| Assembly     | `Configuration/Source/Assembly.rs`: materials `AssetMemoryMap` and `PathCanon`, requires `clock`, provides `asset-map` and `path-canon`    |
+| Boundary     | `Configuration/Source/Boundary.rs`: product-plane gate delegated to `Common::Boundary`                                                     |
+| Tests        | `Test/Assembly.rs`, `Test/Boundary.rs` and the `cfg(test)` `Test` module                                                                   |
 
 The crate root declares `Template`, `AssetMemoryMap`, `Assembly`, `Boundary`,
 `PathCanon` and the `cfg(test)` `Test` module.
@@ -64,9 +64,9 @@ under the `asset-cache` and `path-canon` targets.
 ### The Map 🧭
 
 `Configuration/Source/AssetMemoryMap/Map.rs` owns the process-wide map. It is an
-ordered `BBTreeMap` keyed by `PathBuf` with `Arc<Entry::AssetMemoryMapEntryRow>` values, created
-once on first access through `OnceLock` and guarded by an `RwLock`. Reads take
-the read lock; insertion and eviction take one write lock.
+ordered `BBTreeMap` keyed by `PathBuf` with `Arc<Entry::AssetMemoryMapEntryRow>`
+values, created once on first access through `OnceLock` and guarded by an
+`RwLock`. Reads take the read lock; insertion and eviction take one write lock.
 
 **`Configuration/Source/AssetMemoryMap/Map.rs`**
 
@@ -128,10 +128,10 @@ either side.
 > [!IMPORTANT]
 >
 > The entry never copies the file: the slices borrow the `Mmap`, so the caller
-> must keep the `Arc<Entry::AssetMemoryMapEntryRow>` alive while any slice is used. `ETag` is a
-> weak validator from mtime and size at map time; `MatchesWeakETag` never
-> upgrades it to a strong comparison. The file must not be truncated underneath
-> the mapping for its lifetime.
+> must keep the `Arc<Entry::AssetMemoryMapEntryRow>` alive while any slice is
+> used. `ETag` is a weak validator from mtime and size at map time;
+> `MatchesWeakETag` never upgrades it to a strong comparison. The file must not
+> be truncated underneath the mapping for its lifetime.
 
 ### Load Or Insert 🔄
 
@@ -183,9 +183,10 @@ is case-insensitive; an unknown or absent extension falls back to
 
 `Configuration/Source/AssetMemoryMap/Stat.rs` holds the map's read lock while
 scanning every entry and sums the entry count, uncompressed bytes, Brotli entry
-count and Brotli bytes into `CacheStat::AssetMemoryMapCacheStat`. `CacheStat` reports both counts
-and byte totals, so a byte total is never mistaken for a number of assets. The
-snapshot describes the map at one instant and is not updated afterwards.
+count and Brotli bytes into `CacheStat::AssetMemoryMapCacheStat`. `CacheStat`
+reports both counts and byte totals, so a byte total is never mistaken for a
+number of assets. The snapshot describes the map at one instant and is not
+updated afterwards.
 
 `Invalidate::Fn` removes the entry for one exact key and returns it when
 present; another spelling of the same file stays cached. `Clear::Fn` collects
@@ -248,8 +249,8 @@ only by the idle TTL, capacity pressure, `Invalidate` or `Clear`.
 form of a path or runs `dunce::canonicalize` on a miss. A cached success is
 returned directly; a cached failure is rebuilt from its remembered kind and
 message. On a miss, a success is inserted as `Ok(canonical)` and a failure is
-captured as `Err(Failure::CacheFailure)` and inserted before the original error is
-returned.
+captured as `Err(Failure::CacheFailure)` and inserted before the original error
+is returned.
 
 **`Configuration/Source/PathCanon/Canonicalize.rs`**
 
@@ -257,10 +258,10 @@ returned.
 pub fn Fn(Path:&Path) -> std::io::Result<PathBuf>
 ```
 
-`Failure::CacheFailure` in `Configuration/Source/PathCanon/Cache/Failure.rs` keeps
-only `Kind` and `Message`; `Capture` converts an `std::io::Error` into that
-shape and `IntoError` rebuilds an equivalent error. The original raw OS code is
-not preserved.
+`Failure::CacheFailure` in `Configuration/Source/PathCanon/Cache/Failure.rs`
+keeps only `Kind` and `Message`; `Capture` converts an `std::io::Error` into
+that shape and `IntoError` rebuilds an equivalent error. The original raw OS
+code is not preserved.
 
 Failures are cached for the same 60-second idle TTL. A path created after a
 failed lookup stays refused until the entry expires or `Invalidate` or `Clear`
@@ -282,9 +283,9 @@ dropped as the cache processes them.
 
 `Configuration/Source/PathCanon/Stat.rs` settles pending maintenance with
 `run_pending_tasks()`, then reads `entry_count()` and `weighted_size()` from the
-cache. `CacheStat::PathCanonCacheStatRow` reports `Entries` and `WeightedSize`. `WeightedSize`
-is moka's byte estimate, not a measured allocation size. The snapshot may
-briefly block the cache while pending maintenance settles.
+cache. `CacheStat::PathCanonCacheStatRow` reports `Entries` and `WeightedSize`.
+`WeightedSize` is moka's byte estimate, not a measured allocation size. The
+snapshot may briefly block the cache while pending maintenance settles.
 
 ### Diagnostic Logger 📡
 
@@ -481,20 +482,15 @@ and `path-canon` targets.
 
 ## Related Documentation 📚
 
-- [Cache Architecture](https://github.com/CodeEditorLand/Cache/tree/Current/Documentation/GitHub/Architecture.md) -
-  module map, data flow, configuration and consumers
-- [Cache README](https://github.com/CodeEditorLand/Cache/tree/Current/Documentation/GitHub/README.md) -
-  documentation index, shape, source map and boundaries
-- [Mountain](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/Architecture.md) ⛰️ -
-  primary consumer
-- [Wind](https://github.com/CodeEditorLand/Wind/tree/Current/Documentation/GitHub/Architecture.md) 🍃 -
-  indirect consumer through [Mountain][Mountain] ⛰️
-- [Common](https://github.com/CodeEditorLand/Common/tree/Current/Documentation/GitHub/Architecture.md) 🧑🏻‍🏭 -
-  shared boundary and types
-- [Land Architecture](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/Architecture.md) -
-  system architecture
-- [BuildPipeline](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/BuildPipeline.md) -
-  build pipeline
+- [Cache Architecture][CacheArch] - module map, data flow, configuration and
+  consumers
+- [Cache README][CacheReadme] - documentation index, shape, source map and
+  boundaries
+- [Mountain][MountainArch] ⛰️ - primary consumer
+- [Wind][WindArch] 🍃 - indirect consumer through [Mountain][Mountain] ⛰️
+- [Common][CommonArch] 🧑🏻‍🏭 - shared boundary and types
+- [Land Architecture][LandArch] - system architecture
+- [BuildPipeline][LandBuild] - build pipeline
 
 ---
 
@@ -507,22 +503,52 @@ and `path-canon` targets.
 
 ## Reference Links 🔗
 
-[Air]: https://github.com/CodeEditorLand/Air
-[Cache]: https://github.com/CodeEditorLand/Cache
-[Cocoon]: https://github.com/CodeEditorLand/Cocoon
-[Common]: https://github.com/CodeEditorLand/Common
-[Echo]: https://github.com/CodeEditorLand/Echo
+[Air]:
+	https://github.com/CodeEditorLand/Air/blob/Current/Documentation/GitHub/README.md
+[Cache]:
+	https://github.com/CodeEditorLand/Cache/blob/Current/Documentation/GitHub/README.md
+[Cocoon]:
+	https://github.com/CodeEditorLand/Cocoon/blob/Current/Documentation/GitHub/README.md
+[Common]:
+	https://github.com/CodeEditorLand/Common/blob/Current/Documentation/GitHub/README.md
+[Echo]:
+	https://github.com/CodeEditorLand/Echo/blob/Current/Documentation/GitHub/README.md
 [Editor]: https://github.com/DependencyCodeEditorLand/Editor
-[Exchange]: https://github.com/CodeEditorLand/Exchange
-[Grove]: https://github.com/CodeEditorLand/Grove
+[Exchange]:
+	https://github.com/CodeEditorLand/Exchange/blob/Current/Documentation/GitHub/README.md
+[Grove]:
+	https://github.com/CodeEditorLand/Grove/blob/Current/Documentation/GitHub/README.md
 [Land]: https://github.com/CodeEditorLand/Land
-[Maintain]: https://github.com/CodeEditorLand/Maintain
-[Mist]: https://github.com/CodeEditorLand/Mist
-[Mountain]: https://github.com/CodeEditorLand/Mountain
-[Rest]: https://github.com/CodeEditorLand/Rest
-[SideCar]: https://github.com/CodeEditorLand/SideCar
-[Sky]: https://github.com/CodeEditorLand/Sky
-[Vine]: https://github.com/CodeEditorLand/Vine
+[Maintain]:
+	https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/GitHub/README.md
+[Mist]:
+	https://github.com/CodeEditorLand/Mist/blob/Current/Documentation/GitHub/README.md
+[Mountain]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/README.md
+[Rest]:
+	https://github.com/CodeEditorLand/Rest/blob/Current/Documentation/GitHub/README.md
+[SideCar]:
+	https://github.com/CodeEditorLand/SideCar/blob/Current/Documentation/GitHub/README.md
+[Sky]:
+	https://github.com/CodeEditorLand/Sky/blob/Current/Documentation/GitHub/README.md
+[Vine]:
+	https://github.com/CodeEditorLand/Vine/blob/Current/Documentation/GitHub/README.md
 [Water]: https://github.com/CodeEditorLand/Water
-[Wind]: https://github.com/CodeEditorLand/Wind
-[Worker]: https://github.com/CodeEditorLand/Worker
+[Wind]:
+	https://github.com/CodeEditorLand/Wind/blob/Current/Documentation/GitHub/README.md
+[Worker]:
+	https://github.com/CodeEditorLand/Worker/blob/Current/Documentation/GitHub/README.md
+[CacheArch]:
+	https://github.com/CodeEditorLand/Cache/blob/Current/Documentation/GitHub/Architecture.md
+[CacheReadme]:
+	https://github.com/CodeEditorLand/Cache/blob/Current/Documentation/GitHub/README.md
+[MountainArch]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/Architecture.md
+[WindArch]:
+	https://github.com/CodeEditorLand/Wind/blob/Current/Documentation/GitHub/Architecture.md
+[CommonArch]:
+	https://github.com/CodeEditorLand/Common/blob/Current/Documentation/GitHub/Architecture.md
+[LandArch]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/Architecture.md
+[LandBuild]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/BuildPipeline.md

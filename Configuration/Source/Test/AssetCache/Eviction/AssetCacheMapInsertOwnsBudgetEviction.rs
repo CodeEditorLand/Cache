@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let _Guard = Lock.lock().expect("cache lock");
 
 	AssetClear::Fn();
@@ -29,6 +30,7 @@ fn Fn() {
 	assert!(
 		crate::AssetMemoryMap::Map::Insert::Fn(&Second.Path, SecondEntry)
 			.is_some(),
+
 		"re-inserting returns the entry it replaced"
 	);
 
@@ -38,11 +40,13 @@ fn Fn() {
 
 	assert!(
 		!Map.contains_key(&First.Path),
+
 		"Map::Insert evicts the least-recently-used entry over budget"
 	);
 
 	assert!(
 		Map.contains_key(&Second.Path),
+
 		"Map::Insert keeps the key it inserted"
 	);
 
@@ -52,6 +56,7 @@ fn Fn() {
 }
 
 use crate::AssetMemoryMap::{Clear as AssetClear, LoadOrInsert};
+
 use super::super::super::Support::{
 	BudgetEnv::BudgetEnvironment as BudgetEnv,
 	Lock::Lock,

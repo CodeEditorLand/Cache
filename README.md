@@ -43,8 +43,7 @@
 library crate consumed by [`Mountain`][Mountain] ⛰️ and any [`Land`][Land] 🏞️
 embedder; never reads `Research/Keys`, driver crates or `Research/` artifacts;
 boundary audited by `Cache::Boundary` (`Configuration/Source/Boundary.rs`) and
-the workspace `Boundary` gate (`MaintainBoundary` /
-`ElementBoundary`).
+the workspace `Boundary` gate (`MaintainBoundary` / `ElementBoundary`).
 
 Process-Wide Caching Primitives for Land 🏞️
 
@@ -228,12 +227,12 @@ access. The editor can serve and verify files at the same time.
 implemented by the components named in its row, so the table doubles as a map
 from intent to code.
 
-| Principle                | Description                                                                                                                                                                                                                                                     | Key Components                                                                                                                                        |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Principle                | Description                                                                                                                                                                                                                                                     | Key Components                                                                                                                                                        |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Zero-Copy Serving**    | Serve static assets as borrowed `&[u8]` slices of `memmap2::Mmap` regions. No cache-side per-request allocation, no kernel page cache duplication, no GC pressure.                                                                                              | `AssetMemoryMap::Entry::AssetMemoryMapEntryRow`, `AssetMemoryMap::Entry::AsSlice`, `AssetMemoryMap::Entry::AsBrotliSlice`, `memmap2::Mmap`, `AssetMemoryMap::Map::Fn` |
-| **Additive Performance** | Both caches are transparent acceleration layers. Consumers continue to function identically - just slower - with either or both caches bypassed.                                                                                                                | `AssetMemoryMap::LoadOrInsert`, `PathCanon::Canonicalize`, `PathCanon::CanonicalizeUncached`                                                          |
-| **Bounded Staleness**    | `time_to_idle` semantics bound the freshness of cached path resolutions and remembered failures. Hot paths reset the timer; cold paths evict naturally. Asset entries are evicted least-recently-used when the mapped-byte budget is exceeded on `Map::Insert`. | `moka::sync::Cache<PathBuf, Result<PathBuf, Failure::CacheFailure>>`, `time_to_idle = Duration::from_secs(60)`, `LAND_ASSET_CACHE_MAX_BYTES`                |
-| **Thread Safety**        | `RwLock` for asset access. `moka` for concurrent path reads. `OnceLock` / `Lazy` for one-time global initialisation.                                                                                                                                            | `RwLock<BBTreeMap<PathBuf, Arc<Entry::AssetMemoryMapEntryRow>>>`, `Lazy<moka::sync::Cache<PathBuf, Result<PathBuf, Failure::CacheFailure>>>`, `OnceLock`                    |
+| **Additive Performance** | Both caches are transparent acceleration layers. Consumers continue to function identically - just slower - with either or both caches bypassed.                                                                                                                | `AssetMemoryMap::LoadOrInsert`, `PathCanon::Canonicalize`, `PathCanon::CanonicalizeUncached`                                                                          |
+| **Bounded Staleness**    | `time_to_idle` semantics bound the freshness of cached path resolutions and remembered failures. Hot paths reset the timer; cold paths evict naturally. Asset entries are evicted least-recently-used when the mapped-byte budget is exceeded on `Map::Insert`. | `moka::sync::Cache<PathBuf, Result<PathBuf, Failure::CacheFailure>>`, `time_to_idle = Duration::from_secs(60)`, `LAND_ASSET_CACHE_MAX_BYTES`                          |
+| **Thread Safety**        | `RwLock` for asset access. `moka` for concurrent path reads. `OnceLock` / `Lazy` for one-time global initialisation.                                                                                                                                            | `RwLock<BBTreeMap<PathBuf, Arc<Entry::AssetMemoryMapEntryRow>>>`, `Lazy<moka::sync::Cache<PathBuf, Result<PathBuf, Failure::CacheFailure>>>`, `OnceLock`              |
 
 ---
 
@@ -314,56 +313,57 @@ graph LR
 
 ## Key Components 🧩
 
-| Component             | Path                                                          | Description                                                                                                                                                 |
-| --------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Library Entry         | `Configuration/Source/Library.rs`                             | Crate root; declares `Template`, `AssetMemoryMap`, `Assembly`, `Boundary`, `PathCanon` and the `cfg(test)` `Test` module                                    |
-| Element Assembly      | `Configuration/Source/Assembly.rs`                            | `Compositional::Element_Assembly!`: materials `AssetMemoryMap`/`PathCanon`, requires `clock`, provides `asset-map`/`path-canon`                             |
-| Boundary Gate         | `Configuration/Source/Boundary.rs`                            | Product-plane boundary gate; delegates to `Common::Boundary` and refuses as `cache_boundary refused: <detail>`                                              |
-| Boundary Check        | `Configuration/Source/Boundary/Check.rs`                      | Hard gate; delegates to `Common::Boundary::Check_Named(CacheRoot, "cache", true)`                                                                           |
-| Boundary Report       | `Configuration/Source/Boundary/Report.rs`                     | Tree scan with the silent-null scan enabled                                                                                                                 |
-| Boundary Scan         | `Configuration/Source/Boundary/Scan.rs`                       | Declares `Scan_Text`, `Deps_Of` and `Facades_Of`                                                                                                            |
-| Boundary Constants    | `Configuration/Source/Boundary/Constants/Forbidden_Deps.rs`   | View of `Common::Boundary::FORBIDDEN_DEPS`                                                                                                                  |
-| Boundary Constants    | `Configuration/Source/Boundary/Constants/Forbidden_Tokens.rs` | View of `Common::Boundary::FORBIDDEN_TOKENS`                                                                                                                |
-| Boundary Summary      | `Configuration/Source/Boundary/Summary.rs`                    | Type alias for `Common::Boundary::Summary`                                                                                                                  |
-| Template              | `Configuration/Source/Template.rs`                            | Local `C` lexeme inherited from the shared Factory lexicon                                                                                                  |
-| Tests                 | `Configuration/Source/Test.rs`                                | `cfg(test)` router: `AssetCache`, `Diagnostic`, `MIME`, `PathCanon` and `Support`; global-cache tests share one lock                                        |
-| Asset Memory Map      | `Configuration/Source/AssetMemoryMap.rs`                      | Module root: `memmap2`-backed asset cache with optional Brotli siblings                                                                                     |
+| Component             | Path                                                          | Description                                                                                                                                                                 |
+| --------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Library Entry         | `Configuration/Source/Library.rs`                             | Crate root; declares `Template`, `AssetMemoryMap`, `Assembly`, `Boundary`, `PathCanon` and the `cfg(test)` `Test` module                                                    |
+| Element Assembly      | `Configuration/Source/Assembly.rs`                            | `Compositional::Element_Assembly!`: materials `AssetMemoryMap`/`PathCanon`, requires `clock`, provides `asset-map`/`path-canon`                                             |
+| Boundary Gate         | `Configuration/Source/Boundary.rs`                            | Product-plane boundary gate; delegates to `Common::Boundary` and refuses as `cache_boundary refused: <detail>`                                                              |
+| Boundary Check        | `Configuration/Source/Boundary/Check.rs`                      | Hard gate; delegates to `Common::Boundary::Check_Named(CacheRoot, "cache", true)`                                                                                           |
+| Boundary Report       | `Configuration/Source/Boundary/Report.rs`                     | Tree scan with the silent-null scan enabled                                                                                                                                 |
+| Boundary Scan         | `Configuration/Source/Boundary/Scan.rs`                       | Declares `Scan_Text`, `Deps_Of` and `Facades_Of`                                                                                                                            |
+| Boundary Constants    | `Configuration/Source/Boundary/Constants/Forbidden_Deps.rs`   | View of `Common::Boundary::FORBIDDEN_DEPS`                                                                                                                                  |
+| Boundary Constants    | `Configuration/Source/Boundary/Constants/Forbidden_Tokens.rs` | View of `Common::Boundary::FORBIDDEN_TOKENS`                                                                                                                                |
+| Boundary Summary      | `Configuration/Source/Boundary/Summary.rs`                    | Type alias for `Common::Boundary::Summary`                                                                                                                                  |
+| Template              | `Configuration/Source/Template.rs`                            | Local `C` lexeme inherited from the shared Factory lexicon                                                                                                                  |
+| Tests                 | `Configuration/Source/Test.rs`                                | `cfg(test)` router: `AssetCache`, `Diagnostic`, `MIME`, `PathCanon` and `Support`; global-cache tests share one lock                                                        |
+| Asset Memory Map      | `Configuration/Source/AssetMemoryMap.rs`                      | Module root: `memmap2`-backed asset cache with optional Brotli siblings                                                                                                     |
 | Map                   | `Configuration/Source/AssetMemoryMap/Map.rs`                  | Process-global `OnceLock` + `RwLock<BBTreeMap<PathBuf, Arc<Entry::AssetMemoryMapEntryRow>>>`; declares `Budget`, `DefaultBudget`, `EntryBytes`, `EvictOverBudget`, `Insert` |
-| Budget                | `Configuration/Source/AssetMemoryMap/Map/Budget.rs`           | Reads `LAND_ASSET_CACHE_MAX_BYTES` on every call; a positive parse wins, otherwise the default                                                              |
-| Default Budget        | `Configuration/Source/AssetMemoryMap/Map/DefaultBudget.rs`    | Default mapped-byte budget, `256 * 1024 * 1024` (256 MiB)                                                                                                   |
-| Entry Bytes           | `Configuration/Source/AssetMemoryMap/Map/EntryBytes.rs`       | Main mapping plus any Brotli sibling mapping                                                                                                                |
-| Evict Over Budget     | `Configuration/Source/AssetMemoryMap/Map/EvictOverBudget.rs`  | Least-recently-used eviction until total mapped bytes fit the budget, never evicting `Keep`                                                                 |
-| Insert                | `Configuration/Source/AssetMemoryMap/Map/Insert.rs`           | Inserts an entry and runs eviction under one write lock; returns the replaced entry                                                                         |
-| Entry                 | `Configuration/Source/AssetMemoryMap/Entry.rs`                | Per-asset `Struct`: `Mapping`, `MIME`, `Length`, optional `Brotli`, weak `ETag`, `LastUsed` tick; declares the entry methods                                |
-| Entry Methods         | `Configuration/Source/AssetMemoryMap/Entry/`                  | `AsSlice`, `AsBrotliSlice`, `BrotliLength`, `LastUsedTick`, `MatchesWeakETag`, `Touch`, `WeakETag`                                                          |
-| Load or Insert        | `Configuration/Source/AssetMemoryMap/LoadOrInsert.rs`         | Cached lookup or open, metadata, weak ETag, `Mmap`, optional `.br` discovery, MIME and insert; declares `Tick`                                              |
-| Tick                  | `Configuration/Source/AssetMemoryMap/LoadOrInsert/Tick.rs`    | Process-local monotonic use tick starting at 1                                                                                                              |
-| Cache Stat (Asset)    | `Configuration/Source/AssetMemoryMap/CacheStat.rs`            | Occupancy snapshot: `Entries`, `BrotliEntries`, `Bytes`, `BrotliBytes`                                                                                      |
-| Stat (Asset)          | `Configuration/Source/AssetMemoryMap/Stat.rs`                 | Scans the map under the read lock to produce a `CacheStat`                                                                                                  |
-| Invalidate (Asset)    | `Configuration/Source/AssetMemoryMap/Invalidate.rs`           | Removes one exact key and returns the entry when present                                                                                                    |
-| Clear (Asset)         | `Configuration/Source/AssetMemoryMap/Clear.rs`                | Removes every key present in the asset map; not atomic against concurrent loads                                                                             |
-| MIME from Extension   | `Configuration/Source/AssetMemoryMap/MIMEFromExtension.rs`    | `Compositional::Lookup!` extension-to-MIME table, case-insensitive; unknown falls back to `application/octet-stream`                                        |
-| Path Canon            | `Configuration/Source/PathCanon.rs`                           | Module root: `moka`-based canonical-path cache                                                                                                              |
-| Cache                 | `Configuration/Source/PathCanon/Cache.rs`                     | `pub(crate)` `Static: Lazy<moka::sync::Cache<PathBuf, Result<PathBuf, Failure::CacheFailure>>>` with 8 192 cap and 60-second idle expiry; declares `Failure`      |
-| Failure               | `Configuration/Source/PathCanon/Cache/Failure.rs`             | Remembered failure shape (`Kind`, `Message`); declares `Capture` and `IntoError`                                                                            |
-| Failure Capture       | `Configuration/Source/PathCanon/Cache/Failure/Capture.rs`     | Captures an `std::io::Error` as a clonable cache value                                                                                                      |
-| Failure Into Error    | `Configuration/Source/PathCanon/Cache/Failure/IntoError.rs`   | Rebuilds an equivalent `std::io::Error` from the remembered failure                                                                                         |
-| Canonicalize          | `Configuration/Source/PathCanon/Canonicalize.rs`              | Cached `dunce::canonicalize`; stores both successes and failures                                                                                            |
-| Canonicalize Uncached | `Configuration/Source/PathCanon/CanonicalizeUncached.rs`      | Bypass-cache `dunce::canonicalize` for a forced fresh resolution                                                                                            |
-| Cache Stat (Path)     | `Configuration/Source/PathCanon/CacheStat.rs`                 | Occupancy snapshot: `Entries`, `WeightedSize`                                                                                                               |
-| Stat (Path)           | `Configuration/Source/PathCanon/Stat.rs`                      | Runs `run_pending_tasks` then reads `entry_count` and `weighted_size`                                                                                       |
-| Invalidate (Path)     | `Configuration/Source/PathCanon/Invalidate.rs`                | Invalidates one exact lexical key                                                                                                                           |
-| Clear (Path)          | `Configuration/Source/PathCanon/Clear.rs`                     | Invalidates every entry; moka reclaims invalidated entries asynchronously                                                                                   |
-| Diagnostic Logger     | `Configuration/Source/PathCanon/SpawnDiagnosticLogger.rs`     | 30-second `debug` stats task under `path-canon`; warns and no-ops without a Tokio runtime                                                                   |
-| Build                 | `Configuration/Build.rs`                                      | Build script; emits the package version and build identity through `Identity`                                                                               |
-| Index Card            | `Source/Template.rs`                                          | Element index card source (`📦`); rendered by `Maintain Template`                                                                                           |
+| Budget                | `Configuration/Source/AssetMemoryMap/Map/Budget.rs`           | Reads `LAND_ASSET_CACHE_MAX_BYTES` on every call; a positive parse wins, otherwise the default                                                                              |
+| Default Budget        | `Configuration/Source/AssetMemoryMap/Map/DefaultBudget.rs`    | Default mapped-byte budget, `256 * 1024 * 1024` (256 MiB)                                                                                                                   |
+| Entry Bytes           | `Configuration/Source/AssetMemoryMap/Map/EntryBytes.rs`       | Main mapping plus any Brotli sibling mapping                                                                                                                                |
+| Evict Over Budget     | `Configuration/Source/AssetMemoryMap/Map/EvictOverBudget.rs`  | Least-recently-used eviction until total mapped bytes fit the budget, never evicting `Keep`                                                                                 |
+| Insert                | `Configuration/Source/AssetMemoryMap/Map/Insert.rs`           | Inserts an entry and runs eviction under one write lock; returns the replaced entry                                                                                         |
+| Entry                 | `Configuration/Source/AssetMemoryMap/Entry.rs`                | Per-asset `Struct`: `Mapping`, `MIME`, `Length`, optional `Brotli`, weak `ETag`, `LastUsed` tick; declares the entry methods                                                |
+| Entry Methods         | `Configuration/Source/AssetMemoryMap/Entry/`                  | `AsSlice`, `AsBrotliSlice`, `BrotliLength`, `LastUsedTick`, `MatchesWeakETag`, `Touch`, `WeakETag`                                                                          |
+| Load or Insert        | `Configuration/Source/AssetMemoryMap/LoadOrInsert.rs`         | Cached lookup or open, metadata, weak ETag, `Mmap`, optional `.br` discovery, MIME and insert; declares `Tick`                                                              |
+| Tick                  | `Configuration/Source/AssetMemoryMap/LoadOrInsert/Tick.rs`    | Process-local monotonic use tick starting at 1                                                                                                                              |
+| Cache Stat (Asset)    | `Configuration/Source/AssetMemoryMap/CacheStat.rs`            | Occupancy snapshot: `Entries`, `BrotliEntries`, `Bytes`, `BrotliBytes`                                                                                                      |
+| Stat (Asset)          | `Configuration/Source/AssetMemoryMap/Stat.rs`                 | Scans the map under the read lock to produce a `CacheStat`                                                                                                                  |
+| Invalidate (Asset)    | `Configuration/Source/AssetMemoryMap/Invalidate.rs`           | Removes one exact key and returns the entry when present                                                                                                                    |
+| Clear (Asset)         | `Configuration/Source/AssetMemoryMap/Clear.rs`                | Removes every key present in the asset map; not atomic against concurrent loads                                                                                             |
+| MIME from Extension   | `Configuration/Source/AssetMemoryMap/MIMEFromExtension.rs`    | `Compositional::Lookup!` extension-to-MIME table, case-insensitive; unknown falls back to `application/octet-stream`                                                        |
+| Path Canon            | `Configuration/Source/PathCanon.rs`                           | Module root: `moka`-based canonical-path cache                                                                                                                              |
+| Cache                 | `Configuration/Source/PathCanon/Cache.rs`                     | `pub(crate)` `Static: Lazy<moka::sync::Cache<PathBuf, Result<PathBuf, Failure::CacheFailure>>>` with 8 192 cap and 60-second idle expiry; declares `Failure`                |
+| Failure               | `Configuration/Source/PathCanon/Cache/Failure.rs`             | Remembered failure shape (`Kind`, `Message`); declares `Capture` and `IntoError`                                                                                            |
+| Failure Capture       | `Configuration/Source/PathCanon/Cache/Failure/Capture.rs`     | Captures an `std::io::Error` as a clonable cache value                                                                                                                      |
+| Failure Into Error    | `Configuration/Source/PathCanon/Cache/Failure/IntoError.rs`   | Rebuilds an equivalent `std::io::Error` from the remembered failure                                                                                                         |
+| Canonicalize          | `Configuration/Source/PathCanon/Canonicalize.rs`              | Cached `dunce::canonicalize`; stores both successes and failures                                                                                                            |
+| Canonicalize Uncached | `Configuration/Source/PathCanon/CanonicalizeUncached.rs`      | Bypass-cache `dunce::canonicalize` for a forced fresh resolution                                                                                                            |
+| Cache Stat (Path)     | `Configuration/Source/PathCanon/CacheStat.rs`                 | Occupancy snapshot: `Entries`, `WeightedSize`                                                                                                                               |
+| Stat (Path)           | `Configuration/Source/PathCanon/Stat.rs`                      | Runs `run_pending_tasks` then reads `entry_count` and `weighted_size`                                                                                                       |
+| Invalidate (Path)     | `Configuration/Source/PathCanon/Invalidate.rs`                | Invalidates one exact lexical key                                                                                                                                           |
+| Clear (Path)          | `Configuration/Source/PathCanon/Clear.rs`                     | Invalidates every entry; moka reclaims invalidated entries asynchronously                                                                                                   |
+| Diagnostic Logger     | `Configuration/Source/PathCanon/SpawnDiagnosticLogger.rs`     | 30-second `debug` stats task under `path-canon`; warns and no-ops without a Tokio runtime                                                                                   |
+| Build                 | `Configuration/Build.rs`                                      | Build script; emits the package version and build identity through `Identity`                                                                                               |
+| Index Card            | `Source/Template.rs`                                          | Element index card source (`📦`); rendered by `Maintain Template`                                                                                                           |
 
 > [!IMPORTANT]
 >
-> A mapped asset is borrowed, not copied: keep the `Arc<Entry::AssetMemoryMapEntryRow>` alive
-> while any slice is used, and do not truncate the file underneath its mapping.
-> `Entry.ETag` is a weak validator derived from mtime and size at map time;
-> `MatchesWeakETag` never upgrades it to a strong comparison.
+> A mapped asset is borrowed, not copied: keep the
+> `Arc<Entry::AssetMemoryMapEntryRow>` alive while any slice is used, and do not
+> truncate the file underneath its mapping. `Entry.ETag` is a weak validator
+> derived from mtime and size at map time; `MatchesWeakETag` never upgrades it
+> to a strong comparison.
 
 ---
 
@@ -615,7 +615,7 @@ fn main() -> std::io::Result<()> {
 | **Safe Rust**              | `unsafe` in production code is confined to the two `Mmap::map` calls in `Configuration/Source/AssetMemoryMap/LoadOrInsert.rs`; tests use `unsafe` only to set or remove the budget environment variable.      |
 | **Thread Safety**          | The asset map uses an `RwLock`; `moka` provides concurrent path access. No shared mutable state exists without synchronisation.                                                                               |
 | **Weak Validators**        | `Entry.ETag` is a weak validator derived from mtime and size at map time; `MatchesWeakETag` never upgrades it to a strong comparison.                                                                         |
-| **Mapping Lifetime**       | A mapped file must not be truncated for the lifetime of its mapping; the caller keeps the `Arc<Entry::AssetMemoryMapEntryRow>` alive while any borrowed slice is used.                                                        |
+| **Mapping Lifetime**       | A mapped file must not be truncated for the lifetime of its mapping; the caller keeps the `Arc<Entry::AssetMemoryMapEntryRow>` alive while any borrowed slice is used.                                        |
 
 ---
 
@@ -653,7 +653,7 @@ fn main() -> std::io::Result<()> {
 - [Architecture Overview](https://Editor.Land/Doc/architecture) - Land 🏞️ system
   architecture
 - [Mountain][Mountain] ⛰️ - Primary consumer, Tauri native desktop shell
-- [Wind][Wind] 🍃 - Service layer receiving zero-copy asset slices via
+- [`Wind`][Wind] 🍃 - Service layer receiving zero-copy asset slices via
   [Mountain][Mountain] ⛰️
 - [Common][Common] 🧑🏻‍🏭 - Shared boundary and types
 - [Exchange][Exchange] 🔁 - Generated Element catalog

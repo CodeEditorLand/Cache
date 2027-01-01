@@ -1,6 +1,6 @@
 # Cache Architecture
 
-[`Cache`][Cache] 📦 is the process-wide caching crate for [`Land`][Land] 🏞️. It
+[`Cache`][Cache] 📦 is the process-wide caching crate for [`Land`][Land] 🏞️. It
 exposes two independent caches that any embedder can use:
 
 - `AssetMemoryMap` - memory-mapped, borrowed-slice access to bundled static
@@ -9,8 +9,7 @@ exposes two independent caches that any embedder can use:
   gates
 
 The crate is declared in `Cargo.toml` with a single library target named
-[`Cache`][Cache] 📦 rooted at
-[`Configuration/Source/Library.rs`](https://github.com/CodeEditorLand/Cache/tree/Current/Configuration/Source/Library.rs).
+[`Cache`][Cache] 📦 rooted at [`Configuration/Source/Library.rs`][CacheLibrary].
 
 ---
 
@@ -23,13 +22,12 @@ The crate is declared in `Cargo.toml` with a single library target named
 5. [Configuration](#configuration)
 6. [In the Land Project](#in-the-land-project)
 7. [Related Documentation](#related-documentation)
-8. [Shim Compatibility](#shim-compatibility)
 
 ---
 
 ## Overview 📋
 
-[`Cache`][Cache] 📦 remembers work the editor has already done so it is not
+[`Cache`][Cache] 📦 remembers work the editor has already done so it is not
 repeated. Both caches are additive acceleration layers:
 
 | Attribute        | Value                                                                                        |
@@ -100,9 +98,9 @@ graph TB
   with `Content-Encoding: br` when the client offers Brotli; [`Cache`][Cache] 📦
   only consumes existing `.br` files and does not create them.
 - `Map::Fn` returns the process-wide
-  `RwLock<BBTreeMap<PathBuf, Arc<Entry::AssetMemoryMapEntryRow>>>`, created once on first access
-  through `OnceLock`. Reads take the read lock; insert and eviction take one
-  write lock.
+  `RwLock<BBTreeMap<PathBuf, Arc<Entry::AssetMemoryMapEntryRow>>>`, created once
+  on first access through `OnceLock`. Reads take the read lock; insert and
+  eviction take one write lock.
 - `Map::Insert::Fn` inserts an entry and then evicts least-recently-used entries
   while total mapped bytes (main mapping plus Brotli sibling) exceed
   `LAND_ASSET_CACHE_MAX_BYTES` (default 256 MiB). It never evicts the path it
@@ -114,15 +112,16 @@ graph TB
   An entry that alone exceeds the budget is kept because the just-inserted path
   is never evicted.
 
-`Entry::AssetMemoryMapEntryRow` is one mapped asset: `Mapping`, `MIME`, `Length`, optional
-`Brotli`, `ETag` and `LastUsed`. `AsSlice` borrows the whole mapping,
-`AsBrotliSlice` borrows the Brotli sibling when present, `BrotliLength` reports
-its byte length, `Touch` and `LastUsedTick` record and read the monotonic use
-tick, `WeakETag` derives `W/"<mtime-ms-hex>-<size-hex>"` from file metadata, and
-`MatchesWeakETag` performs RFC 9110 weak comparison while ignoring an optional
-`W/` prefix on either side. The caller must keep the `Arc<Entry::AssetMemoryMapEntryRow>` alive
-while any borrowed slice is used. `ETag` is a weak validator from mtime and size
-at map time; `MatchesWeakETag` never upgrades it to a strong comparison.
+`Entry::AssetMemoryMapEntryRow` is one mapped asset: `Mapping`, `MIME`,
+`Length`, optional `Brotli`, `ETag` and `LastUsed`. `AsSlice` borrows the whole
+mapping, `AsBrotliSlice` borrows the Brotli sibling when present, `BrotliLength`
+reports its byte length, `Touch` and `LastUsedTick` record and read the
+monotonic use tick, `WeakETag` derives `W/"<mtime-ms-hex>-<size-hex>"` from file
+metadata, and `MatchesWeakETag` performs RFC 9110 weak comparison while ignoring
+an optional `W/` prefix on either side. The caller must keep the
+`Arc<Entry::AssetMemoryMapEntryRow>` alive while any borrowed slice is used.
+`ETag` is a weak validator from mtime and size at map time; `MatchesWeakETag`
+never upgrades it to a strong comparison.
 
 `LoadOrInsert::Fn` returns the cached entry for a path and touches its use tick
 on a hit. On a miss it opens the file, reads metadata, derives the weak ETag,
@@ -139,11 +138,12 @@ covers JavaScript (`js`, `mjs`, `cjs`), CSS, HTML, JSON and source maps, SVG,
 PNG, JPEG, GIF, WebP, WOFF, WOFF2, TTF, OTF, WebAssembly, ICO, plain text and
 Markdown.
 
-`Stat::Fn` scans the map under the read lock and returns `CacheStat::AssetMemoryMapCacheStat`
-with `Entries`, `BrotliEntries`, `Bytes` and `BrotliBytes`. `Invalidate::Fn`
-removes the exact key and returns the entry when present. `Clear::Fn` collects
-keys under the write lock and removes them; it is not atomic against concurrent
-loads. Occupancy totals are snapshots, not hit/miss counters.
+`Stat::Fn` scans the map under the read lock and returns
+`CacheStat::AssetMemoryMapCacheStat` with `Entries`, `BrotliEntries`, `Bytes`
+and `BrotliBytes`. `Invalidate::Fn` removes the exact key and returns the entry
+when present. `Clear::Fn` collects keys under the write lock and removes them;
+it is not atomic against concurrent loads. Occupancy totals are snapshots, not
+hit/miss counters.
 
 `PathCanon` collapses repeated path resolution:
 
@@ -151,16 +151,17 @@ loads. Occupancy totals are snapshots, not hit/miss counters.
   `Result<PathBuf, Failure::CacheFailure>` from `dunce::canonicalize`, including
   remembered failures.
 - `PathCanon::Cache::Static` is a single process-wide
-  `Lazy<moka::sync::Cache<PathBuf, Result<PathBuf, Failure::CacheFailure>>>` with a
-  capacity of 8 192 entries and a 60-second `time_to_idle` reset on access.
+  `Lazy<moka::sync::Cache<PathBuf, Result<PathBuf, Failure::CacheFailure>>>`
+  with a capacity of 8 192 entries and a 60-second `time_to_idle` reset on
+  access.
 - A hit skips the syscall; a miss runs the resolver and stores the answer. A
   failed resolution is remembered for the same idle TTL, so a path created after
   a failed lookup stays refused until the entry expires or `Invalidate`/`Clear`
   drops it.
 - Entries leave by the idle TTL, capacity pressure, `Invalidate` or `Clear`.
-- `Failure::CacheFailure` keeps only the error kind and message; `Capture` converts an
-  `std::io::Error` to the stored shape and `IntoError` rebuilds an equivalent
-  error. The original raw OS code is not preserved.
+- `Failure::CacheFailure` keeps only the error kind and message; `Capture`
+  converts an `std::io::Error` to the stored shape and `IntoError` rebuilds an
+  equivalent error. The original raw OS code is not preserved.
 - `CanonicalizeUncached::Fn` calls `dunce::canonicalize` directly and never
   reads or writes the cache.
 - `Invalidate::Fn` drops the exact lexical key; `Clear::Fn` invalidates every
@@ -175,9 +176,9 @@ loads. Occupancy totals are snapshots, not hit/miss counters.
   discarded, and calling it outside a runtime logs a warning and returns without
   panicking.
 
-| [Cache][Cache] 📦 | Backing store                                                  | Capacity                                                              | Freshness rule                                                                                                 |
-| ----------------- | -------------------------------------------------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `AssetMemoryMap`  | `RwLock<BBTreeMap<PathBuf, Arc<Entry::AssetMemoryMapEntryRow>>>`               | mapped-byte budget from `LAND_ASSET_CACHE_MAX_BYTES`, default 256 MiB | least-recently-used by use tick on `Map::Insert`; manual `Invalidate` / `Clear`; weak ETag from mtime and size |
+| [Cache][Cache] 📦 | Backing store                                                        | Capacity                                                              | Freshness rule                                                                                                 |
+| ----------------- | -------------------------------------------------------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `AssetMemoryMap`  | `RwLock<BBTreeMap<PathBuf, Arc<Entry::AssetMemoryMapEntryRow>>>`     | mapped-byte budget from `LAND_ASSET_CACHE_MAX_BYTES`, default 256 MiB | least-recently-used by use tick on `Map::Insert`; manual `Invalidate` / `Clear`; weak ETag from mtime and size |
 | `PathCanon`       | `moka::sync::Cache<PathBuf, Result<PathBuf, Failure::CacheFailure>>` | `8 192` entries                                                       | `time_to_idle = 60s` reset on access; failures cached; manual `Invalidate` / `Clear`                           |
 
 ---
@@ -187,57 +188,57 @@ loads. Occupancy totals are snapshots, not hit/miss counters.
 Every path below exists in the source tree. Paths are relative to the Element
 root.
 
-| Path                                                           | Purpose                                                                                                                                                                     |
-| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Configuration/Source/Library.rs`                              | Crate root; declares `Template`, `AssetMemoryMap`, `Assembly`, `Boundary`, `PathCanon` and the `cfg(test)` `Test` module                                                    |
-| `Configuration/Source/AssetMemoryMap.rs`                       | Module root; declares `CacheStat`, `Clear`, `Entry`, `Invalidate`, `LoadOrInsert`, `Stat`, `Map` and `MIMEFromExtension`                                                    |
-| `Configuration/Source/AssetMemoryMap/Map.rs`                   | Process-global `RwLock<BBTreeMap<PathBuf, Arc<Entry::AssetMemoryMapEntryRow>>>` behind `OnceLock`; declares `Budget`, `DefaultBudget`, `EntryBytes`, `EvictOverBudget` and `Insert`         |
-| `Configuration/Source/AssetMemoryMap/Map/Budget.rs`            | Reads `LAND_ASSET_CACHE_MAX_BYTES`; a positive parse wins, otherwise the default                                                                                            |
-| `Configuration/Source/AssetMemoryMap/Map/DefaultBudget.rs`     | Default mapped-byte budget, `256 * 1024 * 1024`                                                                                                                             |
-| `Configuration/Source/AssetMemoryMap/Map/EntryBytes.rs`        | Main mapping plus any Brotli sibling mapping                                                                                                                                |
-| `Configuration/Source/AssetMemoryMap/Map/EvictOverBudget.rs`   | Least-recently-used eviction until total mapped bytes fit the budget, never evicting `Keep`                                                                                 |
-| `Configuration/Source/AssetMemoryMap/Map/Insert.rs`            | Inserts an entry and runs eviction under one write lock; returns the replaced entry                                                                                         |
-| `Configuration/Source/AssetMemoryMap/Entry.rs`                 | Per-asset `Struct` with `Mapping`, `MIME`, `Length`, optional `Brotli`, `ETag` and `LastUsed`; declares the entry methods                                                   |
-| `Configuration/Source/AssetMemoryMap/Entry/AsSlice.rs`         | Borrows the whole mapping                                                                                                                                                   |
-| `Configuration/Source/AssetMemoryMap/Entry/AsBrotliSlice.rs`   | Borrows the Brotli sibling when present                                                                                                                                     |
-| `Configuration/Source/AssetMemoryMap/Entry/BrotliLength.rs`    | Byte length of the Brotli sibling                                                                                                                                           |
-| `Configuration/Source/AssetMemoryMap/Entry/LastUsedTick.rs`    | Reads the last use tick                                                                                                                                                     |
-| `Configuration/Source/AssetMemoryMap/Entry/MatchesWeakETag.rs` | RFC 9110 weak ETag comparison, ignoring an optional `W/` prefix on either side                                                                                              |
-| `Configuration/Source/AssetMemoryMap/Entry/Touch.rs`           | Records a use tick                                                                                                                                                          |
-| `Configuration/Source/AssetMemoryMap/Entry/WeakETag.rs`        | Derives the weak validator `W/"<mtime-ms-hex>-<size-hex>"`                                                                                                                  |
-| `Configuration/Source/AssetMemoryMap/LoadOrInsert.rs`          | Cached lookup or open, map, optional `.br` discovery and insert; declares `Tick`                                                                                            |
-| `Configuration/Source/AssetMemoryMap/LoadOrInsert/Tick.rs`     | Monotonic use tick starting at 1                                                                                                                                            |
-| `Configuration/Source/AssetMemoryMap/CacheStat.rs`             | Occupancy snapshot: `Entries`, `BrotliEntries`, `Bytes`, `BrotliBytes`                                                                                                      |
-| `Configuration/Source/AssetMemoryMap/Stat.rs`                  | Scans the map under the read lock to produce `CacheStat`                                                                                                                    |
-| `Configuration/Source/AssetMemoryMap/Invalidate.rs`            | Removes one exact key and returns the entry when present                                                                                                                    |
-| `Configuration/Source/AssetMemoryMap/Clear.rs`                 | Removes every key present in the asset map                                                                                                                                  |
-| `Configuration/Source/AssetMemoryMap/MIMEFromExtension.rs`     | Case-insensitive extension-to-MIME table with `application/octet-stream` fallback                                                                                           |
-| `Configuration/Source/PathCanon.rs`                            | Module root; declares `CacheStat`, `Canonicalize`, `CanonicalizeUncached`, `Clear`, `Invalidate`, `SpawnDiagnosticLogger`, `Stat` and the crate-private [`Cache`][Cache] 📦 |
-| `Configuration/Source/PathCanon/Cache.rs`                      | `pub(crate)` `Static: Lazy<moka::sync::Cache<PathBuf, Result<PathBuf, Failure::CacheFailure>>>` with 8 192 capacity and 60-second idle expiry; declares `Failure`                 |
-| `Configuration/Source/PathCanon/Cache/Failure.rs`              | Remembered failure shape: `Kind` and `Message`; declares `Capture` and `IntoError`                                                                                          |
-| `Configuration/Source/PathCanon/Cache/Failure/Capture.rs`      | Captures an `std::io::Error` as a clonable cache value                                                                                                                      |
-| `Configuration/Source/PathCanon/Cache/Failure/IntoError.rs`    | Rebuilds an `std::io::Error` from the remembered failure                                                                                                                    |
-| `Configuration/Source/PathCanon/Canonicalize.rs`               | Cached `dunce::canonicalize`; stores both successes and failures                                                                                                            |
-| `Configuration/Source/PathCanon/CanonicalizeUncached.rs`       | Bypass-cache `dunce::canonicalize`                                                                                                                                          |
-| `Configuration/Source/PathCanon/CacheStat.rs`                  | Occupancy snapshot: `Entries` and `WeightedSize`                                                                                                                            |
-| `Configuration/Source/PathCanon/Stat.rs`                       | Runs `run_pending_tasks` and reads `entry_count` and `weighted_size`                                                                                                        |
-| `Configuration/Source/PathCanon/Invalidate.rs`                 | Invalidates one exact lexical key                                                                                                                                           |
-| `Configuration/Source/PathCanon/Clear.rs`                      | Invalidates every entry                                                                                                                                                     |
-| `Configuration/Source/PathCanon/SpawnDiagnosticLogger.rs`      | Periodic `debug` statistics under the `path-canon` target; warns and no-ops without a `Tokio` runtime                                                                       |
-| `Configuration/Source/Assembly.rs`                             | `Compositional::Element_Assembly!`: materials `AssetMemoryMap` and `PathCanon`, requires `clock`, provides `asset-map` and `path-canon`                                     |
-| `Configuration/Source/Boundary.rs`                             | Product-plane boundary gate; declares `Check`, `Constants`, `Report`, `Scan` and `Summary`                                                                                  |
-| `Configuration/Source/Boundary/Check.rs`                       | Hard gate; refuses as `cache_boundary refused: <detail>`                                                                                                                    |
-| `Configuration/Source/Boundary/Report.rs`                      | Boundary report with the silent-null scan enabled                                                                                                                           |
-| `Configuration/Source/Boundary/Scan.rs`                        | Declares `Scan_Text`, `Deps_Of` and `Facades_Of`                                                                                                                            |
-| `Configuration/Source/Boundary/Constants/Forbidden_Deps.rs`    | View of `Common::Boundary::FORBIDDEN_DEPS`                                                                                                                                  |
-| `Configuration/Source/Boundary/Constants/Forbidden_Tokens.rs`  | View of `Common::Boundary::FORBIDDEN_TOKENS`                                                                                                                                |
-| `Configuration/Source/Boundary/Summary.rs`                     | Type alias for `Common::Boundary::Summary`                                                                                                                                  |
-| `Configuration/Source/Test.rs`                                 | `cfg(test)` test router: `AssetCache`, `Diagnostic`, `MIME`, `PathCanon` and `Support`                                                                                      |
-| `Configuration/Source/Template.rs`                             | Local `C` lexeme                                                                                                                                                            |
-| `Configuration/Build.rs`                                       | Build script; emits the package version and build identity through `Identity`                                                                                               |
-| `Test/Assembly.rs`                                             | `Compositional::Element_Assembly_Test!(Cache, "Cache")`                                                                                                                     |
-| `Test/Boundary.rs`                                             | `Common::Boundary_Tests!(Cache)`                                                                                                                                            |
-| `Source/Template.rs`                                           | Element index card source                                                                                                                                                   |
+| Path                                                           | Purpose                                                                                                                                                                             |
+| -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Configuration/Source/Library.rs`                              | Crate root; declares `Template`, `AssetMemoryMap`, `Assembly`, `Boundary`, `PathCanon` and the `cfg(test)` `Test` module                                                            |
+| `Configuration/Source/AssetMemoryMap.rs`                       | Module root; declares `CacheStat`, `Clear`, `Entry`, `Invalidate`, `LoadOrInsert`, `Stat`, `Map` and `MIMEFromExtension`                                                            |
+| `Configuration/Source/AssetMemoryMap/Map.rs`                   | Process-global `RwLock<BBTreeMap<PathBuf, Arc<Entry::AssetMemoryMapEntryRow>>>` behind `OnceLock`; declares `Budget`, `DefaultBudget`, `EntryBytes`, `EvictOverBudget` and `Insert` |
+| `Configuration/Source/AssetMemoryMap/Map/Budget.rs`            | Reads `LAND_ASSET_CACHE_MAX_BYTES`; a positive parse wins, otherwise the default                                                                                                    |
+| `Configuration/Source/AssetMemoryMap/Map/DefaultBudget.rs`     | Default mapped-byte budget, `256 * 1024 * 1024`                                                                                                                                     |
+| `Configuration/Source/AssetMemoryMap/Map/EntryBytes.rs`        | Main mapping plus any Brotli sibling mapping                                                                                                                                        |
+| `Configuration/Source/AssetMemoryMap/Map/EvictOverBudget.rs`   | Least-recently-used eviction until total mapped bytes fit the budget, never evicting `Keep`                                                                                         |
+| `Configuration/Source/AssetMemoryMap/Map/Insert.rs`            | Inserts an entry and runs eviction under one write lock; returns the replaced entry                                                                                                 |
+| `Configuration/Source/AssetMemoryMap/Entry.rs`                 | Per-asset `Struct` with `Mapping`, `MIME`, `Length`, optional `Brotli`, `ETag` and `LastUsed`; declares the entry methods                                                           |
+| `Configuration/Source/AssetMemoryMap/Entry/AsSlice.rs`         | Borrows the whole mapping                                                                                                                                                           |
+| `Configuration/Source/AssetMemoryMap/Entry/AsBrotliSlice.rs`   | Borrows the Brotli sibling when present                                                                                                                                             |
+| `Configuration/Source/AssetMemoryMap/Entry/BrotliLength.rs`    | Byte length of the Brotli sibling                                                                                                                                                   |
+| `Configuration/Source/AssetMemoryMap/Entry/LastUsedTick.rs`    | Reads the last use tick                                                                                                                                                             |
+| `Configuration/Source/AssetMemoryMap/Entry/MatchesWeakETag.rs` | RFC 9110 weak ETag comparison, ignoring an optional `W/` prefix on either side                                                                                                      |
+| `Configuration/Source/AssetMemoryMap/Entry/Touch.rs`           | Records a use tick                                                                                                                                                                  |
+| `Configuration/Source/AssetMemoryMap/Entry/WeakETag.rs`        | Derives the weak validator `W/"<mtime-ms-hex>-<size-hex>"`                                                                                                                          |
+| `Configuration/Source/AssetMemoryMap/LoadOrInsert.rs`          | Cached lookup or open, map, optional `.br` discovery and insert; declares `Tick`                                                                                                    |
+| `Configuration/Source/AssetMemoryMap/LoadOrInsert/Tick.rs`     | Monotonic use tick starting at 1                                                                                                                                                    |
+| `Configuration/Source/AssetMemoryMap/CacheStat.rs`             | Occupancy snapshot: `Entries`, `BrotliEntries`, `Bytes`, `BrotliBytes`                                                                                                              |
+| `Configuration/Source/AssetMemoryMap/Stat.rs`                  | Scans the map under the read lock to produce `CacheStat`                                                                                                                            |
+| `Configuration/Source/AssetMemoryMap/Invalidate.rs`            | Removes one exact key and returns the entry when present                                                                                                                            |
+| `Configuration/Source/AssetMemoryMap/Clear.rs`                 | Removes every key present in the asset map                                                                                                                                          |
+| `Configuration/Source/AssetMemoryMap/MIMEFromExtension.rs`     | Case-insensitive extension-to-MIME table with `application/octet-stream` fallback                                                                                                   |
+| `Configuration/Source/PathCanon.rs`                            | Module root; declares `CacheStat`, `Canonicalize`, `CanonicalizeUncached`, `Clear`, `Invalidate`, `SpawnDiagnosticLogger`, `Stat` and the crate-private [`Cache`][Cache] 📦         |
+| `Configuration/Source/PathCanon/Cache.rs`                      | `pub(crate)` `Static: Lazy<moka::sync::Cache<PathBuf, Result<PathBuf, Failure::CacheFailure>>>` with 8 192 capacity and 60-second idle expiry; declares `Failure`                   |
+| `Configuration/Source/PathCanon/Cache/Failure.rs`              | Remembered failure shape: `Kind` and `Message`; declares `Capture` and `IntoError`                                                                                                  |
+| `Configuration/Source/PathCanon/Cache/Failure/Capture.rs`      | Captures an `std::io::Error` as a clonable cache value                                                                                                                              |
+| `Configuration/Source/PathCanon/Cache/Failure/IntoError.rs`    | Rebuilds an `std::io::Error` from the remembered failure                                                                                                                            |
+| `Configuration/Source/PathCanon/Canonicalize.rs`               | Cached `dunce::canonicalize`; stores both successes and failures                                                                                                                    |
+| `Configuration/Source/PathCanon/CanonicalizeUncached.rs`       | Bypass-cache `dunce::canonicalize`                                                                                                                                                  |
+| `Configuration/Source/PathCanon/CacheStat.rs`                  | Occupancy snapshot: `Entries` and `WeightedSize`                                                                                                                                    |
+| `Configuration/Source/PathCanon/Stat.rs`                       | Runs `run_pending_tasks` and reads `entry_count` and `weighted_size`                                                                                                                |
+| `Configuration/Source/PathCanon/Invalidate.rs`                 | Invalidates one exact lexical key                                                                                                                                                   |
+| `Configuration/Source/PathCanon/Clear.rs`                      | Invalidates every entry                                                                                                                                                             |
+| `Configuration/Source/PathCanon/SpawnDiagnosticLogger.rs`      | Periodic `debug` statistics under the `path-canon` target; warns and no-ops without a `Tokio` runtime                                                                               |
+| `Configuration/Source/Assembly.rs`                             | `Compositional::Element_Assembly!`: materials `AssetMemoryMap` and `PathCanon`, requires `clock`, provides `asset-map` and `path-canon`                                             |
+| `Configuration/Source/Boundary.rs`                             | Product-plane boundary gate; declares `Check`, `Constants`, `Report`, `Scan` and `Summary`                                                                                          |
+| `Configuration/Source/Boundary/Check.rs`                       | Hard gate; refuses as `cache_boundary refused: <detail>`                                                                                                                            |
+| `Configuration/Source/Boundary/Report.rs`                      | Boundary report with the silent-null scan enabled                                                                                                                                   |
+| `Configuration/Source/Boundary/Scan.rs`                        | Declares `Scan_Text`, `Deps_Of` and `Facades_Of`                                                                                                                                    |
+| `Configuration/Source/Boundary/Constants/Forbidden_Deps.rs`    | View of `Common::Boundary::FORBIDDEN_DEPS`                                                                                                                                          |
+| `Configuration/Source/Boundary/Constants/Forbidden_Tokens.rs`  | View of `Common::Boundary::FORBIDDEN_TOKENS`                                                                                                                                        |
+| `Configuration/Source/Boundary/Summary.rs`                     | Type alias for `Common::Boundary::Summary`                                                                                                                                          |
+| `Configuration/Source/Test.rs`                                 | `cfg(test)` test router: `AssetCache`, `Diagnostic`, `MIME`, `PathCanon` and `Support`                                                                                              |
+| `Configuration/Source/Template.rs`                             | Local `C` lexeme                                                                                                                                                                    |
+| `Configuration/Build.rs`                                       | Build script; emits the package version and build identity through `Identity`                                                                                                       |
+| `Test/Assembly.rs`                                             | `Compositional::Element_Assembly_Test!(Cache, "Cache")`                                                                                                                             |
+| `Test/Boundary.rs`                                             | `Common::Boundary_Tests!(Cache)`                                                                                                                                                    |
+| `Source/Template.rs`                                           | Element index card source                                                                                                                                                           |
 
 > [!NOTE]
 >
@@ -335,7 +336,7 @@ sequenceDiagram
 
 ## Configuration ⚙️
 
-[`Cache`][Cache] 📦 reads one environment variable and fixes the rest in source:
+[`Cache`][Cache] 📦 reads one environment variable and fixes the rest in source:
 
 | Setting                | Value                                                                                                           | Source file                                                                                                           |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
@@ -349,14 +350,14 @@ sequenceDiagram
 | Diagnostic logger      | 30-second `debug` log under the `path-canon` target; warning and no-op without a `Tokio` runtime                | `Configuration/Source/PathCanon/SpawnDiagnosticLogger.rs`                                                             |
 | MIME mapping           | fixed case-insensitive table; unknown extension falls back to `application/octet-stream`                        | `Configuration/Source/AssetMemoryMap/MIMEFromExtension.rs`                                                            |
 
-`Budget::Fn` reads the environment on every call. [`Cache`][Cache] 📦 writes no
+`Budget::Fn` reads the environment on every call. [`Cache`][Cache] 📦 writes no
 files; its state is process memory only.
 
 ---
 
 ## In the Land Project 🔌
 
-[`Cache`][Cache] 📦 is used on hot paths only:
+[`Cache`][Cache] 📦 is used on hot paths only:
 
 | Consumer                                 | Cache used       | Pattern                                                                                                                                                    |
 | ---------------------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -365,13 +366,13 @@ files; its state is process memory only.
 | Any [`Land`][Land] 🏞️ embedder           | Both caches      | Depends on the crate and calls `Map::Fn`, `LoadOrInsert::Fn` or `Canonicalize::Fn`                                                                         |
 | [`Wind`][Wind] 🍃                        | none directly    | Receives response bodies through [`Mountain`][Mountain] ⛰️'s scheme handler; it does not call [`Cache`][Cache] 📦 directly                                 |
 
-[`Mountain`][Mountain] ⛰️ is the only Element that calls [`Cache`][Cache] 📦
+[`Mountain`][Mountain] ⛰️ is the only Element that calls [`Cache`][Cache] 📦
 directly in the workspace. Its scheme handler serves static assets through
 `LoadOrInsert::Fn`, and its path-security gates resolve candidate paths and
 workspace folders through `Canonicalize::Fn` before prefix comparison; those
-call sites live in the [`Mountain`][Mountain] ⛰️ repository.
+call sites live in the [`Mountain`][Mountain] ⛰️ repository.
 
-[`Exchange`][Exchange] 🔁's generated catalog records [`Cache`][Cache] 📦's
+[`Exchange`][Exchange] 🔁's generated catalog records [`Cache`][Cache] 📦's
 assembly: materials `AssetMemoryMap` and `PathCanon`, required provider `clock`,
 and capabilities `asset-map` and `path-canon`.
 
@@ -379,62 +380,82 @@ and capabilities `asset-map` and `path-canon`.
 
 ## Related Documentation 📖
 
-- [README](https://github.com/CodeEditorLand/Cache/tree/Current/Documentation/GitHub/README.md) -
-  documentation index, shape, source map and boundaries
-- [DeepDive](https://github.com/CodeEditorLand/Cache/tree/Current/Documentation/GitHub/DeepDive.md) -
-  internals, invariants and tests
-- [Mountain](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/Architecture.md) ⛰️ -
-  primary consumer
-- [Wind](https://github.com/CodeEditorLand/Wind/tree/Current/Documentation/GitHub/Architecture.md) 🍃 -
-  indirect consumer through [Mountain][Mountain] ⛰️
-- [Common](https://github.com/CodeEditorLand/Common/tree/Current/Documentation/GitHub/Architecture.md) 🧑🏻‍🏭 -
-  shared boundary and types
-- [BuildPipeline](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/BuildPipeline.md) -
-  build pipeline
-
----
-
-## Shim Compatibility 🛡️
-
-| 🟠 Low-Level Shim             | 🔵 Coverage Shim                |
-| ----------------------------- | ------------------------------- |
-| Tier: `TierShim=Own\|Preempt` | Tier: `TierShim=Proxy\|Replace` |
-| Engine prototype hooks        | Service routing + audit         |
-
-> This Element supports the [`Land`][Land] 🏞️ deep-shim interception system.
-> Gated behind the `TierShim` environment variable (default: `None` - zero
-> overhead).
->
-> **Cache shim modules:** none - the crate is a library consumed through
-> [`Mountain`][Mountain] ⛰️.
+- [README.md][CacheReadme] - documentation index, shape, source map and
+  boundaries
+- [DeepDive.md][CacheDeep] - implementation paths, invariants and tests
+- [Mountain][MountainArch] - primary consumer
+- [Wind][WindArch] - indirect consumer through Mountain
+- [Common][CommonArch] - shared boundary and types
+- [Air][AirArch] - background daemon
+- [Echo][EchoArch] - work-stealing task scheduler
+- [Land Architecture][LandArch] - system architecture
+- [BuildPipeline][LandBuild] - build pipeline
 
 ---
 
 **Project Maintainers:** Source Open
-([Source/Open@Editor.Land](mailto:Source/Open@Editor.Land)) |
-[GitHub Repository](https://github.com/CodeEditorLand/Cache) |
+([Source/Open@Editor.Land](mailto:Source/Open@Editor.Land)) | [GitHub
+Repository][Cache] |
 [Report an Issue](https://github.com/CodeEditorLand/Cache/issues)
 
 ---
 
 ## Reference Links 🔗
 
-[Air]: https://github.com/CodeEditorLand/Air
-[Cache]: https://github.com/CodeEditorLand/Cache
-[Cocoon]: https://github.com/CodeEditorLand/Cocoon
-[Common]: https://github.com/CodeEditorLand/Common
-[Echo]: https://github.com/CodeEditorLand/Echo
+[Air]:
+	https://github.com/CodeEditorLand/Air/blob/Current/Documentation/GitHub/README.md
+[AirArch]:
+	https://github.com/CodeEditorLand/Air/blob/Current/Documentation/GitHub/Architecture.md
+[Cache]:
+	https://github.com/CodeEditorLand/Cache/blob/Current/Documentation/GitHub/README.md
+[CacheArch]:
+	https://github.com/CodeEditorLand/Cache/blob/Current/Documentation/GitHub/Architecture.md
+[CacheDeep]:
+	https://github.com/CodeEditorLand/Cache/blob/Current/Documentation/GitHub/DeepDive.md
+[CacheLibrary]:
+	https://github.com/CodeEditorLand/Cache/blob/Current/Configuration/Source/Library.rs
+[CacheReadme]:
+	https://github.com/CodeEditorLand/Cache/blob/Current/Documentation/GitHub/README.md
+[Cocoon]:
+	https://github.com/CodeEditorLand/Cocoon/blob/Current/Documentation/GitHub/README.md
+[Common]:
+	https://github.com/CodeEditorLand/Common/blob/Current/Documentation/GitHub/README.md
+[CommonArch]:
+	https://github.com/CodeEditorLand/Common/blob/Current/Documentation/GitHub/Architecture.md
+[Echo]:
+	https://github.com/CodeEditorLand/Echo/blob/Current/Documentation/GitHub/README.md
+[EchoArch]:
+	https://github.com/CodeEditorLand/Echo/blob/Current/Documentation/GitHub/Architecture.md
 [Editor]: https://github.com/DependencyCodeEditorLand/Editor
-[Exchange]: https://github.com/CodeEditorLand/Exchange
-[Grove]: https://github.com/CodeEditorLand/Grove
+[Exchange]:
+	https://github.com/CodeEditorLand/Exchange/blob/Current/Documentation/GitHub/README.md
+[Grove]:
+	https://github.com/CodeEditorLand/Grove/blob/Current/Documentation/GitHub/README.md
 [Land]: https://github.com/CodeEditorLand/Land
-[Maintain]: https://github.com/CodeEditorLand/Maintain
-[Mist]: https://github.com/CodeEditorLand/Mist
-[Mountain]: https://github.com/CodeEditorLand/Mountain
-[Rest]: https://github.com/CodeEditorLand/Rest
-[SideCar]: https://github.com/CodeEditorLand/SideCar
-[Sky]: https://github.com/CodeEditorLand/Sky
-[Vine]: https://github.com/CodeEditorLand/Vine
+[LandArch]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/Architecture.md
+[LandBuild]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/BuildPipeline.md
+[Maintain]:
+	https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/GitHub/README.md
+[Mist]:
+	https://github.com/CodeEditorLand/Mist/blob/Current/Documentation/GitHub/README.md
+[Mountain]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/README.md
+[MountainArch]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/Architecture.md
+[Rest]:
+	https://github.com/CodeEditorLand/Rest/blob/Current/Documentation/GitHub/README.md
+[SideCar]:
+	https://github.com/CodeEditorLand/SideCar/blob/Current/Documentation/GitHub/README.md
+[Sky]:
+	https://github.com/CodeEditorLand/Sky/blob/Current/Documentation/GitHub/README.md
+[Vine]:
+	https://github.com/CodeEditorLand/Vine/blob/Current/Documentation/GitHub/README.md
 [Water]: https://github.com/CodeEditorLand/Water
-[Wind]: https://github.com/CodeEditorLand/Wind
-[Worker]: https://github.com/CodeEditorLand/Worker
+[Wind]:
+	https://github.com/CodeEditorLand/Wind/blob/Current/Documentation/GitHub/README.md
+[WindArch]:
+	https://github.com/CodeEditorLand/Wind/blob/Current/Documentation/GitHub/Architecture.md
+[Worker]:
+	https://github.com/CodeEditorLand/Worker/blob/Current/Documentation/GitHub/README.md

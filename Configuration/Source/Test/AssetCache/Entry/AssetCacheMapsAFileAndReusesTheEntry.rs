@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let _Guard = Lock.lock().expect("cache lock");
 
 	let File = Temp::New("asset.js", b"console.log(1);\n");
@@ -18,6 +19,7 @@ fn Fn() {
 
 	assert!(std::sync::Arc::ptr_eq(
 		&First,
+
 		&LoadOrInsert::Fn(&File.Path).expect("the entry is reused")
 	));
 
@@ -27,4 +29,5 @@ fn Fn() {
 }
 
 use crate::AssetMemoryMap::{Invalidate as AssetInvalidate, LoadOrInsert};
+
 use super::super::super::Support::{Lock::Lock, Temp::SupportTemp as Temp};

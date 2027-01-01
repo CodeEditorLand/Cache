@@ -33,6 +33,7 @@
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct AssetMemoryMapCacheStat {
+
 	/// Number of entries currently in the cache.
 	pub Entries:usize,
 

@@ -50,6 +50,7 @@
 /// let canonical = Canonicalize::Fn(Path::new("/tmp/some-file")).unwrap();
 /// ```
 pub fn Fn(Path:&Path) -> std::io::Result<PathBuf> {
+
 	match Static.get(Path) {
 		Some(Ok(Hit)) => {
 			return Ok(Hit);

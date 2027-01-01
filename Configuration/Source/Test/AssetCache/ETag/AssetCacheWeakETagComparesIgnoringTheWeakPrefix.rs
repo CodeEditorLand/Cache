@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let _Guard = Lock.lock().expect("cache lock");
 
 	let File = Temp::New("asset-weak-etag.txt", b"abc");
@@ -16,6 +17,7 @@ fn Fn() {
 
 	assert!(
 		Mapped.MatchesWeakETag(StrongForm),
+
 		"weak comparison ignores the W/ prefix on either side"
 	);
 
@@ -24,6 +26,7 @@ fn Fn() {
 
 	assert!(
 		!Mapped.MatchesWeakETag(&Other),
+
 		"a different digest never matches"
 	);
 
@@ -31,4 +34,5 @@ fn Fn() {
 }
 
 use crate::AssetMemoryMap::{Invalidate as AssetInvalidate, LoadOrInsert};
+
 use super::super::super::Support::{Lock::Lock, Temp::SupportTemp as Temp};

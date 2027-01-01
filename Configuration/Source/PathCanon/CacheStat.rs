@@ -26,6 +26,7 @@
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct PathCanonCacheStatRow {
+
 	/// Number of entries currently held in the cache.
 	pub Entries:usize,
 

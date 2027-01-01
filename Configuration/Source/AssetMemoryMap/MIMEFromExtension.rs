@@ -39,6 +39,7 @@
 /// assert_eq!(mime, "text/html; charset=utf-8");
 /// ```
 pub fn Fn(Path:&Path) -> &'static str {
+
 	Hosted::MIME::FromPath::Fn(Path).unwrap_or("application/octet-stream")
 }
 

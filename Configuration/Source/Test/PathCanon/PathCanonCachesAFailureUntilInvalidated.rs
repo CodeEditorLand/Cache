@@ -2,13 +2,16 @@
 
 #[test]
 fn Fn() {
+
 	let _Guard = Lock.lock().expect("cache lock");
 
 	PathClear::Fn();
 
 	let Missing = std::env::temp_dir().join(format!(
 		"Cache-Negative-{}-{}",
+
 		std::process::id(),
+
 		u128::from(std::time::UNIX_EPOCH.elapsed().unwrap().as_nanos())
 	));
 
@@ -20,6 +23,7 @@ fn Fn() {
 	// The remembered failure keeps the path refused even though it now exists.
 	assert!(
 		Canonicalize::Fn(&Missing).is_err(),
+
 		"a cached failure is reused on the next lookup"
 	);
 
@@ -30,6 +34,7 @@ fn Fn() {
 
 	assert!(
 		Canonicalize::Fn(&Missing).is_ok(),
+
 		"invalidation drops the remembered failure"
 	);
 
@@ -44,4 +49,5 @@ use crate::PathCanon::{
 	Clear as PathClear,
 	Invalidate as PathInvalidate,
 };
+
 use super::super::Support::Lock::Lock;

@@ -27,6 +27,7 @@
 /// `Some(Arc<Entry::AssetMemoryMapEntryRow>)` when `Path` already held an entry, `None`
 /// otherwise.
 pub fn Fn(Path:&Path, Entry:Arc<Entry::AssetMemoryMapEntryRow>) -> Option<Arc<Entry::AssetMemoryMapEntryRow>> {
+
 	let Ok(mut Map) = super::Fn().write() else {
 		return None;
 	};
@@ -41,4 +42,5 @@ pub fn Fn(Path:&Path, Entry:Arc<Entry::AssetMemoryMapEntryRow>) -> Option<Arc<En
 use std::{path::Path, sync::Arc};
 
 use crate::AssetMemoryMap::Entry;
+
 use super::EvictOverBudget;
