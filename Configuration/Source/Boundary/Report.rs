@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(CacheRoot) -> Result<Summary::Type, String>`: delegates to
+//! - `Fn(CacheRoot) -> Result<Summary::BoundarySummaryType, String>`: delegates to
 //!   `Common::Boundary::Report_With(CacheRoot, true)` (silent-null scan
 //!   enabled).
 //!

@@ -22,7 +22,7 @@
 //! ## Limits
 //!
 //! - `MUST NOT` copy the file: the slices borrow the `Mmap`, so the caller MUST
-//!   keep the `Arc<Entry::Struct>` alive while any slice is used.
+//!   keep the `Arc<Entry::AssetMemoryMapEntryRow>` alive while any slice is used.
 //! - `ETag` is a weak validator from mtime and size at map time; freshness
 //!   beyond that is not guaranteed and `MatchesWeakETag` never upgrades it to a
 //!   strong comparison.
@@ -31,7 +31,7 @@
 ///
 /// Holds the file-backed [`Mmap`](memmap2::Mmap) plus metadata
 /// (MIME type, content length, optional brotli sibling, ETag) computed
-/// once at load time. The caller must keep this [`Struct`] alive (directly
+/// once at load time. The caller must keep this [`AssetMemoryMapEntryRow`] alive (directly
 /// or through its `Arc`) for the lifetime of any borrowed slice.
 ///
 /// # Fields

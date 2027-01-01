@@ -2,13 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> &'static RwLock<BBTreeMap<PathBuf, Arc<Entry::Struct>>>`: returns
+//! - `Fn() -> &'static RwLock<BBTreeMap<PathBuf, Arc<Entry::AssetMemoryMapEntryRow>>>`: returns
 //!   the single process-wide map behind a read/write lock, created on first
 //!   access (an unsync ordered map, so `PathBuf` keys are allowed).
 //! - `MUST` initialise exactly once even under concurrent first calls
 //!   (mechanism: `OnceLock::get_or_init`).
-//! - `Insert::Fn(Path: &Path, Entry: Arc<Entry::Struct>) ->
-//!   Option<Arc<Entry::Struct>>`: inserts `Entry` under `Path`, then evicts
+//! - `Insert::Fn(Path: &Path, Entry: Arc<Entry::AssetMemoryMapEntryRow>) ->
+//!   Option<Arc<Entry::AssetMemoryMapEntryRow>>`: inserts `Entry` under `Path`, then evicts
 //!   least-recently-used entries while total mapped bytes (main mapping plus
 //!   brotli sibling) exceed `LAND_ASSET_CACHE_MAX_BYTES` (default 256 MiB,
 //!   `DefaultBudget::Const`), never evicting `Path`, and returns the entry it
@@ -27,7 +27,7 @@
 /// Returns or lazily initialises the process-global asset cache map.
 ///
 /// The map is an ordered [`BBTreeMap`] keyed by [`PathBuf`] with
-/// [`Arc`]<[`Entry::Struct`]> values, created once on first access via
+/// [`Arc`]<[`Entry::AssetMemoryMapEntryRow`]> values, created once on first access via
 /// [`std::sync::OnceLock`] and guarded by a [`RwLock`].
 ///
 /// # Returns

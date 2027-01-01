@@ -230,10 +230,10 @@ from intent to code.
 
 | Principle                | Description                                                                                                                                                                                                                                                     | Key Components                                                                                                                                        |
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Zero-Copy Serving**    | Serve static assets as borrowed `&[u8]` slices of `memmap2::Mmap` regions. No cache-side per-request allocation, no kernel page cache duplication, no GC pressure.                                                                                              | `AssetMemoryMap::Entry::Struct`, `AssetMemoryMap::Entry::AsSlice`, `AssetMemoryMap::Entry::AsBrotliSlice`, `memmap2::Mmap`, `AssetMemoryMap::Map::Fn` |
+| **Zero-Copy Serving**    | Serve static assets as borrowed `&[u8]` slices of `memmap2::Mmap` regions. No cache-side per-request allocation, no kernel page cache duplication, no GC pressure.                                                                                              | `AssetMemoryMap::Entry::AssetMemoryMapEntryRow`, `AssetMemoryMap::Entry::AsSlice`, `AssetMemoryMap::Entry::AsBrotliSlice`, `memmap2::Mmap`, `AssetMemoryMap::Map::Fn` |
 | **Additive Performance** | Both caches are transparent acceleration layers. Consumers continue to function identically - just slower - with either or both caches bypassed.                                                                                                                | `AssetMemoryMap::LoadOrInsert`, `PathCanon::Canonicalize`, `PathCanon::CanonicalizeUncached`                                                          |
-| **Bounded Staleness**    | `time_to_idle` semantics bound the freshness of cached path resolutions and remembered failures. Hot paths reset the timer; cold paths evict naturally. Asset entries are evicted least-recently-used when the mapped-byte budget is exceeded on `Map::Insert`. | `moka::sync::Cache<PathBuf, Result<PathBuf, Failure::Struct>>`, `time_to_idle = Duration::from_secs(60)`, `LAND_ASSET_CACHE_MAX_BYTES`                |
-| **Thread Safety**        | `RwLock` for asset access. `moka` for concurrent path reads. `OnceLock` / `Lazy` for one-time global initialisation.                                                                                                                                            | `RwLock<BBTreeMap<PathBuf, Arc<Entry::Struct>>>`, `Lazy<moka::sync::Cache<PathBuf, Result<PathBuf, Failure::Struct>>>`, `OnceLock`                    |
+| **Bounded Staleness**    | `time_to_idle` semantics bound the freshness of cached path resolutions and remembered failures. Hot paths reset the timer; cold paths evict naturally. Asset entries are evicted least-recently-used when the mapped-byte budget is exceeded on `Map::Insert`. | `moka::sync::Cache<PathBuf, Result<PathBuf, Failure::CacheFailure>>`, `time_to_idle = Duration::from_secs(60)`, `LAND_ASSET_CACHE_MAX_BYTES`                |
+| **Thread Safety**        | `RwLock` for asset access. `moka` for concurrent path reads. `OnceLock` / `Lazy` for one-time global initialisation.                                                                                                                                            | `RwLock<BBTreeMap<PathBuf, Arc<Entry::AssetMemoryMapEntryRow>>>`, `Lazy<moka::sync::Cache<PathBuf, Result<PathBuf, Failure::CacheFailure>>>`, `OnceLock`                    |
 
 ---
 
@@ -254,7 +254,7 @@ graph LR
         direction TB
         subgraph ASSET["AssetMemoryMap/"]
             Map["Map::Fn - OnceLock + RwLock over BBTreeMap 📊"]:::cache
-            Entry["Entry::Struct - Mmap, MIME, Brotli, weak ETag, use tick 📄"]:::cache
+            Entry["Entry::AssetMemoryMapEntryRow - Mmap, MIME, Brotli, weak ETag, use tick 📄"]:::cache
             LoadOrInsert["LoadOrInsert - lazy Mmap creation + .br sibling 🔄"]:::cache
             Insert["Map::Insert - budget + LRU eviction ♻️"]:::cache
             Stat["Stat - occupancy snapshot 📈"]:::cache
@@ -271,7 +271,7 @@ graph LR
             PCache["Cache - moka PathBuf -> canonical or Failure 🗂️"]:::cache
             Canonicalize["Canonicalize - cached dunce::canonicalize 🔍"]:::cache
             Uncached["CanonicalizeUncached - bypass cache ⚡"]:::cache
-            Failure["Failure::Struct - remembered error ❌"]:::cache
+            Failure["Failure::CacheFailure - remembered error ❌"]:::cache
             PStat["Stat - entries, weighted size 📊"]:::cache
             DiagLog["SpawnDiagnosticLogger - 30s stats 📡"]:::cache
             PCache --> Canonicalize
@@ -328,7 +328,7 @@ graph LR
 | Template              | `Configuration/Source/Template.rs`                            | Local `C` lexeme inherited from the shared Factory lexicon                                                                                                  |
 | Tests                 | `Configuration/Source/Test.rs`                                | `cfg(test)` router: `AssetCache`, `Diagnostic`, `MIME`, `PathCanon` and `Support`; global-cache tests share one lock                                        |
 | Asset Memory Map      | `Configuration/Source/AssetMemoryMap.rs`                      | Module root: `memmap2`-backed asset cache with optional Brotli siblings                                                                                     |
-| Map                   | `Configuration/Source/AssetMemoryMap/Map.rs`                  | Process-global `OnceLock` + `RwLock<BBTreeMap<PathBuf, Arc<Entry::Struct>>>`; declares `Budget`, `DefaultBudget`, `EntryBytes`, `EvictOverBudget`, `Insert` |
+| Map                   | `Configuration/Source/AssetMemoryMap/Map.rs`                  | Process-global `OnceLock` + `RwLock<BBTreeMap<PathBuf, Arc<Entry::AssetMemoryMapEntryRow>>>`; declares `Budget`, `DefaultBudget`, `EntryBytes`, `EvictOverBudget`, `Insert` |
 | Budget                | `Configuration/Source/AssetMemoryMap/Map/Budget.rs`           | Reads `LAND_ASSET_CACHE_MAX_BYTES` on every call; a positive parse wins, otherwise the default                                                              |
 | Default Budget        | `Configuration/Source/AssetMemoryMap/Map/DefaultBudget.rs`    | Default mapped-byte budget, `256 * 1024 * 1024` (256 MiB)                                                                                                   |
 | Entry Bytes           | `Configuration/Source/AssetMemoryMap/Map/EntryBytes.rs`       | Main mapping plus any Brotli sibling mapping                                                                                                                |
@@ -344,7 +344,7 @@ graph LR
 | Clear (Asset)         | `Configuration/Source/AssetMemoryMap/Clear.rs`                | Removes every key present in the asset map; not atomic against concurrent loads                                                                             |
 | MIME from Extension   | `Configuration/Source/AssetMemoryMap/MIMEFromExtension.rs`    | `Compositional::Lookup!` extension-to-MIME table, case-insensitive; unknown falls back to `application/octet-stream`                                        |
 | Path Canon            | `Configuration/Source/PathCanon.rs`                           | Module root: `moka`-based canonical-path cache                                                                                                              |
-| Cache                 | `Configuration/Source/PathCanon/Cache.rs`                     | `pub(crate)` `Static: Lazy<moka::sync::Cache<PathBuf, Result<PathBuf, Failure::Struct>>>` with 8 192 cap and 60-second idle expiry; declares `Failure`      |
+| Cache                 | `Configuration/Source/PathCanon/Cache.rs`                     | `pub(crate)` `Static: Lazy<moka::sync::Cache<PathBuf, Result<PathBuf, Failure::CacheFailure>>>` with 8 192 cap and 60-second idle expiry; declares `Failure`      |
 | Failure               | `Configuration/Source/PathCanon/Cache/Failure.rs`             | Remembered failure shape (`Kind`, `Message`); declares `Capture` and `IntoError`                                                                            |
 | Failure Capture       | `Configuration/Source/PathCanon/Cache/Failure/Capture.rs`     | Captures an `std::io::Error` as a clonable cache value                                                                                                      |
 | Failure Into Error    | `Configuration/Source/PathCanon/Cache/Failure/IntoError.rs`   | Rebuilds an equivalent `std::io::Error` from the remembered failure                                                                                         |
@@ -360,7 +360,7 @@ graph LR
 
 > [!IMPORTANT]
 >
-> A mapped asset is borrowed, not copied: keep the `Arc<Entry::Struct>` alive
+> A mapped asset is borrowed, not copied: keep the `Arc<Entry::AssetMemoryMapEntryRow>` alive
 > while any slice is used, and do not truncate the file underneath its mapping.
 > `Entry.ETag` is a weak validator derived from mtime and size at map time;
 > `MatchesWeakETag` never upgrades it to a strong comparison.
@@ -615,7 +615,7 @@ fn main() -> std::io::Result<()> {
 | **Safe Rust**              | `unsafe` in production code is confined to the two `Mmap::map` calls in `Configuration/Source/AssetMemoryMap/LoadOrInsert.rs`; tests use `unsafe` only to set or remove the budget environment variable.      |
 | **Thread Safety**          | The asset map uses an `RwLock`; `moka` provides concurrent path access. No shared mutable state exists without synchronisation.                                                                               |
 | **Weak Validators**        | `Entry.ETag` is a weak validator derived from mtime and size at map time; `MatchesWeakETag` never upgrades it to a strong comparison.                                                                         |
-| **Mapping Lifetime**       | A mapped file must not be truncated for the lifetime of its mapping; the caller keeps the `Arc<Entry::Struct>` alive while any borrowed slice is used.                                                        |
+| **Mapping Lifetime**       | A mapped file must not be truncated for the lifetime of its mapping; the caller keeps the `Arc<Entry::AssetMemoryMapEntryRow>` alive while any borrowed slice is used.                                                        |
 
 ---
 

@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Static: Lazy<Cache<PathBuf, Result<PathBuf, Failure::Struct>>>`: the
+//! - `Static: Lazy<Cache<PathBuf, Result<PathBuf, Failure::CacheFailure>>>`: the
 //!   single moka cache from input path to canonical path, or to the remembered
 //!   failure.
 //! - `MUST` be created once on first access (mechanism: `Lazy`) with a capacity
 //!   of 8 192 entries and a 60 s `time_to_idle` reset on access.
-//! - `Failure::Struct`: the remembered failure shape; `Failure::Capture::Fn`
+//! - `Failure::CacheFailure`: the remembered failure shape; `Failure::Capture::Fn`
 //!   and `Failure::IntoError::Fn` convert to and from `std::io::Error`.
 //!
 //! ## Limits

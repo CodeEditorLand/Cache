@@ -100,7 +100,7 @@ graph TB
   with `Content-Encoding: br` when the client offers Brotli; [`Cache`][Cache] 📦
   only consumes existing `.br` files and does not create them.
 - `Map::Fn` returns the process-wide
-  `RwLock<BBTreeMap<PathBuf, Arc<Entry::Struct>>>`, created once on first access
+  `RwLock<BBTreeMap<PathBuf, Arc<Entry::AssetMemoryMapEntryRow>>>`, created once on first access
   through `OnceLock`. Reads take the read lock; insert and eviction take one
   write lock.
 - `Map::Insert::Fn` inserts an entry and then evicts least-recently-used entries
@@ -114,13 +114,13 @@ graph TB
   An entry that alone exceeds the budget is kept because the just-inserted path
   is never evicted.
 
-`Entry::Struct` is one mapped asset: `Mapping`, `MIME`, `Length`, optional
+`Entry::AssetMemoryMapEntryRow` is one mapped asset: `Mapping`, `MIME`, `Length`, optional
 `Brotli`, `ETag` and `LastUsed`. `AsSlice` borrows the whole mapping,
 `AsBrotliSlice` borrows the Brotli sibling when present, `BrotliLength` reports
 its byte length, `Touch` and `LastUsedTick` record and read the monotonic use
 tick, `WeakETag` derives `W/"<mtime-ms-hex>-<size-hex>"` from file metadata, and
 `MatchesWeakETag` performs RFC 9110 weak comparison while ignoring an optional
-`W/` prefix on either side. The caller must keep the `Arc<Entry::Struct>` alive
+`W/` prefix on either side. The caller must keep the `Arc<Entry::AssetMemoryMapEntryRow>` alive
 while any borrowed slice is used. `ETag` is a weak validator from mtime and size
 at map time; `MatchesWeakETag` never upgrades it to a strong comparison.
 
@@ -139,7 +139,7 @@ covers JavaScript (`js`, `mjs`, `cjs`), CSS, HTML, JSON and source maps, SVG,
 PNG, JPEG, GIF, WebP, WOFF, WOFF2, TTF, OTF, WebAssembly, ICO, plain text and
 Markdown.
 
-`Stat::Fn` scans the map under the read lock and returns `CacheStat::Struct`
+`Stat::Fn` scans the map under the read lock and returns `CacheStat::AssetMemoryMapCacheStat`
 with `Entries`, `BrotliEntries`, `Bytes` and `BrotliBytes`. `Invalidate::Fn`
 removes the exact key and returns the entry when present. `Clear::Fn` collects
 keys under the write lock and removes them; it is not atomic against concurrent
@@ -148,17 +148,17 @@ loads. Occupancy totals are snapshots, not hit/miss counters.
 `PathCanon` collapses repeated path resolution:
 
 - Keys are lexical `PathBuf` values; values are
-  `Result<PathBuf, Failure::Struct>` from `dunce::canonicalize`, including
+  `Result<PathBuf, Failure::CacheFailure>` from `dunce::canonicalize`, including
   remembered failures.
 - `PathCanon::Cache::Static` is a single process-wide
-  `Lazy<moka::sync::Cache<PathBuf, Result<PathBuf, Failure::Struct>>>` with a
+  `Lazy<moka::sync::Cache<PathBuf, Result<PathBuf, Failure::CacheFailure>>>` with a
   capacity of 8 192 entries and a 60-second `time_to_idle` reset on access.
 - A hit skips the syscall; a miss runs the resolver and stores the answer. A
   failed resolution is remembered for the same idle TTL, so a path created after
   a failed lookup stays refused until the entry expires or `Invalidate`/`Clear`
   drops it.
 - Entries leave by the idle TTL, capacity pressure, `Invalidate` or `Clear`.
-- `Failure::Struct` keeps only the error kind and message; `Capture` converts an
+- `Failure::CacheFailure` keeps only the error kind and message; `Capture` converts an
   `std::io::Error` to the stored shape and `IntoError` rebuilds an equivalent
   error. The original raw OS code is not preserved.
 - `CanonicalizeUncached::Fn` calls `dunce::canonicalize` directly and never
@@ -177,8 +177,8 @@ loads. Occupancy totals are snapshots, not hit/miss counters.
 
 | [Cache][Cache] 📦 | Backing store                                                  | Capacity                                                              | Freshness rule                                                                                                 |
 | ----------------- | -------------------------------------------------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `AssetMemoryMap`  | `RwLock<BBTreeMap<PathBuf, Arc<Entry::Struct>>>`               | mapped-byte budget from `LAND_ASSET_CACHE_MAX_BYTES`, default 256 MiB | least-recently-used by use tick on `Map::Insert`; manual `Invalidate` / `Clear`; weak ETag from mtime and size |
-| `PathCanon`       | `moka::sync::Cache<PathBuf, Result<PathBuf, Failure::Struct>>` | `8 192` entries                                                       | `time_to_idle = 60s` reset on access; failures cached; manual `Invalidate` / `Clear`                           |
+| `AssetMemoryMap`  | `RwLock<BBTreeMap<PathBuf, Arc<Entry::AssetMemoryMapEntryRow>>>`               | mapped-byte budget from `LAND_ASSET_CACHE_MAX_BYTES`, default 256 MiB | least-recently-used by use tick on `Map::Insert`; manual `Invalidate` / `Clear`; weak ETag from mtime and size |
+| `PathCanon`       | `moka::sync::Cache<PathBuf, Result<PathBuf, Failure::CacheFailure>>` | `8 192` entries                                                       | `time_to_idle = 60s` reset on access; failures cached; manual `Invalidate` / `Clear`                           |
 
 ---
 
@@ -191,7 +191,7 @@ root.
 | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Configuration/Source/Library.rs`                              | Crate root; declares `Template`, `AssetMemoryMap`, `Assembly`, `Boundary`, `PathCanon` and the `cfg(test)` `Test` module                                                    |
 | `Configuration/Source/AssetMemoryMap.rs`                       | Module root; declares `CacheStat`, `Clear`, `Entry`, `Invalidate`, `LoadOrInsert`, `Stat`, `Map` and `MIMEFromExtension`                                                    |
-| `Configuration/Source/AssetMemoryMap/Map.rs`                   | Process-global `RwLock<BBTreeMap<PathBuf, Arc<Entry::Struct>>>` behind `OnceLock`; declares `Budget`, `DefaultBudget`, `EntryBytes`, `EvictOverBudget` and `Insert`         |
+| `Configuration/Source/AssetMemoryMap/Map.rs`                   | Process-global `RwLock<BBTreeMap<PathBuf, Arc<Entry::AssetMemoryMapEntryRow>>>` behind `OnceLock`; declares `Budget`, `DefaultBudget`, `EntryBytes`, `EvictOverBudget` and `Insert`         |
 | `Configuration/Source/AssetMemoryMap/Map/Budget.rs`            | Reads `LAND_ASSET_CACHE_MAX_BYTES`; a positive parse wins, otherwise the default                                                                                            |
 | `Configuration/Source/AssetMemoryMap/Map/DefaultBudget.rs`     | Default mapped-byte budget, `256 * 1024 * 1024`                                                                                                                             |
 | `Configuration/Source/AssetMemoryMap/Map/EntryBytes.rs`        | Main mapping plus any Brotli sibling mapping                                                                                                                                |
@@ -213,7 +213,7 @@ root.
 | `Configuration/Source/AssetMemoryMap/Clear.rs`                 | Removes every key present in the asset map                                                                                                                                  |
 | `Configuration/Source/AssetMemoryMap/MIMEFromExtension.rs`     | Case-insensitive extension-to-MIME table with `application/octet-stream` fallback                                                                                           |
 | `Configuration/Source/PathCanon.rs`                            | Module root; declares `CacheStat`, `Canonicalize`, `CanonicalizeUncached`, `Clear`, `Invalidate`, `SpawnDiagnosticLogger`, `Stat` and the crate-private [`Cache`][Cache] 📦 |
-| `Configuration/Source/PathCanon/Cache.rs`                      | `pub(crate)` `Static: Lazy<moka::sync::Cache<PathBuf, Result<PathBuf, Failure::Struct>>>` with 8 192 capacity and 60-second idle expiry; declares `Failure`                 |
+| `Configuration/Source/PathCanon/Cache.rs`                      | `pub(crate)` `Static: Lazy<moka::sync::Cache<PathBuf, Result<PathBuf, Failure::CacheFailure>>>` with 8 192 capacity and 60-second idle expiry; declares `Failure`                 |
 | `Configuration/Source/PathCanon/Cache/Failure.rs`              | Remembered failure shape: `Kind` and `Message`; declares `Capture` and `IntoError`                                                                                          |
 | `Configuration/Source/PathCanon/Cache/Failure/Capture.rs`      | Captures an `std::io::Error` as a clonable cache value                                                                                                                      |
 | `Configuration/Source/PathCanon/Cache/Failure/IntoError.rs`    | Rebuilds an `std::io::Error` from the remembered failure                                                                                                                    |
@@ -263,7 +263,7 @@ sequenceDiagram
     Handler->>Load: Fn(path)
     Load->>Map: read().get(path)
     alt entry present
-        Map-->>Load: Arc<Entry::Struct>
+        Map-->>Load: Arc<Entry::AssetMemoryMapEntryRow>
         Load->>Load: Touch(next use tick)
     else cache miss
         Load->>Disk: open, metadata, map file
@@ -274,7 +274,7 @@ sequenceDiagram
         Map-->>Insert: previous entry or None
         Insert-->>Load: previous entry or None
     end
-    Load-->>Handler: Arc<Entry::Struct>
+    Load-->>Handler: Arc<Entry::AssetMemoryMapEntryRow>
     Handler->>Handler: AsSlice / AsBrotliSlice, MIME and ETag
     Handler->>Handler: set Content-Encoding: br when offered
 ```

@@ -58,8 +58,8 @@ Element.
 | Library target   | [`Cache`][Cache] 📦, rooted at `Configuration/Source/Library.rs`                                                                        |
 | Layout           | `Configuration/Source/` for code, `Test/` for integration tests                                                                         |
 | Caching backends | `BBTreeMap` + `memmap2` for assets; `moka` for paths                                                                                    |
-| Asset cache      | `Map::Fn` returns `&'static RwLock<BBTreeMap<PathBuf, Arc<Entry::Struct>>>`; `Map::Insert` enforces the mapped-byte budget              |
-| Path cache       | `moka::sync::Cache<PathBuf, Result<PathBuf, Failure::Struct>>`; 8 192 capacity, 60-second idle expiry                                   |
+| Asset cache      | `Map::Fn` returns `&'static RwLock<BBTreeMap<PathBuf, Arc<Entry::AssetMemoryMapEntryRow>>>`; `Map::Insert` enforces the mapped-byte budget              |
+| Path cache       | `moka::sync::Cache<PathBuf, Result<PathBuf, Failure::CacheFailure>>`; 8 192 capacity, 60-second idle expiry                                   |
 | Assembly         | `Configuration/Source/Assembly.rs`: materials `AssetMemoryMap` and `PathCanon`, requires `clock`, provides `asset-map` and `path-canon` |
 | Boundary         | `Configuration/Source/Boundary.rs`: product-plane gate delegated to `Common::Boundary`                                                  |
 | Build            | `Configuration/Build.rs` emits the package version and build identity through `Identity`                                                |
@@ -94,7 +94,7 @@ Key behaviours in the source:
   reclaiming memory.
 - **Canonical path cache.** `Canonicalize::Fn` returns a cached success,
   rebuilds a cached failure, or runs `dunce::canonicalize` and stores the result
-  or the captured failure. `Failure::Struct` keeps only the error kind and
+  or the captured failure. `Failure::CacheFailure` keeps only the error kind and
   message; `Capture` and `IntoError` convert to and from `std::io::Error`.
   `CanonicalizeUncached::Fn` calls `dunce::canonicalize` directly.
 - **Diagnostic logger.** `SpawnDiagnosticLogger::Fn` logs path-cache statistics

@@ -22,7 +22,7 @@
 /// ```rust,no_run
 /// use Cache::PathCanon::CacheStat;
 ///
-/// let Snapshot = CacheStat::Struct { Entries:42, WeightedSize:65536 };
+/// let Snapshot = CacheStat::PathCanonCacheStatRow { Entries:42, WeightedSize:65536 };
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct PathCanonCacheStatRow {

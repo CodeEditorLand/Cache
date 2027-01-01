@@ -64,14 +64,14 @@ under the `asset-cache` and `path-canon` targets.
 ### The Map 🧭
 
 `Configuration/Source/AssetMemoryMap/Map.rs` owns the process-wide map. It is an
-ordered `BBTreeMap` keyed by `PathBuf` with `Arc<Entry::Struct>` values, created
+ordered `BBTreeMap` keyed by `PathBuf` with `Arc<Entry::AssetMemoryMapEntryRow>` values, created
 once on first access through `OnceLock` and guarded by an `RwLock`. Reads take
 the read lock; insertion and eviction take one write lock.
 
 **`Configuration/Source/AssetMemoryMap/Map.rs`**
 
 ```rust
-pub fn Fn() -> &'static RwLock<BBTreeMap<PathBuf, Arc<Entry::Struct>>>
+pub fn Fn() -> &'static RwLock<BBTreeMap<PathBuf, Arc<Entry::AssetMemoryMapEntryRow>>>
 ```
 
 `Map::Insert::Fn` inserts an entry under a path and then calls
@@ -128,7 +128,7 @@ either side.
 > [!IMPORTANT]
 >
 > The entry never copies the file: the slices borrow the `Mmap`, so the caller
-> must keep the `Arc<Entry::Struct>` alive while any slice is used. `ETag` is a
+> must keep the `Arc<Entry::AssetMemoryMapEntryRow>` alive while any slice is used. `ETag` is a
 > weak validator from mtime and size at map time; `MatchesWeakETag` never
 > upgrades it to a strong comparison. The file must not be truncated underneath
 > the mapping for its lifetime.
@@ -183,7 +183,7 @@ is case-insensitive; an unknown or absent extension falls back to
 
 `Configuration/Source/AssetMemoryMap/Stat.rs` holds the map's read lock while
 scanning every entry and sums the entry count, uncompressed bytes, Brotli entry
-count and Brotli bytes into `CacheStat::Struct`. `CacheStat` reports both counts
+count and Brotli bytes into `CacheStat::AssetMemoryMapCacheStat`. `CacheStat` reports both counts
 and byte totals, so a byte total is never mistaken for a number of assets. The
 snapshot describes the map at one instant and is not updated afterwards.
 
@@ -227,7 +227,7 @@ concurrent loads. Subsequent requests reload removed files on first access.
 **`Configuration/Source/PathCanon/Cache.rs`**
 
 ```rust
-pub static Static:Lazy<Cache<PathBuf, Result<PathBuf, Failure::Struct>>> =
+pub static Static:Lazy<Cache<PathBuf, Result<PathBuf, Failure::CacheFailure>>> =
     Lazy::new(|| {
         Cache::builder()
             .max_capacity(8192)
@@ -248,7 +248,7 @@ only by the idle TTL, capacity pressure, `Invalidate` or `Clear`.
 form of a path or runs `dunce::canonicalize` on a miss. A cached success is
 returned directly; a cached failure is rebuilt from its remembered kind and
 message. On a miss, a success is inserted as `Ok(canonical)` and a failure is
-captured as `Err(Failure::Struct)` and inserted before the original error is
+captured as `Err(Failure::CacheFailure)` and inserted before the original error is
 returned.
 
 **`Configuration/Source/PathCanon/Canonicalize.rs`**
@@ -257,7 +257,7 @@ returned.
 pub fn Fn(Path:&Path) -> std::io::Result<PathBuf>
 ```
 
-`Failure::Struct` in `Configuration/Source/PathCanon/Cache/Failure.rs` keeps
+`Failure::CacheFailure` in `Configuration/Source/PathCanon/Cache/Failure.rs` keeps
 only `Kind` and `Message`; `Capture` converts an `std::io::Error` into that
 shape and `IntoError` rebuilds an equivalent error. The original raw OS code is
 not preserved.
@@ -282,7 +282,7 @@ dropped as the cache processes them.
 
 `Configuration/Source/PathCanon/Stat.rs` settles pending maintenance with
 `run_pending_tasks()`, then reads `entry_count()` and `weighted_size()` from the
-cache. `CacheStat::Struct` reports `Entries` and `WeightedSize`. `WeightedSize`
+cache. `CacheStat::PathCanonCacheStatRow` reports `Entries` and `WeightedSize`. `WeightedSize`
 is moka's byte estimate, not a measured allocation size. The snapshot may
 briefly block the cache while pending maintenance settles.
 
@@ -362,7 +362,7 @@ sequenceDiagram
     Handler->>Load: Fn(path)
     Load->>Map: read().get(path)
     alt hit
-        Map-->>Load: Arc<Entry::Struct>
+        Map-->>Load: Arc<Entry::AssetMemoryMapEntryRow>
         Load->>Load: Touch(next tick)
     else miss
         Load->>Load: open, metadata, WeakETag, Mmap, optional .br, MIME
@@ -375,7 +375,7 @@ sequenceDiagram
         Evict-->>Map: done
         Map-->>Load: previous entry or None
     end
-    Load-->>Handler: Arc<Entry::Struct>
+    Load-->>Handler: Arc<Entry::AssetMemoryMapEntryRow>
     Handler->>Handler: AsSlice / AsBrotliSlice, MIME and ETag
 ```
 
@@ -394,7 +394,7 @@ sequenceDiagram
         Store-->>Canon: canonical path
         Canon-->>Gate: Ok(canonical)
     else cached failure
-        Store-->>Canon: Failure::Struct
+        Store-->>Canon: Failure::CacheFailure
         Canon-->>Gate: Err(rebuilt std::io::Error)
     else miss or expired
         Canon->>FS: canonicalize(path)

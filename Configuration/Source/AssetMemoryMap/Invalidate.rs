@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Path: &Path) -> Option<Arc<Entry::Struct>>`: removes the entry for
+//! - `Fn(Path: &Path) -> Option<Arc<Entry::AssetMemoryMapEntryRow>>`: removes the entry for
 //!   `<Path>` and returns it when present.
 //! - `MUST` report whether `<Path>` was cached: `Some` when an entry was
 //!   removed, `None` otherwise (mechanism: `Option`).
@@ -23,7 +23,7 @@
 ///
 /// # Returns
 ///
-/// `Some(Arc<Entry::Struct>)` if the entry existed, `None` otherwise.
+/// `Some(Arc<Entry::AssetMemoryMapEntryRow>)` if the entry existed, `None` otherwise.
 ///
 /// # Examples
 ///

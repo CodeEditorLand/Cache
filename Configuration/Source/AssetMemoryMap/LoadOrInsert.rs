@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Path: &Path) -> std::io::Result<Arc<Entry::Struct>>`: returns the
+//! - `Fn(Path: &Path) -> std::io::Result<Arc<Entry::AssetMemoryMapEntryRow>>`: returns the
 //!   cached entry for `<Path>` (touching its use tick), or opens, maps and
 //!   inserts it on a miss through `AssetMemoryMap::Map::Insert::Fn`, which owns
 //!   the `LAND_ASSET_CACHE_MAX_BYTES` (default 256 MiB) least-recently-used
@@ -30,7 +30,7 @@ mod Tick;
 /// On a cache miss, opens the file, memory-maps it, computes metadata
 /// (MIME type, ETag, content length), and attempts to locate an
 /// optional brotli-precompressed sibling (`<path>.br`). The resulting
-/// [`Entry::Struct`] is inserted into the process-wide map and returned
+/// [`Entry::AssetMemoryMapEntryRow`] is inserted into the process-wide map and returned
 /// as an [`Arc`].
 ///
 /// # Parameters
@@ -39,7 +39,7 @@ mod Tick;
 ///
 /// # Returns
 ///
-/// `Ok(Arc<Entry::Struct>)` - the cached entry, either existing or
+/// `Ok(Arc<Entry::AssetMemoryMapEntryRow>)` - the cached entry, either existing or
 /// freshly loaded.
 ///
 /// # Errors

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Declares the `Composite::Material::Assembly::Struct` for Cache through
+//! - Declares the `Composite::Material::Assembly::MaterialAssembly` for Cache through
 //!   `Compositional::Element_Assembly!`: materials `AssetMemoryMap` and
 //!   `PathCanon`, required provider `clock`, provided keys `asset-map` and
 //!   `path-canon`.

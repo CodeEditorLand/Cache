@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: a failed canonicalisation remembered by the cache (`Kind`,
+//! - `CacheFailure`: a failed canonicalisation remembered by the cache (`Kind`,
 //!   `Message`).
 //! - `Capture::Fn` captures an I/O error; `IntoError::Fn` rebuilds one.
 //! - Classification: error payload (slot payload / Atom), not a Container row;

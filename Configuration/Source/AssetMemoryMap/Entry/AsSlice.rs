@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - The caller must keep the `Arc<Entry::Struct>` alive while the slice is
+//! - The caller must keep the `Arc<Entry::AssetMemoryMapEntryRow>` alive while the slice is
 //!   used.
 
 impl AssetMemoryMapEntryRow {

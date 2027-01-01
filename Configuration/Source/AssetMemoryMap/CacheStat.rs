@@ -24,7 +24,7 @@
 /// ```rust,no_run
 /// use Cache::AssetMemoryMap::CacheStat;
 ///
-/// let Snapshot = CacheStat::Struct {
+/// let Snapshot = CacheStat::AssetMemoryMapCacheStat {
 /// 	Entries:128,
 /// 	BrotliEntries:96,
 /// 	Bytes:80_000_000,
