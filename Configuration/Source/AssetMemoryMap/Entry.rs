@@ -36,11 +36,11 @@
 ///
 /// # Fields
 ///
-/// * `Mapping` — the memory-mapped file contents.
-/// * `MIME` — cached MIME type derived from the file extension.
-/// * `Length` — file size at memory-map time.
-/// * `Brotli` — optional pre-compressed brotli sibling mapping.
-/// * `ETag` — weak validator from file mtime + size.
+/// * `Mapping` - the memory-mapped file contents.
+/// * `MIME` - cached MIME type derived from the file extension.
+/// * `Length` - file size at memory-map time.
+/// * `Brotli` - optional pre-compressed brotli sibling mapping.
+/// * `ETag` - weak validator from file mtime + size.
 pub struct AssetMemoryMapEntryRow {
 	/// The `Mmap` mapping itself. Keep the entry alive as long as any
 	/// borrowed slice is used.

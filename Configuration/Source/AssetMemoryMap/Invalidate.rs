@@ -19,7 +19,7 @@
 ///
 /// # Parameters
 ///
-/// * `Path` — the file path whose cached entry should be removed.
+/// * `Path` - the file path whose cached entry should be removed.
 ///
 /// # Returns
 ///

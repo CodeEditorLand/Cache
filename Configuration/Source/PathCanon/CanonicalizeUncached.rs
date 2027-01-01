@@ -22,7 +22,7 @@
 ///
 /// # Parameters
 ///
-/// * `Path` — the lexical path to resolve.
+/// * `Path` - the lexical path to resolve.
 ///
 /// # Returns
 ///

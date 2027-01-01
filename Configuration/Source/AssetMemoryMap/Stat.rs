@@ -19,10 +19,10 @@
 /// # Returns
 ///
 /// A [`CacheStat::AssetCacheStat`] container row containing:
-/// - `Entries` — number of cached entries.
-/// - `BrotliEntries` — entries that have a pre-compressed brotli sibling.
-/// - `Bytes` — total uncompressed bytes across all entries.
-/// - `BrotliBytes` — total pre-compressed brotli bytes.
+/// - `Entries` - number of cached entries.
+/// - `BrotliEntries` - entries that have a pre-compressed brotli sibling.
+/// - `Bytes` - total uncompressed bytes across all entries.
+/// - `BrotliBytes` - total pre-compressed brotli bytes.
 pub fn Fn() -> CacheStat::AssetCacheStat {
 	let mut Bytes = 0usize;
 

@@ -35,11 +35,11 @@ mod Tick;
 ///
 /// # Parameters
 ///
-/// * `Path` — the file path to load into the cache.
+/// * `Path` - the file path to load into the cache.
 ///
 /// # Returns
 ///
-/// `Ok(Arc<Entry::Struct>)` — the cached entry, either existing or
+/// `Ok(Arc<Entry::Struct>)` - the cached entry, either existing or
 /// freshly loaded.
 ///
 /// # Errors

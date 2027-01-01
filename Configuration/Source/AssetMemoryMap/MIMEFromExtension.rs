@@ -21,7 +21,7 @@
 ///
 /// # Parameters
 ///
-/// * `Path` — the file path whose extension determines the MIME type.
+/// * `Path` - the file path whose extension determines the MIME type.
 ///
 /// # Returns
 ///

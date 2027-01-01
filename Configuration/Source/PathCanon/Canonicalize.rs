@@ -29,7 +29,7 @@
 ///
 /// # Parameters
 ///
-/// * `Path` — the lexical path to canonicalise.
+/// * `Path` - the lexical path to canonicalise.
 ///
 /// # Returns
 ///

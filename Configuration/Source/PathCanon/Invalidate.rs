@@ -18,7 +18,7 @@
 ///
 /// # Parameters
 ///
-/// * `Path` — the lexical path whose cached canonicalisation should be removed.
+/// * `Path` - the lexical path whose cached canonicalisation should be removed.
 ///
 /// # Examples
 ///
