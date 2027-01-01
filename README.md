@@ -655,8 +655,8 @@ fn main() -> std::io::Result<()> {
 - [Mountain][Mountain] ⛰️ - Primary consumer, Tauri native desktop shell
 - [`Wind`][Wind] 🍃 - Service layer receiving zero-copy asset slices via
   [Mountain][Mountain] ⛰️
-- [Common][Common] 🧑🏻‍🏭 - Shared boundary and types
-- [Exchange][Exchange] 🔁 - Generated Element catalog
+- [`Common`][Common] 🧑🏻‍🏭 - Shared boundary and types
+- [`Exchange`][Exchange] 🔁 - Generated Element catalog
 - [Land Documentation Index](https://Editor.Land/Doc) - Full documentation index
 
 ---
