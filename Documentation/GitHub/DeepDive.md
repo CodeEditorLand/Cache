@@ -487,7 +487,7 @@ and `path-canon` targets.
 - [Cache README][CacheReadme] - documentation index, shape, source map and
   boundaries
 - [Mountain][MountainArch] ⛰️ - primary consumer
-- [Wind][WindArch] 🍃 - indirect consumer through [Mountain][Mountain] ⛰️
+- [Wind][WindArch] 🍃 - indirect consumer through [`Mountain`][Mountain] ⛰️
 - [Common][CommonArch] 🧑🏻‍🏭 - shared boundary and types
 - [Land Architecture][LandArch] - system architecture
 - [BuildPipeline][LandBuild] - build pipeline

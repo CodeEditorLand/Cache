@@ -164,7 +164,7 @@ access. The editor can serve and verify files at the same time.
     Static files are mapped into memory instead of read and copied. Each entry
     keeps the mapped bytes, the MIME type, the file size, an optional
     pre-compressed mapping, a weak `ETag` validator and a use tick.
-    [Mountain][Mountain] ⛰️'s `vscode-file://` scheme handler looks up files
+    [`Mountain`][Mountain] ⛰️'s `vscode-file://` scheme handler looks up files
     here and receives the mapped bytes, MIME type, weak `ETag` and optional
     Brotli sibling without touching the disk again. The cache keeps mapped bytes
     under a configurable budget (`LAND_ASSET_CACHE_MAX_BYTES`, default 256 MiB)
@@ -454,13 +454,13 @@ Element/Cache/
 [`Cache`][Cache] 📦 speeds up the editor by remembering results that would
 otherwise be recomputed. It never changes what happens - only how fast.
 
-- **[Mountain][Mountain] ⛰️'s `vscode-file://` scheme handler**
+- **[`Mountain`][Mountain] ⛰️'s `vscode-file://` scheme handler**
   (`Element/Mountain/Configuration/Source/Binary/Build/Builder/Scheme/VSCodeFileSchemeHandlerInner.rs`)
   looks up static files with `AssetMemoryMap::LoadOrInsert::Fn` instead of
   reading them from disk. It checks `Entry.ETag` for `If-None-Match` and serves
   the pre-compressed sibling through `Entry.AsBrotliSlice` when the request
   offers Brotli.
-- **[Mountain][Mountain] ⛰️'s path-security gates**
+- **[`Mountain`][Mountain] ⛰️'s path-security gates**
   (`Element/Mountain/Configuration/Source/Environment/Core/Utility/PathSecurity/Fn.rs`
   and
   `Element/Mountain/Configuration/Source/Environment/Core/Utility/PathSecurity/IsTrustedSystemPath.rs`)
@@ -475,7 +475,7 @@ otherwise be recomputed. It never changes what happens - only how fast.
 | --------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [**Mountain**][Mountain] ⛰️ | `AssetMemoryMap` | `Element/Mountain/Configuration/Source/Binary/Build/Builder/Scheme/VSCodeFileSchemeHandlerInner.rs` calls `LoadOrInsert::Fn` for `vscode-file://` assets, checks `Entry.ETag`, and serves `AsBrotliSlice` when the request offers `br`   |
 | [**Mountain**][Mountain] ⛰️ | `PathCanon`      | `Element/Mountain/Configuration/Source/Environment/Core/Utility/PathSecurity/Fn.rs` and `Element/Mountain/Configuration/Source/Environment/Core/Utility/PathSecurity/IsTrustedSystemPath.rs` call `Canonicalize::Fn` for fs-scope checks |
-| [**Wind**][Wind] 🍃         | none directly    | Receives zero-copy bodies indirectly via [Mountain][Mountain] ⛰️'s `vscode-file://` scheme handler; no direct [`Cache`][Cache] 📦 calls                                                                                                  |
+| [**Wind**][Wind] 🍃         | none directly    | Receives zero-copy bodies indirectly via [`Mountain`][Mountain] ⛰️'s `vscode-file://` scheme handler; no direct [`Cache`][Cache] 📦 calls                                                                                                  |
 | [**Exchange**][Exchange] 🔁 | Catalog          | `Exchange::Catalog::Fn` returns the typed catalog summary, which records Cache's `asset-map` and `path-canon` capabilities with the `clock` requirement                                                                                  |
 | **Any Land embedder**       | Both caches      | Embedder-agnostic - depend on the crate and call the `Fn` entry points                                                                                                                                                                   |
 
@@ -626,7 +626,7 @@ fn main() -> std::io::Result<()> {
 | Target                      | Integration                                                                                                                                |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | [**Mountain**][Mountain] ⛰️ | Primary consumer - `vscode-file://` scheme handler asset serving and fs-scope security gates                                               |
-| [**Wind**][Wind] 🍃         | Indirect consumer - zero-copy response bodies arrive through [Mountain][Mountain] ⛰️'s scheme handler; no direct [`Cache`][Cache] 📦 calls |
+| [**Wind**][Wind] 🍃         | Indirect consumer - zero-copy response bodies arrive through [`Mountain`][Mountain] ⛰️'s scheme handler; no direct [`Cache`][Cache] 📦 calls |
 | [**Exchange**][Exchange] 🔁 | Generated catalog records [`Cache`][Cache] 📦's assembly materials, `clock` requirement and `asset-map`/`path-canon` capabilities            |
 | **Any Land embedder**       | `AssetMemoryMap` and `PathCanon` are embedder-agnostic - consume from any Rust crate via cargo dependency                                  |
 
@@ -652,9 +652,9 @@ fn main() -> std::io::Result<()> {
   asset map internals, path cache internals, invariants and tests
 - [Architecture Overview](https://Editor.Land/Doc/architecture) - Land 🏞️ system
   architecture
-- [Mountain][Mountain] ⛰️ - Primary consumer, Tauri native desktop shell
+- [`Mountain`][Mountain] ⛰️ - Primary consumer, Tauri native desktop shell
 - [`Wind`][Wind] 🍃 - Service layer receiving zero-copy asset slices via
-  [Mountain][Mountain] ⛰️
+  [`Mountain`][Mountain] ⛰️
 - [`Common`][Common] 🧑🏻‍🏭 - Shared boundary and types
 - [`Exchange`][Exchange] 🔁 - Generated Element catalog
 - [Land Documentation Index](https://Editor.Land/Doc) - Full documentation index
