@@ -16,13 +16,14 @@
 //! - `MUST` keep the metadata (`MIME`, `Length`, `ETag`) computed once at load
 //!   time.
 //! - Classification: operational cache resource (owns `Mmap` and `AtomicU64`),
-//!   not a Container row; the Container measurement rows for cache occupancy are
-//!   `AssetMemoryMap::CacheStat::AssetCacheStat`.
+//!   not a Container row; the Container measurement rows for cache occupancy
+//!   are `AssetMemoryMap::CacheStat::AssetCacheStat`.
 //!
 //! ## Limits
 //!
 //! - `MUST NOT` copy the file: the slices borrow the `Mmap`, so the caller MUST
-//!   keep the `Arc<Entry::AssetMemoryMapEntryRow>` alive while any slice is used.
+//!   keep the `Arc<Entry::AssetMemoryMapEntryRow>` alive while any slice is
+//!   used.
 //! - `ETag` is a weak validator from mtime and size at map time; freshness
 //!   beyond that is not guaranteed and `MatchesWeakETag` never upgrades it to a
 //!   strong comparison.
@@ -31,8 +32,9 @@
 ///
 /// Holds the file-backed [`Mmap`](memmap2::Mmap) plus metadata
 /// (MIME type, content length, optional brotli sibling, ETag) computed
-/// once at load time. The caller must keep this [`AssetMemoryMapEntryRow`] alive (directly
-/// or through its `Arc`) for the lifetime of any borrowed slice.
+/// once at load time. The caller must keep this [`AssetMemoryMapEntryRow`]
+/// alive (directly or through its `Arc`) for the lifetime of any borrowed
+/// slice.
 ///
 /// # Fields
 ///
@@ -42,29 +44,28 @@
 /// * `Brotli` - optional pre-compressed brotli sibling mapping.
 /// * `ETag` - weak validator from file mtime + size.
 pub struct AssetMemoryMapEntryRow {
-
 	/// The `Mmap` mapping itself. Keep the entry alive as long as any
 	/// borrowed slice is used.
-	pub Mapping:Mmap,
+	pub Mapping: Mmap,
 
 	/// Cached MIME type from the file extension. Avoids recomputing the
 	/// lookup on the hot path.
-	pub MIME:&'static str,
+	pub MIME: &'static str,
 
 	/// File size at map time. Used for `Content-Length`.
-	pub Length:usize,
+	pub Length: usize,
 
 	/// Optional pre-brotli-compressed sibling (path with `.br`
 	/// suffix). `None` if no sibling existed at load time.
-	pub Brotli:Option<Mmap>,
+	pub Brotli: Option<Mmap>,
 
 	/// Weak validator derived from file mtime + size at map time
 	/// (`W/"<mtime-ms-hex>-<size-hex>"`). Usable directly as an `ETag`
 	/// response header value for `If-None-Match` revalidation.
-	pub ETag:String,
+	pub ETag: String,
 
 	/// Monotonic use tick for eviction ordering; bumped on every cache hit.
-	pub LastUsed:std::sync::atomic::AtomicU64,
+	pub LastUsed: std::sync::atomic::AtomicU64,
 }
 
 pub mod AsBrotliSlice;

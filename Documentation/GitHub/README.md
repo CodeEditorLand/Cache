@@ -106,7 +106,7 @@ Key behaviours in the source:
   `cache_boundary refused: <detail>` and scans text rather than a `Rust` AST.
 
 Land builds each Element as a single Variant through
-`Maintain Build --Variant <name>`. [Cache][Cache] 📦's unit tests run with
+`Maintain Build --Variant <name>`. [`Cache`][Cache] 📦's unit tests run with
 `cargo test -p Cache`. Its assembly and boundary tests run with
 `cargo test -p Cache --test Assembly` and `cargo test -p Cache --test Boundary`.
 

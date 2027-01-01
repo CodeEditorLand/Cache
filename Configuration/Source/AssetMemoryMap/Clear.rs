@@ -22,12 +22,11 @@
 /// Clear::Fn();
 /// ```
 pub fn Fn() {
-
 	let Ok(mut Map) = Map::Fn().write() else {
 		return;
 	};
 
-	let Keys:Vec<std::path::PathBuf> = Map.keys().cloned().collect();
+	let Keys: Vec<std::path::PathBuf> = Map.keys().cloned().collect();
 
 	for Key in Keys {
 		let _ = Map.remove(&Key);

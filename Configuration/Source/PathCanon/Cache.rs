@@ -2,13 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Static: Lazy<Cache<PathBuf, Result<PathBuf, Failure::CacheFailure>>>`: the
-//!   single moka cache from input path to canonical path, or to the remembered
-//!   failure.
+//! - `Static: Lazy<Cache<PathBuf, Result<PathBuf, Failure::CacheFailure>>>`:
+//!   the single moka cache from input path to canonical path, or to the
+//!   remembered failure.
 //! - `MUST` be created once on first access (mechanism: `Lazy`) with a capacity
 //!   of 8 192 entries and a 60 s `time_to_idle` reset on access.
-//! - `Failure::CacheFailure`: the remembered failure shape; `Failure::Capture::Fn`
-//!   and `Failure::IntoError::Fn` convert to and from `std::io::Error`.
+//! - `Failure::CacheFailure`: the remembered failure shape;
+//!   `Failure::Capture::Fn` and `Failure::IntoError::Fn` convert to and from
+//!   `std::io::Error`.
 //!
 //! ## Limits
 //!
@@ -25,18 +26,18 @@
 /// and a 60-second time-to-idle that resets on each access.
 ///
 /// Lazily initialised on first access via [`Lazy`].
-pub static Static:Lazy<Cache<PathBuf, Result<PathBuf, Failure::CacheFailure>>> =
-	Lazy::new(|| {
-		Cache::builder()
-			.max_capacity(8192)
-			.time_to_idle(Duration::from_secs(60))
-			.build()
-	});
+pub static Static: Lazy<
+	Cache<PathBuf, Result<PathBuf, Failure::CacheFailure>>,
+> = Lazy::new(|| {
+	Cache::builder()
+		.max_capacity(8192)
+		.time_to_idle(Duration::from_secs(60))
+		.build()
+});
 
 pub mod Failure;
 
 use std::{path::PathBuf, time::Duration};
 
 use moka::sync::Cache;
-
 use once_cell::sync::Lazy;

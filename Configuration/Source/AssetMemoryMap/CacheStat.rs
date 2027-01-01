@@ -25,30 +25,34 @@
 /// use Cache::AssetMemoryMap::CacheStat;
 ///
 /// let Snapshot = CacheStat::AssetMemoryMapCacheStat {
-/// 	Entries:128,
-/// 	BrotliEntries:96,
-/// 	Bytes:80_000_000,
-/// 	BrotliBytes:32_000_000,
+/// 	Entries: 128,
+/// 	BrotliEntries: 96,
+/// 	Bytes: 80_000_000,
+/// 	BrotliBytes: 32_000_000,
 /// };
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct AssetMemoryMapCacheStat {
-
 	/// Number of entries currently in the cache.
-	pub Entries:usize,
+	pub Entries: usize,
 
 	/// Number of entries that have a brotli-precompressed sibling.
-	pub BrotliEntries:usize,
+	pub BrotliEntries: usize,
 
 	/// Total uncompressed bytes across all entries.
-	pub Bytes:usize,
+	pub Bytes: usize,
 
 	/// Total precompressed brotli bytes across all brotli entries.
-	pub BrotliBytes:usize,
+	pub BrotliBytes: usize,
 }
 
 // Kind subject for one asset cache occupancy measurement row.
-Common::Define_Notice_Kind!(AssetCacheStatKind, "AssetCacheStat", AssetMemoryMapCacheStat, Columns = ["Entries", "BrotliEntries", "Bytes", "BrotliBytes"]);
+Common::Define_Notice_Kind!(
+	AssetCacheStatKind,
+	"AssetCacheStat",
+	AssetMemoryMapCacheStat,
+	Columns = ["Entries", "BrotliEntries", "Bytes", "BrotliBytes"]
+);
 
 /// Canonical Container measurement row for one asset cache occupancy snapshot.
 pub type AssetCacheStat = Common::Notice::Container<AssetCacheStatKind>;

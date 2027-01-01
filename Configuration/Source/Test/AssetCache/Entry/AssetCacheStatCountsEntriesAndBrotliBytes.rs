@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let _Guard = Lock.lock().expect("cache lock");
 
 	AssetClear::Fn();
@@ -55,5 +54,4 @@ use crate::AssetMemoryMap::{
 	LoadOrInsert,
 	Stat as AssetStat,
 };
-
 use super::super::super::Support::{Lock::Lock, Temp::SupportTemp as Temp};

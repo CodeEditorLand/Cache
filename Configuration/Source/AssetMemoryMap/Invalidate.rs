@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Path: &Path) -> Option<Arc<Entry::AssetMemoryMapEntryRow>>`: removes the entry for
-//!   `<Path>` and returns it when present.
+//! - `Fn(Path: &Path) -> Option<Arc<Entry::AssetMemoryMapEntryRow>>`: removes
+//!   the entry for `<Path>` and returns it when present.
 //! - `MUST` report whether `<Path>` was cached: `Some` when an entry was
 //!   removed, `None` otherwise (mechanism: `Option`).
 //!
@@ -23,7 +23,8 @@
 ///
 /// # Returns
 ///
-/// `Some(Arc<Entry::AssetMemoryMapEntryRow>)` if the entry existed, `None` otherwise.
+/// `Some(Arc<Entry::AssetMemoryMapEntryRow>)` if the entry existed, `None`
+/// otherwise.
 ///
 /// # Examples
 ///
@@ -34,8 +35,7 @@
 ///
 /// let old = Invalidate::Fn(Path::new("/path/to/chunk.js"));
 /// ```
-pub fn Fn(Path:&Path) -> Option<Arc<Entry::AssetMemoryMapEntryRow>> {
-
+pub fn Fn(Path: &Path) -> Option<Arc<Entry::AssetMemoryMapEntryRow>> {
 	Map::Fn().write().ok().and_then(|mut Map| Map.remove(Path))
 }
 

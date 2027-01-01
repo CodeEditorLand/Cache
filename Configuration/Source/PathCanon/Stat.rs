@@ -22,7 +22,6 @@
 /// - `Entries` - number of entries currently held in the cache.
 /// - `WeightedSize` - total weighted size (byte-estimate) of cached entries.
 pub fn Fn() -> CacheStat::PathCacheStat {
-
 	Static.run_pending_tasks();
 
 	let Entries = Static.entry_count() as usize;
@@ -31,26 +30,31 @@ pub fn Fn() -> CacheStat::PathCacheStat {
 
 	let mut Row = CacheStat::PathCacheStat::From_Body(
 		String::from("Cache.PathCanon"),
-
 		CacheStat::PathCanonCacheStatRow { Entries, WeightedSize },
 	);
 
 	Row.Status = Common::Notice::NoticeStatus::Enum::Reachable;
 
 	Row.Measure = Common::Notice::ContainerMeasure {
-		Unit:Common::Notice::ContainerUnit::One(),
+		Unit: Common::Notice::ContainerUnit::One(),
 
-		Count:Common::Notice::ContainerCount::New(Entries as u64),
+		Count: Common::Notice::ContainerCount::New(Entries as u64),
 
-		Weight:Common::Notice::ContainerWeight::New(WeightedSize as u64),
+		Weight: Common::Notice::ContainerWeight::New(WeightedSize as u64),
 
-		Coverage:Common::Notice::ContainerRatio::Coverage(Common::Notice::ContainerCount::New(Entries as u64), Common::Notice::ContainerCount::New(Entries as u64)),
+		Coverage: Common::Notice::ContainerRatio::Coverage(
+			Common::Notice::ContainerCount::New(Entries as u64),
+			Common::Notice::ContainerCount::New(Entries as u64),
+		),
 
-		Fulfillment:Common::Notice::ContainerRatio::default(),
+		Fulfillment: Common::Notice::ContainerRatio::default(),
 
-		Support_Score:Common::Notice::ContainerScore::New(0.0, Common::Notice::ContainerWeight::New(WeightedSize as u64)),
+		Support_Score: Common::Notice::ContainerScore::New(
+			0.0,
+			Common::Notice::ContainerWeight::New(WeightedSize as u64),
+		),
 
-		Disabled:Common::Notice::ContainerCount::Zero(),
+		Disabled: Common::Notice::ContainerCount::Zero(),
 	};
 
 	Row

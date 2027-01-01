@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let _Guard = Lock.lock().expect("cache lock");
 
 	let File = Temp::New("asset-slice.txt", b"hello world");
@@ -29,7 +28,6 @@ fn Fn() {
 			.expect("the entry is reused")
 			.LastUsedTick()
 			> Entry.LastUsedTick(),
-
 		"a hit advances the use tick"
 	);
 
@@ -45,5 +43,4 @@ use crate::AssetMemoryMap::{
 	Invalidate as AssetInvalidate,
 	LoadOrInsert,
 };
-
 use super::super::super::Support::{Lock::Lock, Temp::SupportTemp as Temp};

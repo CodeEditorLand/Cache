@@ -9,7 +9,6 @@
 //! - Relaxed atomic load only.
 
 impl AssetMemoryMapEntryRow {
-
 	/// Return the last use tick recorded by `Touch`.
 	pub fn LastUsedTick(&self) -> u64 {
 		self.LastUsed.load(std::sync::atomic::Ordering::Relaxed)

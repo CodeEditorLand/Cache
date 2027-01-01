@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> CacheStat::AssetCacheStat`: scans `AssetMemoryMap::Map::Fn()` and sums
-//!   the entry count, uncompressed bytes, brotli entry count and brotli bytes.
+//! - `Fn() -> CacheStat::AssetCacheStat`: scans `AssetMemoryMap::Map::Fn()` and
+//!   sums the entry count, uncompressed bytes, brotli entry count and brotli
+//!   bytes.
 //! - `MUST` derive every field from the map contents, not from counters kept
 //!   beside it.
 //!
@@ -24,7 +25,6 @@
 /// - `Bytes` - total uncompressed bytes across all entries.
 /// - `BrotliBytes` - total pre-compressed brotli bytes.
 pub fn Fn() -> CacheStat::AssetCacheStat {
-
 	let mut Bytes = 0usize;
 
 	let mut Entries = 0usize;
@@ -53,26 +53,36 @@ pub fn Fn() -> CacheStat::AssetCacheStat {
 
 	let mut Row = CacheStat::AssetCacheStat::From_Body(
 		String::from("Cache.AssetMemoryMap"),
-
-		CacheStat::AssetMemoryMapCacheStat { BrotliBytes, BrotliEntries, Bytes, Entries },
+		CacheStat::AssetMemoryMapCacheStat {
+			BrotliBytes,
+			BrotliEntries,
+			Bytes,
+			Entries,
+		},
 	);
 
 	Row.Status = Common::Notice::NoticeStatus::Enum::Reachable;
 
 	Row.Measure = Common::Notice::ContainerMeasure {
-		Unit:Common::Notice::ContainerUnit::One(),
+		Unit: Common::Notice::ContainerUnit::One(),
 
-		Count:Common::Notice::ContainerCount::New(Entries as u64),
+		Count: Common::Notice::ContainerCount::New(Entries as u64),
 
-		Weight:Common::Notice::ContainerWeight::New(Bytes as u64),
+		Weight: Common::Notice::ContainerWeight::New(Bytes as u64),
 
-		Coverage:Common::Notice::ContainerRatio::Coverage(Common::Notice::ContainerCount::New(Entries as u64), Common::Notice::ContainerCount::New(Entries as u64)),
+		Coverage: Common::Notice::ContainerRatio::Coverage(
+			Common::Notice::ContainerCount::New(Entries as u64),
+			Common::Notice::ContainerCount::New(Entries as u64),
+		),
 
-		Fulfillment:Common::Notice::ContainerRatio::default(),
+		Fulfillment: Common::Notice::ContainerRatio::default(),
 
-		Support_Score:Common::Notice::ContainerScore::New(0.0, Common::Notice::ContainerWeight::New(Bytes as u64)),
+		Support_Score: Common::Notice::ContainerScore::New(
+			0.0,
+			Common::Notice::ContainerWeight::New(Bytes as u64),
+		),
 
-		Disabled:Common::Notice::ContainerCount::Zero(),
+		Disabled: Common::Notice::ContainerCount::Zero(),
 	};
 
 	Row

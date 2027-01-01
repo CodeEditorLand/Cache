@@ -9,9 +9,8 @@
 //! - Relaxed atomic store only.
 
 impl AssetMemoryMapEntryRow {
-
 	/// Record a use at `Tick` for eviction ordering.
-	pub fn Touch(&self, Tick:u64) {
+	pub fn Touch(&self, Tick: u64) {
 		self.LastUsed.store(Tick, std::sync::atomic::Ordering::Relaxed);
 	}
 }

@@ -29,7 +29,7 @@
 ///
 /// Invalidate::Fn(Path::new("/tmp/old-path"));
 /// ```
-pub fn Fn(Path:&Path) { Static.invalidate(Path); }
+pub fn Fn(Path: &Path) { Static.invalidate(Path); }
 
 use std::path::Path;
 

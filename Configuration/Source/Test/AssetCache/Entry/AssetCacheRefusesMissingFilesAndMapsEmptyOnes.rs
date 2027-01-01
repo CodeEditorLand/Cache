@@ -2,15 +2,12 @@
 
 #[test]
 fn Fn() {
-
 	let _Guard = Lock.lock().expect("cache lock");
 
 	assert!(
 		LoadOrInsert::Fn(&std::env::temp_dir().join(format!(
 			"Cache-Asset-Missing-{}-{}",
-
 			std::process::id(),
-
 			u128::from(std::time::UNIX_EPOCH.elapsed().unwrap().as_nanos())
 		)))
 		.is_err()
@@ -30,5 +27,4 @@ fn Fn() {
 }
 
 use crate::AssetMemoryMap::{Invalidate as AssetInvalidate, LoadOrInsert};
-
 use super::super::super::Support::{Lock::Lock, Temp::SupportTemp as Temp};

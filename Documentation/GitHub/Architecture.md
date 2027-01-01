@@ -176,7 +176,7 @@ hit/miss counters.
   discarded, and calling it outside a runtime logs a warning and returns without
   panicking.
 
-| [Cache][Cache] 📦 | Backing store                                                        | Capacity                                                              | Freshness rule                                                                                                 |
+| [`Cache`][Cache] 📦 | Backing store                                                        | Capacity                                                              | Freshness rule                                                                                                 |
 | ----------------- | -------------------------------------------------------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | `AssetMemoryMap`  | `RwLock<BBTreeMap<PathBuf, Arc<Entry::AssetMemoryMapEntryRow>>>`     | mapped-byte budget from `LAND_ASSET_CACHE_MAX_BYTES`, default 256 MiB | least-recently-used by use tick on `Map::Insert`; manual `Invalidate` / `Clear`; weak ETag from mtime and size |
 | `PathCanon`       | `moka::sync::Cache<PathBuf, Result<PathBuf, Failure::CacheFailure>>` | `8 192` entries                                                       | `time_to_idle = 60s` reset on access; failures cached; manual `Invalidate` / `Clear`                           |

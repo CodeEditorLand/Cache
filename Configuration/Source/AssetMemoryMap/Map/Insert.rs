@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Path, Entry) -> Option<Arc<Entry::AssetMemoryMapEntryRow>>`: inserts `Entry` under
-//!   `Path`, then evicts least-recently-used entries while total mapped bytes
-//!   exceed the budget, never evicting `Path`, and returns the entry it
-//!   replaced.
+//! - `Fn(Path, Entry) -> Option<Arc<Entry::AssetMemoryMapEntryRow>>`: inserts
+//!   `Entry` under `Path`, then evicts least-recently-used entries while total
+//!   mapped bytes exceed the budget, never evicting `Path`, and returns the
+//!   entry it replaced.
 //!
 //! ## Limits
 //!
@@ -24,10 +24,12 @@
 ///
 /// # Returns
 ///
-/// `Some(Arc<Entry::AssetMemoryMapEntryRow>)` when `Path` already held an entry, `None`
-/// otherwise.
-pub fn Fn(Path:&Path, Entry:Arc<Entry::AssetMemoryMapEntryRow>) -> Option<Arc<Entry::AssetMemoryMapEntryRow>> {
-
+/// `Some(Arc<Entry::AssetMemoryMapEntryRow>)` when `Path` already held an
+/// entry, `None` otherwise.
+pub fn Fn(
+	Path: &Path,
+	Entry: Arc<Entry::AssetMemoryMapEntryRow>,
+) -> Option<Arc<Entry::AssetMemoryMapEntryRow>> {
 	let Ok(mut Map) = super::Fn().write() else {
 		return None;
 	};
@@ -42,5 +44,4 @@ pub fn Fn(Path:&Path, Entry:Arc<Entry::AssetMemoryMapEntryRow>) -> Option<Arc<En
 use std::{path::Path, sync::Arc};
 
 use crate::AssetMemoryMap::Entry;
-
 use super::EvictOverBudget;

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares the `Composite::Material::Assembly::MaterialAssembly` for Cache through
-//!   `Compositional::Element_Assembly!`: materials `AssetMemoryMap` and
+//! - Declares the `Composite::Material::Assembly::MaterialAssembly` for Cache
+//!   through `Compositional::Element_Assembly!`: materials `AssetMemoryMap` and
 //!   `PathCanon`, required provider `clock`, provided keys `asset-map` and
 //!   `path-canon`.
 //! - `MUST` name every material with a `Division`, an `Operation` and its input

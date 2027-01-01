@@ -10,4 +10,4 @@
 //! - A constant only.
 
 /// Default mapped-byte budget when `LAND_ASSET_CACHE_MAX_BYTES` is unset.
-pub(super) const Const:usize = 256 * 1024 * 1024;
+pub(super) const Const: usize = 256 * 1024 * 1024;

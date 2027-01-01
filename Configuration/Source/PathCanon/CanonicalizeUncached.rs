@@ -42,6 +42,6 @@
 /// let resolved =
 /// 	CanonicalizeUncached::Fn(Path::new("/tmp/some-file")).unwrap();
 /// ```
-pub fn Fn(Path:&Path) -> std::io::Result<PathBuf> { dunce::canonicalize(Path) }
+pub fn Fn(Path: &Path) -> std::io::Result<PathBuf> { dunce::canonicalize(Path) }
 
 use std::path::{Path, PathBuf};

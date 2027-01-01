@@ -22,20 +22,26 @@
 /// ```rust,no_run
 /// use Cache::PathCanon::CacheStat;
 ///
-/// let Snapshot = CacheStat::PathCanonCacheStatRow { Entries:42, WeightedSize:65536 };
+/// let Snapshot =
+/// 	CacheStat::PathCanonCacheStatRow { Entries: 42, WeightedSize: 65536 };
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct PathCanonCacheStatRow {
-
 	/// Number of entries currently held in the cache.
-	pub Entries:usize,
+	pub Entries: usize,
 
 	/// Total weighted size (byte-estimate) of all cached entries.
-	pub WeightedSize:usize,
+	pub WeightedSize: usize,
 }
 
 // Kind subject for one canonical-path cache occupancy measurement row.
-Common::Define_Notice_Kind!(PathCacheStatKind, "PathCacheStat", PathCanonCacheStatRow, Columns = ["Entries", "WeightedSize"]);
+Common::Define_Notice_Kind!(
+	PathCacheStatKind,
+	"PathCacheStat",
+	PathCanonCacheStatRow,
+	Columns = ["Entries", "WeightedSize"]
+);
 
-/// Canonical Container measurement row for one canonical-path cache occupancy snapshot.
+/// Canonical Container measurement row for one canonical-path cache occupancy
+/// snapshot.
 pub type PathCacheStat = Common::Notice::Container<PathCacheStatKind>;

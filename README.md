@@ -55,7 +55,7 @@ Process-Wide Caching Primitives for Land 🏞️
 > filesystem. A naive in-memory copy of every file would just duplicate what the
 > operating system already keeps in its own page cache.**
 
-_"[Cache][Cache] 📦 maps files directly into memory and hands the caller a
+_"[`Cache`][Cache] 📦 maps files directly into memory and hands the caller a
 borrowed slice of file-backed pages. Canonical paths get resolved once and
 remembered. Both caches are optional - everything still works if you turn them
 off, it's just slower."_
@@ -131,7 +131,7 @@ memory, and pre-compressed files need no extra work.
 Repeated path checks skip the filesystem, and both caches handle concurrent
 access. The editor can serve and verify files at the same time.
 
-**[Cache][Cache] 📦 is engineered to:**
+**[`Cache`][Cache] 📦 is engineered to:**
 
 1. **Skip repeated disk reads for assets** - When the webview asks for a static
    file that's already been loaded, hand it a direct memory reference instead of
@@ -621,13 +621,13 @@ fn main() -> std::io::Result<()> {
 
 ## Compatibility 🔌
 
-[Cache][Cache] 📦 is designed to integrate with:
+[`Cache`][Cache] 📦 is designed to integrate with:
 
 | Target                      | Integration                                                                                                                                |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | [**Mountain**][Mountain] ⛰️ | Primary consumer - `vscode-file://` scheme handler asset serving and fs-scope security gates                                               |
 | [**Wind**][Wind] 🍃         | Indirect consumer - zero-copy response bodies arrive through [Mountain][Mountain] ⛰️'s scheme handler; no direct [`Cache`][Cache] 📦 calls |
-| [**Exchange**][Exchange] 🔁 | Generated catalog records [Cache][Cache] 📦's assembly materials, `clock` requirement and `asset-map`/`path-canon` capabilities            |
+| [**Exchange**][Exchange] 🔁 | Generated catalog records [`Cache`][Cache] 📦's assembly materials, `clock` requirement and `asset-map`/`path-canon` capabilities            |
 | **Any Land embedder**       | `AssetMemoryMap` and `PathCanon` are embedder-agnostic - consume from any Rust crate via cargo dependency                                  |
 
 ---

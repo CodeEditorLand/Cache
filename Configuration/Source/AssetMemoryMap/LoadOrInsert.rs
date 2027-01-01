@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Path: &Path) -> std::io::Result<Arc<Entry::AssetMemoryMapEntryRow>>`: returns the
-//!   cached entry for `<Path>` (touching its use tick), or opens, maps and
-//!   inserts it on a miss through `AssetMemoryMap::Map::Insert::Fn`, which owns
-//!   the `LAND_ASSET_CACHE_MAX_BYTES` (default 256 MiB) least-recently-used
-//!   eviction, never evicting the entry just inserted.
+//! - `Fn(Path: &Path) -> std::io::Result<Arc<Entry::AssetMemoryMapEntryRow>>`:
+//!   returns the cached entry for `<Path>` (touching its use tick), or opens,
+//!   maps and inserts it on a miss through `AssetMemoryMap::Map::Insert::Fn`,
+//!   which owns the `LAND_ASSET_CACHE_MAX_BYTES` (default 256 MiB)
+//!   least-recently-used eviction, never evicting the entry just inserted.
 //! - `Tick::Fn() -> u64`: the next monotonic use tick.
 //! - `MUST` return the same `Arc` for repeated calls on one cached path.
 //! - Refuses `<Path>` when the file cannot be opened, its metadata read or it
@@ -30,8 +30,8 @@ mod Tick;
 /// On a cache miss, opens the file, memory-maps it, computes metadata
 /// (MIME type, ETag, content length), and attempts to locate an
 /// optional brotli-precompressed sibling (`<path>.br`). The resulting
-/// [`Entry::AssetMemoryMapEntryRow`] is inserted into the process-wide map and returned
-/// as an [`Arc`].
+/// [`Entry::AssetMemoryMapEntryRow`] is inserted into the process-wide map and
+/// returned as an [`Arc`].
 ///
 /// # Parameters
 ///
@@ -39,8 +39,8 @@ mod Tick;
 ///
 /// # Returns
 ///
-/// `Ok(Arc<Entry::AssetMemoryMapEntryRow>)` - the cached entry, either existing or
-/// freshly loaded.
+/// `Ok(Arc<Entry::AssetMemoryMapEntryRow>)` - the cached entry, either existing
+/// or freshly loaded.
 ///
 /// # Errors
 ///
@@ -65,11 +65,9 @@ mod Tick;
 ///
 /// let entry = LoadOrInsert::Fn(Path::new("/path/to/asset.js")).unwrap();
 /// ```
-pub fn Fn(Path:&Path) -> std::io::Result<Arc<Entry::AssetMemoryMapEntryRow>> {
-
+pub fn Fn(Path: &Path) -> std::io::Result<Arc<Entry::AssetMemoryMapEntryRow>> {
 	if let Some(Existing) =
 		Map::Fn().read().ok().and_then(|Map| Map.get(Path).cloned())
-
 	{
 		Existing.Touch(Tick::Fn());
 
@@ -88,7 +86,6 @@ pub fn Fn(Path:&Path) -> std::io::Result<Arc<Entry::AssetMemoryMapEntryRow>> {
 			.ok()
 			.and_then(Hosted::Time::Unix_Millis::Checked)
 			.unwrap_or(0),
-
 		Length,
 	);
 
@@ -115,7 +112,7 @@ pub fn Fn(Path:&Path) -> std::io::Result<Arc<Entry::AssetMemoryMapEntryRow>> {
 	let MarkerEntry = Arc::new(Entry::AssetMemoryMapEntryRow {
 		Brotli,
 		ETag,
-		LastUsed:std::sync::atomic::AtomicU64::new(Tick::Fn()),
+		LastUsed: std::sync::atomic::AtomicU64::new(Tick::Fn()),
 		Length,
 		Mapping,
 		MIME,

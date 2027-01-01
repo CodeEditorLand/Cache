@@ -2,9 +2,8 @@
 
 /// A unique temporary file holding `Body`, removed on drop.
 pub(crate) struct SupportTemp {
-
 	/// Path of the temporary file.
-	pub(crate) Path:PathBuf,
+	pub(crate) Path: PathBuf,
 }
 
 pub mod ImplDrop;

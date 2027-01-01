@@ -4,7 +4,8 @@
 //!
 //! - Delegates every rule to `Common::Boundary`: `Scan::Scan_Text::Fn`,
 //!   `Scan::Deps_Of::Fn`, `Scan::Facades_Of::Fn`, `Report::Fn`, `Check::Fn`,
-//!   and the `Summary::BoundarySummaryType` type and forbidden tables in `Constants`.
+//!   and the `Summary::BoundarySummaryType` type and forbidden tables in
+//!   `Constants`.
 //! - `Report::Fn(CacheRoot)` scans the Cache tree with the silent-null scan
 //!   enabled; `Check::Fn(CacheRoot)` refuses as `cache_boundary refused:
 //!   <detail>`.

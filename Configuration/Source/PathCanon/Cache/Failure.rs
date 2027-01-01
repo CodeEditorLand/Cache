@@ -23,12 +23,11 @@ pub mod IntoError;
 /// to reconstruct an equivalent error for every later hit.
 #[derive(Clone, Debug)]
 pub struct CacheFailure {
-
 	/// The error category reported by `dunce::canonicalize`.
-	pub Kind:ErrorKind,
+	pub Kind: ErrorKind,
 
 	/// The error message reported by `dunce::canonicalize`.
-	pub Message:String,
+	pub Message: String,
 }
 
 use std::io::ErrorKind;
