@@ -8,7 +8,7 @@
 //!
 //! ## Limits
 //!
-//! - Scans text, not a Rust AST.
+//! - `Scan_Text` and `Deps_Of` scan text; `Facades_Of` parses Rust with `syn`.
 
 /// Builds the boundary report for `CacheRoot`.
 pub fn Fn(CacheRoot: &Path) -> Result<Summary::BoundarySummaryType, String> {
